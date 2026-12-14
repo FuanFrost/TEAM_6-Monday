@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5958f18fe624c499f03d2c6e7c38fb7, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: 
+  jump:
+    clip: {fileID: 0}
+    volume: 1
+  wallJump:
+    clip: {fileID: 0}
+    volume: 1
+  dash:
+    clip: {fileID: 0}
+    volume: 1
+  land:
+    clip: {fileID: 8300000, guid: f6222942876433d4ca93ff15707eb8a4, type: 3}
+    volume: 1
+  fallOut:
+    clip: {fileID: 8300000, guid: 5bb292728f3ad4148b56f0336dcc6656, type: 3}
+    volume: 1
+  buttonClick:
+    clip: {fileID: 8300000, guid: f3a8f23fb9c98a045b17a3e70719536d, type: 3}
+    volume: 1
+  pauseOpen:
+    clip: {fileID: 8300000, guid: 9faabe8a3393aca4bb2660cc1807daf8, type: 3}
+    volume: 1

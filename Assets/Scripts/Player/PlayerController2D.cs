@@ -3,7 +3,6 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// The player's movement: run, jump, dash, wall slide, wall jump and crouch.
-/// The feel comes from the "Classic" style of TimeBound: speed is set directly (no acceleration)
 /// and the jump always has the same height.
 ///
 /// HOW IT IS BUILT
@@ -67,6 +66,8 @@ public class PlayerController2D : MonoBehaviour
     private float wallJumpLockUntil;   // Until this Time.time the stick cannot steer left/right.
     private int wallJumpedFrom;        // Side of the wall we just jumped from.
 
+    private float airTime;             // Seconds since we left the floor, used for the landing sound.
+
     // ---- State other scripts can read (for animation, sound, UI...) ----
     public bool IsGrounded { get; private set; }
     public bool IsCrouching { get; private set; }
@@ -123,6 +124,7 @@ public class PlayerController2D : MonoBehaviour
             + (IsGrounded ? 0f : 0.04f);                                                             // in the air
 
         dashTimeLeft = settings.dashDuration * Mathf.Clamp(length, 1.08f, 1.46f);
+        Sfx.Play(Sound.Dash);
         nextDashTime = Time.time + settings.dashCooldown;
         jumpQueued = false;
         wallJumpQueued = false;
@@ -136,6 +138,7 @@ public class PlayerController2D : MonoBehaviour
         rb.position = spawn;
         rb.linearVelocity = Vector2.zero;
         dashTimeLeft = 0f;
+        airTime = 0f;
         wallJumpUntil = 0f;
         wallJumpLockUntil = 0f;
         wallJumpQueued = false;
@@ -174,8 +177,7 @@ public class PlayerController2D : MonoBehaviour
 
     // The material was created by code, so we destroy it ourselves.
     private void OnDestroy() => Destroy(slipperyMaterial);
-
-    // Runs every frame: read input and decide which way we are looking.
+    
     private void Update()
     {
         // Do nothing while the game is paused (or just closed the pause menu).
@@ -205,6 +207,7 @@ public class PlayerController2D : MonoBehaviour
         // 1. Fell out of the level?
         if (transform.position.y < settings.killHeight)
         {
+            Sfx.Play(Sound.FallOut);
             Respawn();
             return;
         }
@@ -212,6 +215,18 @@ public class PlayerController2D : MonoBehaviour
         // 2. Look at the world.
         IsGrounded = CheckGround();
         UpdateCrouch();
+
+        // Landing sound, only after really being in the air (not for tiny bumps).
+        if (IsGrounded)
+        {
+            if (airTime > 0.1f)
+                Sfx.Play(Sound.Land);
+            airTime = 0f;
+        }
+        else
+        {
+            airTime += Time.fixedDeltaTime;
+        }
 
         // No friction in the air, normal friction on the floor.
         SetMaterial(IsGrounded ? null : slipperyMaterial);
@@ -241,6 +256,7 @@ public class PlayerController2D : MonoBehaviour
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, settings.jumpVelocity);
             jumpQueued = false;
+            Sfx.Play(Sound.Jump);
         }
 
         // Wall jump: go up and away from the wall.
@@ -252,6 +268,7 @@ public class PlayerController2D : MonoBehaviour
             wallJumpUntil = 0f;
             wallJumpQueued = false;
             Facing = -wallSide;
+            Sfx.Play(Sound.WallJump);
         }
 
         // 6. Wall slide can override what we just set.

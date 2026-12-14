@@ -96,6 +96,13 @@ public class BattlePauseMenuController : MonoBehaviour
             return;
         }
 
+        // The settings screen handles Back itself; do not close the pause menu at the same time.
+        if (SettingsMenu.IsOpen)
+        {
+            previousEastPressed = InputCompat.GamepadEastHeld();
+            return;
+        }
+
         HandleGamepadInput();
         HandlePauseInput();
     }
@@ -160,6 +167,9 @@ public class BattlePauseMenuController : MonoBehaviour
         // Closing a menu that was never open must not touch the time scale.
         bool changed = open != IsPauseMenuOpen;
         IsPauseMenuOpen = open;
+
+        if (open && changed)
+            Sfx.Play(Sound.PauseOpen);
 
         if (pauseGameTime && changed)
         {

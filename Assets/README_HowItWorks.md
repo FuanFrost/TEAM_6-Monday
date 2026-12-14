@@ -38,6 +38,19 @@ Changing the default numbers in `MovementSettings.cs` does **not** change this a
 | `UIStarter/Runtime` | Menus, pause, gamepad navigation |
 | `UIStarter/Editor` | Menu builder: Tools > UIStarter |
 
+## Settings menu
+
+Opened from the title screen and the pause menu: master and effects volume, resolution (only
+visible in a build), frame limit, and the controls for keyboard or gamepad, whichever is in use.
+Prefab: `Assets/Prefabs/UI/SettingsMenu`. Running Tools > UIStarter again rebuilds the menus and
+removes the Settings buttons.
+
+## Sounds
+
+Drag audio clips into `Assets/Settings/Resources/SoundLibrary` (jump, wall jump, dash, land, fall out,
+button click, pause menu). Empty slots are silent. UI buttons get the click sound automatically.
+To play one from your own script: `Sfx.Play(Sound.Jump);`
+
 ## Building a level
 
 - Every floor and wall needs a `BoxCollider2D` and the layer **Ground**, or the player goes through
@@ -54,3 +67,12 @@ Changing the default numbers in `MovementSettings.cs` does **not** change this a
 - Read: `IsGrounded`, `IsCrouching`, `IsDashing`, `IsWallSliding`, `Facing` (good for animation and sound).
 - `Respawn()` sends the player to the start. Call it from spikes or enemies.
 - `UseScriptedInput = true` plus `SetScriptedInput`, `PressJump`, `PressDash` controls the player from code.
+
+## Ship parts (win condition)
+
+Collect every ship part in the level: the player does a little crouch dance and the win screen loads.
+Add more by dragging `Assets/Prefabs/ShipPart` into the scene; the counter updates by itself.
+
+## Dialogue
+
+Yarn Spinner is installed. Example files are in `Assets/CutsceneYarnSpinner` (from another game, replace the text).
