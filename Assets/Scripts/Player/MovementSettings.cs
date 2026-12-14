@@ -34,14 +34,27 @@ public class MovementSettings : ScriptableObject
     [Range(0f, 1f)] public float dashExitSpeed = 0.35f;
 
     [Header("Wall slide")]
-    [Tooltip("Fastest falling speed while sliding down a wall.")]
-    public float wallSlideSpeed = 10f;
+    [Tooltip("Constant falling speed while sliding down a wall. Lower = slower slide.")]
+    public float wallSlideSpeed = 2.5f;
 
     [Tooltip("How quickly you reach the slide speed.")]
     public float wallSlideAcceleration = 50f;
 
     [Tooltip("Blocks shorter than this are not walls you can slide on.")]
     public float minWallHeight = 1f;
+
+    [Header("Wall jump")]
+    [Tooltip("Upward speed of a jump from a wall.")]
+    public float wallJumpVelocity = 12f;
+
+    [Tooltip("Speed that pushes you away from the wall.")]
+    public float wallJumpPush = 6f;
+
+    [Tooltip("Seconds after a wall jump during which left/right is ignored.")]
+    public float wallJumpLockTime = 0.18f;
+
+    [Tooltip("Seconds you can still wall jump after letting go of the wall.")]
+    public float wallJumpGraceTime = 0.12f;
 
     [Header("Crouch")]
     [Tooltip("Height while crouched, as a share of the standing height.")]

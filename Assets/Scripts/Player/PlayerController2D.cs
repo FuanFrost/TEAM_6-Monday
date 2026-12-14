@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// The player's movement: run, jump, dash, wall slide and crouch.
+/// The player's movement: run, jump, dash, wall slide, wall jump and crouch.
 /// The feel comes from the "Classic" style of TimeBound: speed is set directly (no acceleration)
 /// and the jump always has the same height.
 ///
@@ -60,6 +60,13 @@ public class PlayerController2D : MonoBehaviour
     private float dashTimeLeft;        // Greater than 0 while dashing.
     private float nextDashTime;        // Time.time when the next dash is allowed.
 
+    // ---- Wall jump ----
+    private int wallSide;              // Side of the last wall we held: -1 left, 1 right.
+    private float wallJumpUntil;       // Until this Time.time a wall jump is allowed.
+    private bool wallJumpQueued;       // Wall jump pressed; it happens on the next physics step.
+    private float wallJumpLockUntil;   // Until this Time.time the stick cannot steer left/right.
+    private int wallJumpedFrom;        // Side of the wall we just jumped from.
+
     // ---- State other scripts can read (for animation, sound, UI...) ----
     public bool IsGrounded { get; private set; }
     public bool IsCrouching { get; private set; }
@@ -87,11 +94,16 @@ public class PlayerController2D : MonoBehaviour
     // ACTIONS
     // =====================================================================================
 
-    /// <summary>Jump. Only works standing on the ground.</summary>
+    /// <summary>Jump from the ground, or kick off a wall you are holding.</summary>
     public void PressJump()
     {
-        if (IsGrounded && !IsCrouching && !IsDashing)
+        if (IsCrouching || IsDashing)
+            return;
+
+        if (IsGrounded)
             jumpQueued = true;
+        else if (Time.time <= wallJumpUntil)
+            wallJumpQueued = true;
     }
 
     /// <summary>Dash in the direction being held, or straight ahead if nothing is held.</summary>
@@ -113,6 +125,8 @@ public class PlayerController2D : MonoBehaviour
         dashTimeLeft = settings.dashDuration * Mathf.Clamp(length, 1.08f, 1.46f);
         nextDashTime = Time.time + settings.dashCooldown;
         jumpQueued = false;
+        wallJumpQueued = false;
+        wallJumpLockUntil = 0f;
     }
 
     /// <summary>Go back to the start position. Also call this from spikes or other hazards.</summary>
@@ -122,6 +136,9 @@ public class PlayerController2D : MonoBehaviour
         rb.position = spawn;
         rb.linearVelocity = Vector2.zero;
         dashTimeLeft = 0f;
+        wallJumpUntil = 0f;
+        wallJumpLockUntil = 0f;
+        wallJumpQueued = false;
     }
 
     // =====================================================================================
@@ -178,7 +195,7 @@ public class PlayerController2D : MonoBehaviour
                 PressDash();
         }
 
-        if (Mathf.Abs(moveInput.x) > 0.1f && !IsDashing)
+        if (Mathf.Abs(moveInput.x) > 0.1f && !IsDashing && Time.time >= wallJumpLockUntil)
             Facing = moveInput.x > 0f ? 1 : -1;
     }
 
@@ -206,15 +223,35 @@ public class PlayerController2D : MonoBehaviour
             return;
         }
 
+        // Touching the floor ends anything left over from a wall jump.
+        if (IsGrounded)
+        {
+            wallJumpUntil = 0f;
+            wallJumpLockUntil = 0f;
+        }
+
         // 4. Run: set the horizontal speed directly and keep the vertical one.
+        // Right after a wall jump we skip this, so the kick away from the wall is not cancelled.
         float speed = settings.moveSpeed * (IsCrouching ? settings.crouchSpeed : 1f);
-        rb.linearVelocity = new Vector2(moveInput.x * speed, rb.linearVelocity.y);
+        if (Time.time >= wallJumpLockUntil)
+            rb.linearVelocity = new Vector2(moveInput.x * speed, rb.linearVelocity.y);
 
         // 5. Jump: replace the vertical speed.
         if (jumpQueued)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, settings.jumpVelocity);
             jumpQueued = false;
+        }
+
+        // Wall jump: go up and away from the wall.
+        if (wallJumpQueued)
+        {
+            rb.linearVelocity = new Vector2(-wallSide * settings.wallJumpPush, settings.wallJumpVelocity);
+            wallJumpLockUntil = Time.time + settings.wallJumpLockTime;
+            wallJumpedFrom = wallSide;
+            wallJumpUntil = 0f;
+            wallJumpQueued = false;
+            Facing = -wallSide;
         }
 
         // 6. Wall slide can override what we just set.
@@ -289,6 +326,16 @@ public class PlayerController2D : MonoBehaviour
         bool pushingWall = false;
         if (!IsGrounded && Mathf.Abs(moveInput.x) > 0.1f)
             pushingWall = HasWall(moveInput.x > 0f ? 1 : -1);
+
+        // Remember this wall so jump can kick off it. The short grace time forgives a player who
+        // lets go of the direction just before pressing jump.
+        int side = moveInput.x > 0f ? 1 : -1;
+        bool justLeftIt = Time.time < wallJumpLockUntil && side == wallJumpedFrom;
+        if (pushingWall && !justLeftIt)
+        {
+            wallSide = side;
+            wallJumpUntil = Time.time + settings.wallJumpGraceTime;
+        }
 
         // Only while falling (or still). Going up past a wall is a normal jump.
         IsWallSliding = pushingWall && rb.linearVelocity.y <= 0.01f;

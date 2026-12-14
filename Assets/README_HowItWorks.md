@@ -45,6 +45,8 @@ Changing the default numbers in `MovementSettings.cs` does **not** change this a
 - The player prefab is `Assets/Prefabs/Player.prefab`. Its pivot is at the feet.
 - **Wall slide:** in the air, hold the direction of a wall. The block must be at least 1 unit tall
   (`minWallHeight`).
+- **Wall jump:** while holding a wall, press jump to kick off it. Jump between two facing walls to
+  climb. See `Wall Jump Shaft` at the end of `MainScene`.
 - A standing player is 2.75 tall, crouched 1.375. A gap between those heights forces a crouch.
 
 ## Using the player from other scripts
