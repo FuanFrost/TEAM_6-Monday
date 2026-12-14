@@ -96,6 +96,13 @@ public class BattlePauseMenuController : MonoBehaviour
             return;
         }
 
+        // The settings screen handles Back itself; do not close the pause menu at the same time.
+        if (SettingsMenu.IsOpen)
+        {
+            previousEastPressed = InputCompat.GamepadEastHeld();
+            return;
+        }
+
         HandleGamepadInput();
         HandlePauseInput();
     }

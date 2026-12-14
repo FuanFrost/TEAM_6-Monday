@@ -38,6 +38,13 @@ Changing the default numbers in `MovementSettings.cs` does **not** change this a
 | `UIStarter/Runtime` | Menus, pause, gamepad navigation |
 | `UIStarter/Editor` | Menu builder: Tools > UIStarter |
 
+## Settings menu
+
+Opened from the title screen and the pause menu: master and effects volume, resolution (only
+visible in a build), frame limit, and the controls for keyboard or gamepad, whichever is in use.
+Prefab: `Assets/Prefabs/UI/SettingsMenu`. Running Tools > UIStarter again rebuilds the menus and
+removes the Settings buttons.
+
 ## Sounds
 
 Drag audio clips into `Assets/Settings/Resources/SoundLibrary` (jump, wall jump, dash, land, fall out,

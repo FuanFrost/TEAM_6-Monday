@@ -31,7 +31,7 @@ public static class Sfx
             source.playOnAwake = false;
         }
 
-        source.PlayOneShot(entry.clip, entry.volume);
+        source.PlayOneShot(entry.clip, entry.volume * GameSettings.SfxVolume);
     }
 
     // Runs once when the game starts.
