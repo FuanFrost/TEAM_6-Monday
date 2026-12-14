@@ -22,14 +22,14 @@ MonoBehaviour:
     clip: {fileID: 0}
     volume: 1
   land:
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: f6222942876433d4ca93ff15707eb8a4, type: 3}
     volume: 1
   fallOut:
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 5bb292728f3ad4148b56f0336dcc6656, type: 3}
     volume: 1
   buttonClick:
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: f3a8f23fb9c98a045b17a3e70719536d, type: 3}
     volume: 1
   pauseOpen:
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 9faabe8a3393aca4bb2660cc1807daf8, type: 3}
     volume: 1
