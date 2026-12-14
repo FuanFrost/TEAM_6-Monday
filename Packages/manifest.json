@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "dev.yarnspinner.unity": "https://github.com/YarnSpinnerTool/YarnSpinner-Unity.git#bfc5b6a2e8bc8978e777caeea3a827a0d408cc7d",
     "com.unity.2d.animation": "13.0.6",
     "com.unity.2d.aseprite": "3.0.2",
     "com.unity.2d.psdimporter": "12.0.2",

@@ -67,3 +67,12 @@ To play one from your own script: `Sfx.Play(Sound.Jump);`
 - Read: `IsGrounded`, `IsCrouching`, `IsDashing`, `IsWallSliding`, `Facing` (good for animation and sound).
 - `Respawn()` sends the player to the start. Call it from spikes or enemies.
 - `UseScriptedInput = true` plus `SetScriptedInput`, `PressJump`, `PressDash` controls the player from code.
+
+## Ship parts (win condition)
+
+Collect every ship part in the level: the player does a little crouch dance and the win screen loads.
+Add more by dragging `Assets/Prefabs/ShipPart` into the scene; the counter updates by itself.
+
+## Dialogue
+
+Yarn Spinner is installed. Example files are in `Assets/CutsceneYarnSpinner` (from another game, replace the text).

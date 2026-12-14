@@ -10,7 +10,8 @@ public enum Sound
     Land,
     FallOut,
     ButtonClick,
-    PauseOpen
+    PauseOpen,
+    Collect
 }
 
 /// <summary>
@@ -39,6 +40,8 @@ public class SoundLibrary : ScriptableObject
     [Tooltip("Falling into a pit or out of bounds.")]
     public Entry fallOut = new Entry();
 
+    public Entry collect = new Entry();
+
     [Header("Menu")]
     public Entry buttonClick = new Entry();
     public Entry pauseOpen = new Entry();
@@ -54,6 +57,7 @@ public class SoundLibrary : ScriptableObject
             case Sound.FallOut: return fallOut;
             case Sound.ButtonClick: return buttonClick;
             case Sound.PauseOpen: return pauseOpen;
+            case Sound.Collect: return collect;
             default: return null;
         }
     }
