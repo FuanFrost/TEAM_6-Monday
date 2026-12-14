@@ -67,3 +67,14 @@ To play one from your own script: `Sfx.Play(Sound.Jump);`
 - Read: `IsGrounded`, `IsCrouching`, `IsDashing`, `IsWallSliding`, `Facing` (good for animation and sound).
 - `Respawn()` sends the player to the start. Call it from spikes or enemies.
 - `UseScriptedInput = true` plus `SetScriptedInput`, `PressJump`, `PressDash` controls the player from code.
+
+## Dialogue: Yarn Spinner + Fungus
+
+Both are in the project and can call each other (`Assets/Scripts/Dialogue`):
+
+- **Flowchart starts a conversation:** add the command `Yarn > Start Yarn Node` to a block.
+- **Conversation runs a block:** write `<<fungus BlockName>>` in a `.yarn` file.
+
+Example files are in `Assets/CutsceneYarnSpinner` (they come from another game, replace the text).
+Fungus needs the old Input system, so Project Settings > Player > Active Input Handling is **Both**.
+Restart Unity once after getting this change.

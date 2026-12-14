@@ -1,0 +1,88 @@
+﻿title: Advisor01
+---
+SYSTEM: [Sys]Communications Encryption... Active. Comms Line Stability 98%[/Sys]
+Advisor: Alright Commander, Situation on the grounds pretty bad,So let's get you up to speed fast.
+Advisor: Arms Manufacturer Python Industries has recently decided to take up arms against the Greater Corporate Union.
+Advisor: As a member of the Union Defense Initiative, It's your job to ensure that the GCU does not fall into their hands.
+Advisor: Their most recent attack was a spearhead into the core of Union space, landing on the Urban World of Echelon-V
+Advisor: Echelon-V is vital to the trade lanes of the GCU, and features dense amounts of urban development.
+Advisor: Due to this, the planet’s a veritable fortress, which would repel an open assault.
+Advisor: This is where you come in, your tactical squad will make landfall in secret, operating behind enemy lines.
+Advisor: This will allow you to weaken Python's hold over key sectors across the planet.
+Advisor:But first we need to get you warmed up and introduced to your team. You will be in charge of Delta team, taking over for Commander Louis, as he has recently gone MIA. 
+Advisor: You have been granted clearance to access the ship's holodeck, allowing you to command your unit remotely.
+Advisor: Good luck in Training Commander, Unions counting on you to pull through.
+<<StartIntroLevels>>
+===
+title: Advisor02
+---
+SYSTEM: [Sys]Communications Encryption... ERROR. Comms Line Stability 75% [/Sys]
+Advisor: Alright Commander, current intel suggests that Python is operating out of Administrative District 4.
+Advisor: Unfortunately, orbital coverage means we cannot insert directly into the district.
+Advisor: Intel has told me that there is however, another way into the district.
+Advisor: Maintenance passageways from Housing Block 13 should provide an alternative point of ingress into the region.
+Advisor: We have patched you into the district's security feeds, allowing the Holodeck to give you an active view of your squad once they make landfall.
+Advisor: Once you have ground clearance, proceed to…
+SYSTEM: [Sys]Zzzt[/Sys]
+SYSTEM: [Sys]Communications Encryption... ERROR.[/Sys]
+SYSTEM: [Sys]Additional Caller… Connected [/Sys]
+???: [Sys]Zzzt...[/Sys] Its no use Commander, Unions army’s outdated.
+???: Python’s the Future of Warfare.
+???: And once we have access to Project… [Sys]Zzt[/Sys] ...We will be able to... [Sys]Zzt[/Sys]
+SYSTEM: [Sys]Communications Encryption... Active[/Sys]
+SYSTEM: [Sys]Additional Caller... ERROR.[/Sys]
+Advisor: Commander. Commander, can you hear me. Move swiftly, they are onto us now.
+<<LoadMap>>
+===
+title: Advisor03
+---
+SYSTEM: [Sys]Communications Encryption... Active. Comms Line Stability 83%[/Sys]
+Advisor: Alright Commander, your team should be entering the outskirts of Administrative District 4 by now.
+Advisor: Pythons got the district on pretty tight lockdown, luckily your work in Housing Block 13 got us a backdoor.
+Advisor: Some of the Intel you acquired has given us more insight into Python's presence.
+Advisor: They appear to be looking for  Project Renaissance, it seems it was a canceled Union project.
+Advisor: Seems it was shelved after the signing of the Roth Convention at the end of the last war. 
+Advisor: Whatever it is, Pythons seems to think Information about it is in the District, so move quickly.
+Advisor: Be careful though, the City center’s more open than the housing block, make sure your team keeps hidden.
+<<LoadMap>>
+===
+title: Advisor04
+---
+SYSTEM: [Sys]Communications Encryption... Active. Comms Line Stability 63%[/Sys]
+Advisor: Alright commander, your intel has given us more information on this Project Renaissance.
+Advisor: It seems that Union, in trying to end the war with the Drak Empire, developed a weapon capable of leveling a planet.
+Advisor: This weapon was operated by a system called R.O.S.E, proprietary tech of a now defunct Private Company.
+Advisor: While the weapon was dismantled in the aftermath of the Roth Convention's banning of Worldkillers…
+Advisor: …It seems R.O.S.E was shelved rather than burned, and is currently stored in a facility in Administrative District 4.
+Advisor: We suspect that Python aims to use R.O.S.E to reconstruct Project Renaissance and force Union to capitulate.
+Advisor: Get in there and zzt...
+SYSTEM: Communications Encryption... ERROR
+SYSTEM: Additional Caller… Connected
+???: [Sys]Zzt[/Sys]...You are still trying to fight the inevitable, these automated systems are the future, why fight it?
+???: I know how you feel, I used to believe in the petty promises of Union, but their lies taint my vision no longer.
+???: Python sees the writing on the wall, Union's time has come, it's time you recognize that.
+???: Imagine a world where every soldier is autonomous, where wars can be decided based on Algorithms.
+???: What could be a better future than that…
+SYSTEM: [Sys]Communications Encryption... ReEstablished [/Sys]
+SYSTEM: [Sys]Additional Caller… Booted [/Sys]
+Advisor: Alright, good, we’re back. Lost you for a minute there.
+Advisor: Get into that Facility and stop Python from acquiring R.O.S.E.
+Advisor: It's going to be close quarters, luckily that backdoor you established got us access to the facilities camera’s.
+Advisor: So you will be able to remain at the holodeck until they can extract with R.O.S.E to keep it out of Python's hands.
+<<LoadMap>>
+===
+title: Advisor05
+---
+SYSTEM: [Sys]Communications Encryption Active...Comms Line Stability 100%[/Sys]
+Advisor: Alright Commander, Situation on the grounds wrapping up, Delta teams made it to extraction.
+Advisor: With Python's network hub sabotaged and R.O.S.E collected, the corporation has been forced to fall back.
+Avdisor: You should be proud of your work these past few days. 
+Advisor: Your opening will allow Conventional forces to take the planet swiftly, and return Echelon-V to Union control.
+Advisor: R.O.S.E has been Collected by the Unions Security Bureau for safekeeping.
+Advisor: Access to Pythons Database has also given us a name for the contact that has been so easily breaching our system.
+Advisor: Union forces have been dispatched planetside to apprehend our missing commander.
+Advisor: His defection explains how they were able to so closely monitor our comms.
+Advisor: Whatever happens next, Commander, Echelon-V will be back in Union's hands.
+Advisor: Well done Commander.
+<<LoadMap>>
+===
