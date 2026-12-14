@@ -161,6 +161,9 @@ public class BattlePauseMenuController : MonoBehaviour
         bool changed = open != IsPauseMenuOpen;
         IsPauseMenuOpen = open;
 
+        if (open && changed)
+            Sfx.Play(Sound.PauseOpen);
+
         if (pauseGameTime && changed)
         {
             if (open)

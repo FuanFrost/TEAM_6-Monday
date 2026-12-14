@@ -38,6 +38,12 @@ Changing the default numbers in `MovementSettings.cs` does **not** change this a
 | `UIStarter/Runtime` | Menus, pause, gamepad navigation |
 | `UIStarter/Editor` | Menu builder: Tools > UIStarter |
 
+## Sounds
+
+Drag audio clips into `Assets/Settings/Resources/SoundLibrary` (jump, wall jump, dash, land, fall out,
+button click, pause menu). Empty slots are silent. UI buttons get the click sound automatically.
+To play one from your own script: `Sfx.Play(Sound.Jump);`
+
 ## Building a level
 
 - Every floor and wall needs a `BoxCollider2D` and the layer **Ground**, or the player goes through
