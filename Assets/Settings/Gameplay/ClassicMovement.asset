@@ -19,9 +19,13 @@ MonoBehaviour:
   dashDuration: 0.21
   dashCooldown: 0.75
   dashExitSpeed: 0.35
-  wallSlideSpeed: 10
+  wallSlideSpeed: 2.5
   wallSlideAcceleration: 50
   minWallHeight: 1
+  wallJumpVelocity: 12
+  wallJumpPush: 6
+  wallJumpLockTime: 0.18
+  wallJumpGraceTime: 0.12
   crouchHeight: 0.5
   crouchSpeed: 0.5
   killHeight: -10
