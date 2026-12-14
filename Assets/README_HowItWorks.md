@@ -76,3 +76,11 @@ Add more by dragging `Assets/Prefabs/ShipPart` into the scene; the counter updat
 ## Dialogue
 
 Yarn Spinner is installed. Example files are in `Assets/CutsceneYarnSpinner` (from another game, replace the text).
+
+## Story (crash, dialogue, ending)
+
+- `Prefabs/Story` is placed in MainScene where the ship crashes. `LevelStory` plays the fall, the hop out of the wreck and the opening talk; `ShipPartGoal` calls it again after the last part.
+- The words are in `Dialogue/Story.yarn`. Write `AI:` or `You:` before each line.
+- The dialogue box is inside the Story prefab (`Dialogue Canvas`). Portraits are set per name in `DialogueBoxPresenter`.
+- Next line: Space, Enter, A or click. Skip the opening: Esc, B or Start.
+- `PlayerAnimator` (on Player > Body > Astronaut) animates the single astronaut picture with code.

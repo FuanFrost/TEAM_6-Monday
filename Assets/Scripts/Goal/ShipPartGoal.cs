@@ -63,6 +63,11 @@ public class ShipPartGoal : MonoBehaviour
             for (float wait = 0f; !player.IsGrounded && wait < 3f; wait += Time.deltaTime)
                 yield return null;
 
+            // The closing conversation, if this level has a story.
+            LevelStory story = FindFirstObjectByType<LevelStory>();
+            if (story != null)
+                yield return story.PlayEnding();
+
             for (int i = 0; i < crouches; i++)
             {
                 player.SetScriptedInput(Vector2.zero, true);
