@@ -26,14 +26,7 @@ public class AudioManager : MonoBehaviour
         source = GetComponent<AudioSource>();
     }
 
-    public void PlayBatSqueak()
-    {
-        if (AudioManager.Instance != null)
-        {
-            AudioManager.Instance.PlaySFX(batSqueak);
-        }
-    }
-        
+    public void PlayBatSqueak() => PlaySFX(batSqueak);
     public void PlayBatWings() => PlaySFX(batWings);
     public void PlayDogBark() => PlaySFX(dogBark);
     public void PlayDuckQuack() => PlaySFX(duckQuack);
