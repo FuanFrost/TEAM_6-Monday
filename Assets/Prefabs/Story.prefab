@@ -464,7 +464,7 @@ MonoBehaviour:
   speakers:
   - name: You
     portrait: {fileID: -679435489523461294, guid: 083054668d2b50c8b863fe0ea2d8a1b8, type: 3}
-  - name: AI
+  - name: Codex
     portrait: {fileID: 5006275414145468613, guid: 60b9f0558a370cfe1a41887ae88399e9, type: 3}
 --- !u!114 &4600198601802619266
 MonoBehaviour:
