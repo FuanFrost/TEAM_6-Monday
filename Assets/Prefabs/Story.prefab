@@ -463,9 +463,9 @@ MonoBehaviour:
   lettersPerSecond: 45
   speakers:
   - name: You
-    portrait: {fileID: 21300000, guid: c4b9cd8e5a849d244ad549f903c7eef3, type: 3}
+    portrait: {fileID: -679435489523461294, guid: 083054668d2b50c8b863fe0ea2d8a1b8, type: 3}
   - name: AI
-    portrait: {fileID: 21300000, guid: 68e0d3903f098294e9257a055c1c3d24, type: 3}
+    portrait: {fileID: 5006275414145468613, guid: 60b9f0558a370cfe1a41887ae88399e9, type: 3}
 --- !u!114 &4600198601802619266
 MonoBehaviour:
   m_ObjectHideFlags: 0
