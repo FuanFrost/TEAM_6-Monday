@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Barkpawner : MonoBehaviour
+public class BarkSpawner : MonoBehaviour
 {
     [Header("Spawner Settings")]
     [SerializeField] private GameObject prefabToSpawn;
@@ -14,10 +14,11 @@ public class Barkpawner : MonoBehaviour
     {
         if (prefabToSpawn == null || spawnPoint == null) return;
 
-        // Casts a ray forward from the spawnPoint for 'checkDistance' units
-        bool isBlocked = Physics.Raycast(spawnPoint.position, spawnPoint.forward, checkDistance, obstacleLayers);
+        // The game is 2D, so the check must use Physics2D. The spawn point is rotated so its
+        // local up axis points in front of the player.
+        RaycastHit2D hit = Physics2D.Raycast(spawnPoint.position, spawnPoint.up, checkDistance, obstacleLayers);
 
-        if (isBlocked)
+        if (hit.collider != null)
         {
             Debug.Log("Spawn blocked by an obstacle!");
             return;
@@ -31,6 +32,6 @@ public class Barkpawner : MonoBehaviour
     {
         if (spawnPoint == null) return;
         Gizmos.color = Color.red;
-        Gizmos.DrawRay(spawnPoint.position, spawnPoint.forward * checkDistance);
+        Gizmos.DrawRay(spawnPoint.position, spawnPoint.up * checkDistance);
     }
 }
