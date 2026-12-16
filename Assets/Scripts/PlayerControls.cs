@@ -1,36 +1,56 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+/// <summary>
+/// Moves Ted and manages the timed bat float without changing his mass.
+/// Tune movement on MainGame's Player and ability limits in Assets/Settings/Gameplay/AbilitySettings.asset.
+/// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerControls : MonoBehaviour
 {
+    /// <summary>Legacy body reference retained for existing scene wiring.</summary>
+    [Tooltip("Existing Rigidbody2D reference; movement caches the body on the Player.")]
     public Rigidbody2D rigidBody2D;
     // Movement speed multiplier for the character
+    /// <summary>Maximum horizontal movement speed, in world units per second.</summary>
+    [Tooltip("Maximum horizontal speed in world units per second.")]
     public float speed = 5f;
     [Tooltip("Legacy field kept so the scene wiring does not break. The float now uses the Bat float settings below.")]
+    /// <summary>Legacy vertical speed retained for serialized compatibility; float settings replace it.</summary>
     public float vspeed = 2f;
 
     [Header("Input")]
     // Reference to the PlayerInput component handling input actions
+    /// <summary>Input component that broadcasts the Player action messages.</summary>
+    [Tooltip("PlayerInput component using the Player action map.")]
     public PlayerInput playerInput;
 
     [Header("Horizontal feel")]
+    [Tooltip("Seconds to reach run speed while grounded.")]
     [SerializeField] private float accelerationTime = 0.08f;
+    [Tooltip("Seconds to brake or reverse while grounded.")]
     [SerializeField] private float decelerationTime = 0.05f;
     [Tooltip("Multiplies the acceleration while in the air.")]
     [SerializeField, Range(0f, 1f)] private float airControl = 0.6f;
+    [Tooltip("Maximum downward speed in world units per second.")]
     [SerializeField] private float maxFallSpeed = 30f;
+    [Tooltip("Layers whose upward contact normals count as grounded.")]
     [SerializeField] private LayerMask groundLayers = 136;
 
     [Header("Body")]
     [Tooltip("Optional. If empty a zero-friction material is created so the player does not stick to walls.")]
     [SerializeField] private PhysicsMaterial2D bodyMaterial;
+    [Tooltip("Interpolate the body between physics updates for smooth camera tracking.")]
     [SerializeField] private bool interpolate = true;
 
     [Header("Bat float")]
+    [Tooltip("Duration of one bat float in game seconds.")]
     [SerializeField] private float floatDuration = 2f;
+    [Tooltip("Upward speed reached during the bat float.")]
     [SerializeField] private float floatRiseSpeed = 9f;
+    [Tooltip("Acceleration toward the float rise speed.")]
     [SerializeField] private float floatAccel = 60f;
+    [Tooltip("Final part of the float spent easing the upward speed to zero.")]
     [SerializeField] private float floatRampOut = 0.3f;
 
     [Header("Abilities (optional)")]
@@ -39,6 +59,9 @@ public class PlayerControls : MonoBehaviour
 
     /// <summary>True while the body touches something that works as ground.</summary>
     public bool IsGrounded { get; private set; }
+
+    /// <summary>True during the powered bat float; PlayerAppearance uses this to select the bat frames.</summary>
+    public bool IsFloating => floatTimeLeft > 0f;
 
     /// <summary>
     /// True when a Bat float can start now: no float is running and a charge is left.
@@ -120,6 +143,7 @@ public class PlayerControls : MonoBehaviour
         rb.linearVelocity = velocity;
     }
 
+    /// <summary>Receives PlayerInput's Move action and stores its horizontal direction for the physics step.</summary>
     public void OnMove(InputValue value)
     {
         // Read the 2D input vector and extract only the X axis

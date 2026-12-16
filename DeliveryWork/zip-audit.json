@@ -1,0 +1,15 @@
+{
+  "zip": "C:\\Unity\\TEAM_6-Tuesday\\Deliveries\\E-Quip-Ted-Submission.zip",
+  "files": 669,
+  "bytes": 9250191,
+  "sha256": "b978a9f080417f5df2b4b02cb70f91c5ee547db6f94146f745b4b852b7a914e5",
+  "crc": "PASS",
+  "tooling_marker_scan": "PASS",
+  "local_package_dependency_scan": "PASS",
+  "asset_metadata_check": "PASS",
+  "root_folders": [
+    "Assets",
+    "ProjectSettings",
+    "Packages"
+  ]
+}

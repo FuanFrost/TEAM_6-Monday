@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14c48d70baa32934380ab8199e96709a, type: 3}
+  m_Name: AppearanceSettings
+  m_EditorClassIdentifier: Assembly-CSharp::AppearanceSettings
+  idle:
+  - {fileID: 21300000, guid: ab26724836464424e9302b831c8ec151, type: 3}
+  - {fileID: 21300000, guid: f4fe01dbcd9679e48b4486d2224164b2, type: 3}
+  walk:
+  - {fileID: 21300000, guid: 5cda94c9c32e0e94da2c28691ac71d9c, type: 3}
+  - {fileID: 21300000, guid: 8154305dfa3768c479549ca4140a26c9, type: 3}
+  - {fileID: 21300000, guid: 04b9a27b00dc9e940a58ef5245c7c70b, type: 3}
+  bat:
+  - {fileID: 21300000, guid: 596d9831f7a742b4cb0b0c0274c39bd8, type: 3}
+  - {fileID: 21300000, guid: d78ffa1609332e34399a044e10f74a94, type: 3}
+  duckIdle:
+  - {fileID: 21300000, guid: b4b68fdfc4647ed4a88387a4350ecdb0, type: 3}
+  - {fileID: 21300000, guid: 42ed381ddc697b24fa967cb7f4bce044, type: 3}
+  duckWalk:
+  - {fileID: 21300000, guid: cb61e7c29cffd4a4cbe7fa372d0d4fab, type: 3}
+  - {fileID: 21300000, guid: 0ba8b0bcff6b1e942ba7738e08250522, type: 3}
+  bark:
+  - {fileID: 21300000, guid: ebcc3f92ba25ea54d9a33eb9d9abe3e2, type: 3}
+  - {fileID: 21300000, guid: 59f1717f9f2db79499d4c3b8655be34a, type: 3}
+  framesPerSecond: 6
+  walkThreshold: 0.1

@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 3605310539537511732}
   - component: {fileID: 1996611572415529126}
   - component: {fileID: 9163142376174189813}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: SinkingSink
   m_TagString: Untagged
   m_Icon: {fileID: 0}

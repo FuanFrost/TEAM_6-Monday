@@ -17,6 +17,7 @@ public class SinkingSink : MonoBehaviour, IResettable
     private Rigidbody2D body;
     private Vector2 startPosition;
     private int riders;              // how many contacts currently carry Ted on top of this sink
+    private const int RiderGraceSteps = 4; // physics steps a contact still counts after the last report (the sink moves away from Ted every step, so contact flickers)
     private float standTimer;        // seconds Ted has been standing on it
     private bool sinking;            // true once the delay has passed
     private bool gurgled;            // so the sound plays once per sinking
@@ -52,7 +53,7 @@ public class SinkingSink : MonoBehaviour, IResettable
         bool above = collision.collider.bounds.center.y > mine.bounds.center.y;
         for (int i = 0; i < collision.contactCount; i++)
         {
-            if (above && Mathf.Abs(collision.GetContact(i).normal.y) > 0.5f) { riders = 1; return; }
+            if (above && Mathf.Abs(collision.GetContact(i).normal.y) > 0.5f) { riders = RiderGraceSteps; return; }
         }
     }
 
@@ -90,7 +91,7 @@ public class SinkingSink : MonoBehaviour, IResettable
         body.MovePosition(pos);
 
         // Contact flags are re-set by OnCollisionStay2D next step; clear so a missed Exit cannot stick.
-        riders = 0;
+        riders = Mathf.Max(0, riders - 1); // counts down, so one missed contact step does not stop the sinking
     }
 
     /// <summary>Puts the sink back at its start position with no timers running (called by SegmentReset).</summary>

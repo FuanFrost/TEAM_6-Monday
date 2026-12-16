@@ -39,6 +39,16 @@ public class CreditsList : MonoBehaviour
                 sb.Append("<b>").Append(e.name).Append("</b> - ").Append(e.role).Append('\n');
         }
 
+        // Keep the original game's contributors visible when a new team extends the project.
+        if (data.previousTeamEntries != null && data.previousTeamEntries.Length > 0)
+        {
+            sb.Append('\n');
+            if (!string.IsNullOrEmpty(data.previousTeamHeader))
+                sb.Append("<b>").Append(data.previousTeamHeader).Append("</b>\n");
+            foreach (var e in data.previousTeamEntries)
+                sb.Append("<b>").Append(e.name).Append("</b> - ").Append(e.role).Append('\n');
+        }
+
         if (data.assetCredits != null && data.assetCredits.Length > 0)
         {
             sb.Append('\n');

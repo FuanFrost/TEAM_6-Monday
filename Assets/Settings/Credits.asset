@@ -26,4 +26,18 @@ MonoBehaviour:
     role: Art
   - name: El
     role: Art
+  previousTeamHeader: Group 5
+  previousTeamEntries:
+  - name: Amanda
+    role: Art
+  - name: David
+    role: Coding
+  - name: Gavin
+    role: Narrative & Design
+  - name: Jayce
+    role: Coding & Project Management
+  - name: Ivan
+    role: Audio
+  - name: Colleen
+    role: Narrative
   assetCredits: []

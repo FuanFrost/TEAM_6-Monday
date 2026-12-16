@@ -24,6 +24,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: FoilBlock
       objectReference: {fileID: 0}
+    - target: {fileID: 6117791295523377052, guid: 9012bda289926d2449060f1f05e98e5e, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
+      objectReference: {fileID: 0}
     - target: {fileID: 7092932162980199064, guid: 9012bda289926d2449060f1f05e98e5e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

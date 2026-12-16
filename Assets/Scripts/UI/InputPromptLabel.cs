@@ -63,6 +63,10 @@ public class InputPromptLabel : MonoBehaviour
             return;
         }
 
-        label.text = prefix + InputBindingText.For(action.action, lastGamepadMode) + suffix;
+        // The HUD has room for one binding; Settings keeps the complete list of alternatives.
+        string binding = InputBindingText.For(action.action, lastGamepadMode);
+        int separator = binding.IndexOf(" / ", System.StringComparison.Ordinal);
+        if (separator >= 0) binding = binding.Substring(0, separator);
+        label.text = prefix + binding + suffix;
     }
 }

@@ -43,6 +43,14 @@ public class CreditsData : ScriptableObject
         new Entry { name = "El", role = "Art" },
     };
 
+    /// <summary>Optional heading for contributors from the earlier version; empty keeps the original single-team layout.</summary>
+    [Tooltip("Heading shown above the preserved contributors from an earlier version.")]
+    public string previousTeamHeader = "";
+
+    /// <summary>Earlier contributors retained alongside the current team. Edit names and roles in Credits.asset.</summary>
+    [Tooltip("Contributors from the earlier version, preserved when the current team is added.")]
+    public Entry[] previousTeamEntries = Array.Empty<Entry>();
+
     /// <summary>Free-text third-party credits (sprites, sounds, fonts), one per line.</summary>
     [Tooltip("Third-party asset credits (sprites, sounds, fonts), one per line, shown under the team. " +
              "Leave empty if there are none.")]

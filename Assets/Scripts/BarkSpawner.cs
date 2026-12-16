@@ -1,18 +1,25 @@
 using UnityEngine;
 
+/// <summary>Spawns the bark ahead of Ted, handles blocked spawn positions and enforces the shared ability cooldown.
+/// Edit references on MainGame's Bark button and timing in AbilitySettings.asset.</summary>
 public class BarkSpawner : MonoBehaviour
 {
     [Header("Spawner Settings")]
+    [Tooltip("Bark prefab spawned by the Bark button.")]
     [SerializeField] private GameObject prefabToSpawn;
+    [Tooltip("Child transform whose up axis points ahead of Ted.")]
     [SerializeField] private Transform spawnPoint;
 
     [Header("Collision Check")]
+    [Tooltip("Distance checked ahead of the spawn point for blocking geometry.")]
     [SerializeField] private float checkDistance = 2f;
+    [Tooltip("Physics layers checked before placing a bark.")]
     [SerializeField] private LayerMask obstacleLayers = ~0; // Checks all layers by default
 
     [Header("Blocked spawn")]
     [Tooltip("If the ray hits an obstacle, spawn the bark in front of it instead of doing nothing.")]
     [SerializeField] private bool spawnAtObstacleWhenBlocked = true;
+    [Tooltip("Distance kept in front of a blocking surface.")]
     [SerializeField] private float blockedSpawnBackoff = 1.2f;
 
     [Header("Cooldown")]

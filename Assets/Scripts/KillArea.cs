@@ -10,8 +10,14 @@ using UnityEngine;
 public class KillArea : MonoBehaviour
 {
     [Header("Settings")]
+    /// <summary>Fallback end panel for players without a respawn component.</summary>
+    [Tooltip("Fallback end panel; players with PlayerRespawn return to a checkpoint instead.")]
     public GameObject objectToActivate;
+    /// <summary>Tag used to identify the player collider.</summary>
+    [Tooltip("Tag of the player collider.")]
     public string playerTag = "Player";
+    /// <summary>Tag of fallen blocks hidden so segment resets can restore them.</summary>
+    [Tooltip("Tag of resettable blocks that should be hidden on contact.")]
     public string objTag = "Block";
 
     [Tooltip("Real seconds between the player disappearing and the end panel showing.")]
