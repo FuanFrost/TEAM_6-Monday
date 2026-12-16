@@ -54,6 +54,10 @@ public class PlayerWalkSFX : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Checks if the player's "ground" collider is touching a platform collider
+    /// </summary>
+    /// <returns>Whether the players it touching a platform or not.</returns>
     private bool IsGrounded()
     {
         if (groundCheckPoint == null)
@@ -66,5 +70,10 @@ public class PlayerWalkSFX : MonoBehaviour
     {
         if (walkAudioSource != null && walkAudioSource.isPlaying)
             walkAudioSource.Stop();
+    }
+    
+    private void someFunc()
+    {
+        IsGrounded();
     }
 }
