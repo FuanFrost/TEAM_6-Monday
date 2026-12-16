@@ -20,6 +20,8 @@ public class GameManager : MonoBehaviour
             Destroy(gameObject);
     }
 
+    /// <summary>Adds a fruit to player inventory</summary>
     public void AddFruit() => fruitsCollected++;
+    /// <summary>Configures whether fruits should randomized their sprites</summary>
     public bool FruitsHaveRandomLook() => fruitsHaveRandomLook;
 }

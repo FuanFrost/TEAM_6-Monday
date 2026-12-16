@@ -12,7 +12,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Player player2;
 
     [Header("Winning Conditions")]
-    [SerializeField, Min(1)] private int winningScore = 500;
+    [SerializeField, Min(1)] private int winningScore = 15;
     [SerializeField] private TMP_Text winnerText;
     [SerializeField] private TMP_Text pointsNeededText;
 
