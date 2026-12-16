@@ -76,3 +76,11 @@ crashlytics-build.properties
 
 # Local files
 .idea/
+
+# Local files
+/CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
+/Docs/
+/.personal/
+/.claude/

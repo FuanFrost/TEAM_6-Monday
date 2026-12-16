@@ -4,7 +4,7 @@
 PlayerSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 28
-  productGUID: 910efe9fecd5a1946bb366637c03b37c
+  productGUID: 74c2375333d7a4440b393af5975f047f
   AndroidProfiler: 0
   AndroidFilterTouchesWhenObscured: 0
   AndroidEnableSustainedPerformanceMode: 0
@@ -13,7 +13,7 @@ PlayerSettings:
   useOnDemandResources: 0
   accelerometerFrequency: 60
   companyName: DefaultCompany
-  productName: Centennial Winter 2026 Game Jam
+  productName: Game_Jam_Fall_2026
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
@@ -701,14 +701,14 @@ PlayerSettings:
   editorAssembliesCompatibilityLevel: 1
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: Centennial Winter 2026 Game Jam
+  metroPackageName: Game_Jam_Fall_2026
   metroPackageVersion: 
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
   metroCertificateIssuer: 
   metroCertificateNotAfter: 0000000000000000
-  metroApplicationDescription: Centennial Winter 2026 Game Jam
+  metroApplicationDescription: Game_Jam_Fall_2026
   wsaImages: {}
   metroTileShortName: 
   metroTileShowName: 0
@@ -779,11 +779,11 @@ PlayerSettings:
   captureStartupLogs: {}
   activeInputHandler: 2
   windowsGamepadBackendHint: 0
-  cloudProjectId: f4a5199c-5022-46d0-ac06-0b7946acde2f
+  cloudProjectId: 9b24fe95-540e-433a-b950-22ad70a81065
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: Centennial Winter 2026 Game Jam
-  organizationId: drift_king48
+  projectName: Game_Jam_Fall_2026
+  organizationId: fourdayz8
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}

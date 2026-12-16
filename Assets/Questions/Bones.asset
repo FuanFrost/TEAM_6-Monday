@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54aa6d17fef16304a8612e2e81b0ea98, type: 3}
+  m_Name: Bones
+  m_EditorClassIdentifier: 
+  question: How many bones are in the human body?
+  answers:
+  - answerText: None
+    score: 1
+  - answerText: Only skeletons have bones silly
+    score: 3
+  - answerText: More than three
+    score: 5
+  - answerText: Less than 206
+    score: 4
+  - answerText: Im not a human so I dont know
+    score: 2
