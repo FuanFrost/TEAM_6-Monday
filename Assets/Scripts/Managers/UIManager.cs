@@ -111,6 +111,7 @@ public class UIManager : MonoBehaviour
         if (player2 != null)
             player2.SetControlEnabled(false);
 
+        gameFlow?.NotifyMatchWon();
         ShowWinPanel();
     }
 
@@ -129,7 +130,13 @@ public class UIManager : MonoBehaviour
     {
         AudioManager.Instance?.PlayPanelOpen();
 
-        TransitionToPanel(gameOverCanvasGroup, winCanvasGroup);
+        // The win and game over screens share one panel, so clear the "Player X wins" line.
+        if (winnerText != null && !hasWinner)
+            winnerText.text = "Out of lives";
+
+        // Same panel for both: hiding "the other one" would hide the game over screen right after showing it.
+        CanvasGroup panelToHide = winCanvasGroup == gameOverCanvasGroup ? null : winCanvasGroup;
+        TransitionToPanel(gameOverCanvasGroup, panelToHide);
     }
 
    
