@@ -3,10 +3,10 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Spawns the second local player when needed and keeps both players on screen.
-/// Close together they share one view. Far apart the screen splits along a line
-/// perpendicular to the direction between them (like the Lego games), and each half
-/// follows its own player. Player 1 is drawn by this camera, Player 2 by a second
-/// camera into a render texture that a full-screen image shows on Player 2's side.
+/// As they move apart the shared camera zooms out as far as it can. Past that, the screen
+/// splits along a line perpendicular to the direction between them, and each half follows its
+/// own player while zooming back in gradually. Player 1 is drawn by this camera, Player 2 by a
+/// second camera into a render texture that a full-screen image shows on Player 2's side.
 /// </summary>
 [RequireComponent(typeof(Camera))]
 public class SplitScreenCameraController : MonoBehaviour
@@ -47,10 +47,16 @@ public class SplitScreenCameraController : MonoBehaviour
     private int textureHeight;
 
     private bool isSplit;
+    private bool merging;
     private bool initialised;
     private bool warnedMissingSetup;
     private Vector2 splitDirection = Vector2.right;
     private float dividerAlpha;
+
+    private float baseDepth = 10f;
+    private float baseOrthographicSize = 5f;
+    private float depth = 10f;
+    private float depthVelocity;
 
     private Vector2 mid;
     private Vector2 midVelocity;
@@ -63,11 +69,16 @@ public class SplitScreenCameraController : MonoBehaviour
     /// <summary>Unit vector from Player 1 to Player 2 (the divider is perpendicular to it).</summary>
     public Vector2 SplitDirection => splitDirection;
 
-    private float SplitDistance => settings != null ? settings.splitDistance : splitDistance;
+    /// <summary>Current camera distance divided by its normal distance (1 = normal zoom).</summary>
+    public float ZoomFactor => depth / baseDepth;
+
+    private float MaxZoomOut => settings != null ? settings.maxZoomOut : 2f;
     private float MergeHysteresis => settings != null ? settings.mergeHysteresis : Mathf.Max(0f, splitDistance - mergeDistance);
     private float MaxScreenFraction => settings != null ? settings.maxScreenFraction : 0.8f;
     private float FollowSmoothTime => settings != null ? settings.followSmoothTime : followSmoothTime;
     private float VerticalOffset => settings != null ? settings.verticalOffset : verticalOffset;
+    private float ZoomOutSmoothTime => settings != null ? settings.zoomOutSmoothTime : 0.25f;
+    private float ZoomInSmoothTime => settings != null ? settings.zoomInSmoothTime : 0.9f;
     private float BlendDuration => settings != null ? settings.blendDuration : 0.25f;
     private float DividerWidthPixels => settings != null ? settings.dividerWidthPixels : 6f;
     private Color DividerColor => settings != null ? settings.dividerColor : Color.white;
@@ -76,6 +87,9 @@ public class SplitScreenCameraController : MonoBehaviour
     private void Awake()
     {
         primaryCamera = GetComponent<Camera>();
+        baseDepth = Mathf.Max(0.1f, Mathf.Abs(primaryCamera.transform.position.z));
+        baseOrthographicSize = primaryCamera.orthographicSize;
+        depth = baseDepth;
     }
 
     private void Start()
@@ -111,22 +125,30 @@ public class SplitScreenCameraController : MonoBehaviour
             Debug.LogWarning("SplitScreenCameraController: assign Player 2 Camera and Composite Image to enable the split. Using one shared view.", this);
         }
 
-        float threshold = ComputeThreshold();
+        float maxDepth = baseDepth * MaxZoomOut;
+        float neededDepth = DepthToFit(distance);
 
-        if (canSplit)
-        {
-            if (!isSplit && distance > threshold)
-                SetSplit(true);
-            else if (isSplit && distance < threshold - MergeHysteresis)
-                SetSplit(false);
-        }
+        UpdateSplitState(canSplit, distance, neededDepth, maxDepth);
 
-        // Each camera sits on the middle point, pushed apart only once the players
-        // are further than the split threshold, so the cut shows no jump.
-        float halfSplit = threshold * 0.5f;
-        // Without the second view there is nothing to show Player 2 in, so keep one shared camera.
-        Vector2 targetOffset = canSplit
-            ? splitDirection * Mathf.Max(0f, distance * 0.5f - halfSplit)
+        // Zoom: out to fit both players while shared; back in gradually once split.
+        float targetDepth;
+        if (isSplit && !merging)
+            targetDepth = baseDepth;
+        else
+            targetDepth = Mathf.Clamp(neededDepth, baseDepth, maxDepth);
+
+        float smooth = targetDepth < depth ? ZoomInSmoothTime : ZoomOutSmoothTime;
+
+        if (!initialised)
+            depth = targetDepth;
+        else
+            depth = Mathf.SmoothDamp(depth, targetDepth, ref depthVelocity, smooth, float.MaxValue, Time.deltaTime);
+
+        // Each camera sits on the middle point, pushed apart only by the part the current zoom
+        // cannot cover, so zooming in after the split slides each half toward its own player.
+        float coveredDistance = DistanceCovered(depth);
+        Vector2 targetOffset = canSplit && isSplit
+            ? splitDirection * Mathf.Max(0f, distance * 0.5f - coveredDistance * 0.5f)
             : Vector2.zero;
         Vector2 targetMid = (p1 + p2) * 0.5f + Vector2.up * VerticalOffset;
 
@@ -138,14 +160,16 @@ public class SplitScreenCameraController : MonoBehaviour
         }
         else
         {
-            float smooth = FollowSmoothTime;
-            mid = smooth <= 0f ? targetMid : Vector2.SmoothDamp(mid, targetMid, ref midVelocity, smooth);
-            offset = smooth <= 0f ? targetOffset : Vector2.SmoothDamp(offset, targetOffset, ref offsetVelocity, smooth);
+            float follow = FollowSmoothTime;
+            mid = follow <= 0f ? targetMid : Vector2.SmoothDamp(mid, targetMid, ref midVelocity, follow);
+            offset = follow <= 0f ? targetOffset : Vector2.SmoothDamp(offset, targetOffset, ref offsetVelocity, follow);
         }
 
+        ApplyDepth(primaryCamera, depth);
         Vector3 cameraOnePosition = primaryCamera.transform.position;
         cameraOnePosition.x = mid.x - offset.x;
         cameraOnePosition.y = mid.y - offset.y;
+        cameraOnePosition.z = -depth;
         primaryCamera.transform.position = cameraOnePosition;
 
         if (!canSplit)
@@ -162,36 +186,72 @@ public class SplitScreenCameraController : MonoBehaviour
             Destroy(compositeMaterial);
     }
 
-    // How far apart the players can be before one would leave the shared view.
-    private float ComputeThreshold()
+    private void UpdateSplitState(bool canSplit, float distance, float neededDepth, float maxDepth)
+    {
+        if (!canSplit)
+            return;
+
+        if (!isSplit)
+        {
+            // Zoomed out as far as possible and still not enough: split.
+            // The camera must also have actually reached its widest view, so it never splits early.
+            if (neededDepth > maxDepth && depth >= maxDepth - 0.1f)
+                SetSplit(true);
+
+            return;
+        }
+
+        float coveredAtMax = DistanceCovered(maxDepth);
+
+        if (!merging && distance < coveredAtMax - MergeHysteresis)
+            merging = true;
+        else if (merging && distance > coveredAtMax)
+            merging = false;
+
+        // The merge finishes once the zoom has caught up and the halves have come together.
+        if (merging && offset.sqrMagnitude < 0.0025f && depth >= Mathf.Clamp(neededDepth, baseDepth, maxDepth) - 0.05f)
+            SetSplit(false);
+    }
+
+    // Largest distance between the players that fits on screen at this camera distance.
+    private float DistanceCovered(float atDepth)
     {
         float halfHeight;
 
         if (primaryCamera.orthographic)
-        {
-            halfHeight = primaryCamera.orthographicSize;
-        }
+            halfHeight = baseOrthographicSize * atDepth / baseDepth;
         else
-        {
-            float depth = Mathf.Abs(primaryCamera.transform.position.z);
-            halfHeight = depth * Mathf.Tan(primaryCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
-        }
+            halfHeight = atDepth * Mathf.Tan(primaryCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
 
         float halfWidth = halfHeight * primaryCamera.aspect;
 
-        // Distance from the screen centre to the border, measured along the divider normal.
+        // Distance from the screen centre to the border, measured along the line between the players.
         float along = float.MaxValue;
         if (Mathf.Abs(splitDirection.x) > 0.0001f)
             along = Mathf.Min(along, halfWidth / Mathf.Abs(splitDirection.x));
         if (Mathf.Abs(splitDirection.y) > 0.0001f)
             along = Mathf.Min(along, halfHeight / Mathf.Abs(splitDirection.y));
 
-        return Mathf.Min(SplitDistance, 2f * along * MaxScreenFraction);
+        return 2f * along * MaxScreenFraction;
+    }
+
+    // Camera distance at which the players, this far apart, just fit on screen.
+    private float DepthToFit(float distance)
+    {
+        float coveredAtBase = DistanceCovered(baseDepth);
+        return coveredAtBase > 0.0001f ? baseDepth * distance / coveredAtBase : baseDepth;
+    }
+
+    private void ApplyDepth(Camera cam, float atDepth)
+    {
+        if (cam.orthographic)
+            cam.orthographicSize = baseOrthographicSize * atDepth / baseDepth;
     }
 
     private void SetSplit(bool split)
     {
         isSplit = split;
+        merging = false;
 
         if (split)
         {
@@ -220,12 +280,12 @@ public class SplitScreenCameraController : MonoBehaviour
 
         EnsureTexture();
 
+        ApplyDepth(player2Camera, depth);
         player2Camera.transform.position = new Vector3(
             mid.x + offset.x,
             mid.y + offset.y,
             cameraOnePosition.z);
 
-        // Normal in screen space: a unit of world distance is the same number of pixels on both axes.
         compositeMaterial.SetVector(SplitDirId, new Vector4(splitDirection.x, splitDirection.y, 0f, 0f));
         compositeMaterial.SetVector(ScreenSizeId, new Vector4(Screen.width, Screen.height, 0f, 0f));
         compositeMaterial.SetFloat(DividerWidthId, DividerWidthPixels);

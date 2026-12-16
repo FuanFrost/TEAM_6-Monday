@@ -37,6 +37,12 @@ public class QuestionPickup : MonoBehaviour
     [Tooltip("Off: the answer's score is not added to the player (the caller handles it).")]
     [SerializeField] private bool applyScoreToPlayer = true;
 
+    [Header("Panel look")]
+    [Tooltip("Off: the panel keeps its normal look. On: tint the panel and swap the portrait (the alien uses this).")]
+    [SerializeField] private bool useCustomLook = false;
+    [SerializeField] private Color customPanelColor = new Color(1f, 0.3f, 0.3f, 1f);
+    [SerializeField] private Sprite customPortrait;
+
     [Header("Pickup Respawn")]
     [SerializeField] private bool respawnPickup = true;
     [SerializeField, Min(0f)] private float respawnTime = 5f;
@@ -230,6 +236,8 @@ public class QuestionPickup : MonoBehaviour
         currentPlayer.SetControlEnabled(false);
 
         questionPanel.SetActive(true);
+
+        ApplyPanelLook();
 
         // The layout of an inactive panel is not built yet, so place the frame again now.
         MoveSelector();
@@ -530,6 +538,38 @@ public class QuestionPickup : MonoBehaviour
             if (selectorImage != null)
                 selectorBaseColor = selectorImage.color;
         }
+    }
+
+    // The panel is shared by every pickup, so each question sets its own look (or the normal one).
+    private static bool normalLookSaved;
+    private static Color normalPanelColor = Color.white;
+    private static Sprite normalPortrait;
+
+    private void ApplyPanelLook()
+    {
+        if (questionPanel == null)
+            return;
+
+        Image panelImage = questionPanel.GetComponent<Image>();
+        Transform portraitTransform = questionPanel.transform.Find("Image");
+        Image portraitImage = portraitTransform != null ? portraitTransform.GetComponent<Image>() : null;
+
+        if (!normalLookSaved)
+        {
+            normalLookSaved = true;
+
+            if (panelImage != null)
+                normalPanelColor = panelImage.color;
+
+            if (portraitImage != null)
+                normalPortrait = portraitImage.sprite;
+        }
+
+        if (panelImage != null)
+            panelImage.color = useCustomLook ? customPanelColor : normalPanelColor;
+
+        if (portraitImage != null)
+            portraitImage.sprite = useCustomLook && customPortrait != null ? customPortrait : normalPortrait;
     }
 
     private void RestoreAnswerVisuals()

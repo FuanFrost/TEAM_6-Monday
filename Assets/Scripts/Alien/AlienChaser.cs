@@ -138,7 +138,8 @@ public class AlienChaser : MonoBehaviour
 
     private void RecordPaths()
     {
-        float keep = settings.followDelay + 3f;
+        // Long enough to cover the time the alien waits while a question is open.
+        float keep = settings.followDelay + 90f;
 
         foreach (Player player in players)
         {
@@ -239,6 +240,21 @@ public class AlienChaser : MonoBehaviour
 
     private void UpdateChasing()
     {
+        // A question is open (for either player): the alien stops where it is. The delay grows
+        // by the time spent waiting, so it resumes from the same spot instead of jumping.
+        if (QuestionPickup.IsAnyQuestionOpen)
+        {
+            followDelay += Time.deltaTime;
+            if (windingUp)
+            {
+                windingUp = false;
+                transform.position = shakeOrigin;
+                Tint(settings.bodyColor, 1f);
+            }
+
+            return;
+        }
+
         followDelay = Mathf.Max(settings.minFollowDelay, followDelay - settings.catchUpPerSecond * Time.deltaTime);
 
         if (windingUp)
