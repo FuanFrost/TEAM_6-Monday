@@ -1306,7 +1306,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6af0d4f5cf5189240b541b910dd95230, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneUIFlowManager
-  mainMenuSceneName: MainMenu
+  mainMenuSceneName: MainMenuScene
   gameplaySceneName: Gameplay
   gameFlow: {fileID: 0}
   mainPanel: {fileID: 0}

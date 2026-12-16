@@ -28,6 +28,7 @@ public class Player : MonoBehaviour
     [SerializeField] private float wallJumpDuration = .6f;
     [SerializeField] private Vector2 wallJumpForce;
     private bool isWallJumping;
+    private Coroutine wallJumpRoutine;
 
     [Header("Knockback")]
     [SerializeField] private float knockbackDuration = 1;
@@ -361,7 +362,9 @@ public class Player : MonoBehaviour
     {
         if (isWallJumping)
         {
-            StopCoroutine(WallJumpRoutine());
+            if (wallJumpRoutine != null)
+                StopCoroutine(wallJumpRoutine);
+
             isWallJumping = false;
         }
 
@@ -388,7 +391,7 @@ public class Player : MonoBehaviour
 
         Flip();
 
-        StartCoroutine(WallJumpRoutine());
+        wallJumpRoutine = StartCoroutine(WallJumpRoutine());
     }
 
     private IEnumerator WallJumpRoutine()

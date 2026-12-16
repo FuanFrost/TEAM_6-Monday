@@ -61,8 +61,12 @@ public class AudioManager : MonoBehaviour
 
         Instance = this;
 
+        // DontDestroyOnLoad only works on root objects; this one sits under a manager group in the scene.
         if (persistBetweenScenes)
+        {
+            transform.SetParent(null, true);
             DontDestroyOnLoad(gameObject);
+        }
 
         CreateSources();
         LoadSavedVolumes();
