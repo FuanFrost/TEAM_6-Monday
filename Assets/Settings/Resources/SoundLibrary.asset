@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5958f18fe624c499f03d2c6e7c38fb7, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SoundLibrary
+  batSqueak:
+    clip: {fileID: 8300000, guid: 1c27dd03e4cca6f4ab7959db501f617c, type: 3}
+    volume: 1
+  batWings:
+    clip: {fileID: 8300000, guid: aee201f2556232c4da75efd3ab8d6006, type: 3}
+    volume: 1
+  batSwing:
+    clip: {fileID: 8300000, guid: ea95a8dd98f527041b2a724200f539a9, type: 3}
+    volume: 1
+  floatDenied:
+    clip: {fileID: 8300000, guid: 1c27dd03e4cca6f4ab7959db501f617c, type: 3}
+    volume: 0.5
+  dogBark:
+    clip: {fileID: 8300000, guid: a3a584d810405694d842d76cefe7836f, type: 3}
+    volume: 1
+  barkFuseTick:
+    clip: {fileID: 0}
+    volume: 1
+  barkExplode:
+    clip: {fileID: 8300000, guid: ca30a1535291dcd439611b482692bf77, type: 3}
+    volume: 1
+  blockBreak:
+    clip: {fileID: 8300000, guid: 306ed3716fc2cad46946157d4a294445, type: 3}
+    volume: 1
+  duckDown:
+    clip: {fileID: 8300000, guid: fdb7d4b4688351c4c9db346ab29e39d0, type: 3}
+    volume: 1
+  duckUp:
+    clip: {fileID: 8300000, guid: beb216756ca9dbc458a6a347671c2e91, type: 3}
+    volume: 1
+  actionDenied:
+    clip: {fileID: 8300000, guid: beb216756ca9dbc458a6a347671c2e91, type: 3}
+    volume: 0.5
+  playerHurt:
+    clip: {fileID: 8300000, guid: 607d2a2e9c64e9941ab62b3f246b4969, type: 3}
+    volume: 1
+  playerDeath:
+    clip: {fileID: 8300000, guid: 607d2a2e9c64e9941ab62b3f246b4969, type: 3}
+    volume: 1
+  footstep:
+    clip: {fileID: 0}
+    volume: 1
+  respawn:
+    clip: {fileID: 8300000, guid: 9c35d4da9b014d74b8a730251a2de9ea, type: 3}
+    volume: 1
+  checkpoint:
+    clip: {fileID: 0}
+    volume: 1
+  bellCollect:
+    clip: {fileID: 0}
+    volume: 1
+  batteryPickup:
+    clip: {fileID: 0}
+    volume: 1
+  sinkGurgle:
+    clip: {fileID: 0}
+    volume: 1
+  gateOpen:
+    clip: {fileID: 0}
+    volume: 1
+  win:
+    clip: {fileID: 0}
+    volume: 1
+  copTalk:
+    clip: {fileID: 8300000, guid: c2f9a39d4f46ec147b1dc6c5658d9d30, type: 3}
+    volume: 1
+  copAttack:
+    clip: {fileID: 8300000, guid: 84c0932d2cdb53f43ab8e831d6fc7988, type: 3}
+    volume: 1
+  copHurt:
+    clip: {fileID: 8300000, guid: ef055012b43ce094db070ed110bc44d7, type: 3}
+    volume: 1
+  copDeath:
+    clip: {fileID: 8300000, guid: ef055012b43ce094db070ed110bc44d7, type: 3}
+    volume: 1
+  witchGrumble:
+    clip: {fileID: 8300000, guid: 7b917810b63e9774e8371e33269da149, type: 3}
+    volume: 1
+  witchAttack:
+    clip: {fileID: 8300000, guid: 7b917810b63e9774e8371e33269da149, type: 3}
+    volume: 1
+  witchHurt:
+    clip: {fileID: 8300000, guid: c190b02a7e38cce4c81f187ecc314676, type: 3}
+    volume: 1
+  witchDeath:
+    clip: {fileID: 8300000, guid: c190b02a7e38cce4c81f187ecc314676, type: 3}
+    volume: 1
+  buttonClick:
+    clip: {fileID: 8300000, guid: c51b6ca70bd04ed419bed866293494e0, type: 3}
+    volume: 1
+  pauseOpen:
+    clip: {fileID: 8300000, guid: c51b6ca70bd04ed419bed866293494e0, type: 3}
+    volume: 1
+  dialogueBlip:
+    clip: {fileID: 0}
+    volume: 1
+  dialogueNext:
+    clip: {fileID: 8300000, guid: c51b6ca70bd04ed419bed866293494e0, type: 3}
+    volume: 0.6
