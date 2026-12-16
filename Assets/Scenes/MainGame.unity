@@ -2795,6 +2795,9 @@ MonoBehaviour:
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 128
+  spawnAtObstacleWhenBlocked: 1
+  blockedSpawnBackoff: 1.2
+  abilities: {fileID: 11400000, guid: 52455ba5ba773084180f6594a2933afa, type: 2}
 --- !u!1 &1486410183
 GameObject:
   m_ObjectHideFlags: 0
@@ -3502,6 +3505,13 @@ MonoBehaviour:
   dogBark: {fileID: 8300000, guid: a3a584d810405694d842d76cefe7836f, type: 3}
   duckQuack: {fileID: 8300000, guid: fdb7d4b4688351c4c9db346ab29e39d0, type: 3}
   buttonClick: {fileID: 8300000, guid: c51b6ca70bd04ed419bed866293494e0, type: 3}
+  playerDeath: {fileID: 0}
+  batSwing: {fileID: 0}
+  barkExplode: {fileID: 0}
+  win: {fileID: 0}
+  sfxSource: {fileID: 0}
+  sfxVolume: 0.8
+  musicBaseVolume: 0.35
 --- !u!1 &1681320026
 GameObject:
   m_ObjectHideFlags: 0
@@ -3885,6 +3895,7 @@ MonoBehaviour:
   objectToActivate: {fileID: 122591204}
   playerTag: Player
   objTag: Block
+  deathPanelDelay: 0.6
 --- !u!212 &1745821464
 SpriteRenderer:
   serializedVersion: 2
@@ -4201,6 +4212,9 @@ MonoBehaviour:
   toggledYScale: 2
   batButton: {fileID: 1001648373}
   barkButton: {fileID: 1437370382}
+  ceilingLayers:
+    serializedVersion: 2
+    m_Bits: 136
 --- !u!1 &1879004059
 GameObject:
   m_ObjectHideFlags: 0
@@ -4215,6 +4229,8 @@ GameObject:
   - component: {fileID: 1879004062}
   - component: {fileID: 1879004061}
   - component: {fileID: 1879004060}
+  - component: {fileID: 1879004067}
+  - component: {fileID: 1879004066}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -4332,6 +4348,20 @@ MonoBehaviour:
   speed: 20
   vspeed: 0.006
   playerInput: {fileID: 1879004060}
+  accelerationTime: 0.08
+  decelerationTime: 0.05
+  airControl: 0.6
+  maxFallSpeed: 30
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 136
+  bodyMaterial: {fileID: 0}
+  interpolate: 1
+  floatDuration: 2
+  floatRiseSpeed: 9
+  floatAccel: 60
+  floatRampOut: 0.3
+  abilities: {fileID: 11400000, guid: 52455ba5ba773084180f6594a2933afa, type: 2}
 --- !u!212 &1879004064
 SpriteRenderer:
   serializedVersion: 2
@@ -4408,6 +4438,36 @@ Transform:
   - {fileID: 1513649620}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1879004066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1879004059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae4fbf0e20e69ad4784933c3c2f6b532, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerRespawn
+  abilities: {fileID: 11400000, guid: 52455ba5ba773084180f6594a2933afa, type: 2}
+  duck: {fileID: 1819969811}
+  blinkInterval: 0.08
+--- !u!114 &1879004067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1879004059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 542fedaf128350f4386ebe11c34de3ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityInput
+  batButton: {fileID: 1001648373}
+  barkButton: {fileID: 1437370382}
+  duckButton: {fileID: 1819969808}
 --- !u!1 &1934967172
 GameObject:
   m_ObjectHideFlags: 0
@@ -4487,6 +4547,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WinningZone
   objectToActivate: {fileID: 122591204}
   requiredTag: Player
+  winPanelDelay: 0.3
 --- !u!212 &1934967175
 SpriteRenderer:
   serializedVersion: 2
@@ -4573,6 +4634,7 @@ GameObject:
   - component: {fileID: 1950929351}
   - component: {fileID: 1950929350}
   - component: {fileID: 1950929349}
+  - component: {fileID: 1950929352}
   m_Layer: 5
   m_Name: Inventory
   m_TagString: Untagged
@@ -4666,6 +4728,25 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1950929347}
   m_CullTransparentMesh: 1
+--- !u!114 &1950929352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1950929347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f574dc8a2f10bd54e9f81d55251f877a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityHud
+  player: {fileID: 1879004063}
+  bark: {fileID: 1437370385}
+  duck: {fileID: 1819969811}
+  batButton: {fileID: 1001648373}
+  barkButton: {fileID: 1437370382}
+  barkCooldownFill: {fileID: 0}
+  duckHighlight: {fileID: 0}
 --- !u!1 &2043252030
 GameObject:
   m_ObjectHideFlags: 0
