@@ -50,15 +50,44 @@ public class QuestionPickup : MonoBehaviour
     [SerializeField, Min(0f)] private float respawnTime = 5f;
     [SerializeField] private bool onlyShowOnce = false;
 
-    // Shared state across all pickups.
-    private static bool isQuestionOpen;
-    private static QuestionPickup activePickup;
+    [Header("Second panel")]
+    [Tooltip("Panel used for Player 2, so both players can have a question open at once. Found by the name 'PopOutQuestionPanel P2' when empty.")]
+    [SerializeField] private GameObject secondQuestionPanel;
 
-    public static QuestionPickup ActivePickup => activePickup;
+    // Shared state across all pickups. Each player can have one question open at a time.
+    private static readonly List<QuestionPickup> openPickups = new List<QuestionPickup>();
+    private static readonly HashSet<GameObject> panelsInUse = new HashSet<GameObject>();
+    private static readonly Dictionary<GameObject, (Vector3 scale, Vector2 position)> panelBases =
+        new Dictionary<GameObject, (Vector3 scale, Vector2 position)>();
+
+    private bool isOpen;
+    private GameObject mainPanel;
+
+    /// <summary>The first open question, or null. Use ActiveFor to ask about one player.</summary>
+    public static QuestionPickup ActivePickup => openPickups.Count > 0 ? openPickups[0] : null;
+
+    public static IReadOnlyList<QuestionPickup> OpenQuestions => openPickups;
 
     /// <summary>The player this question is open for, or null.</summary>
     public Player AnsweringPlayer => currentPlayer;
-    public static bool IsAnyQuestionOpen => isQuestionOpen;
+    public static bool IsAnyQuestionOpen => openPickups.Count > 0;
+
+    /// <summary>The question open for this player, or null.</summary>
+    public static QuestionPickup ActiveFor(Player player)
+    {
+        if (player == null)
+            return null;
+
+        foreach (QuestionPickup pickup in openPickups)
+        {
+            if (pickup.currentPlayer == player)
+                return pickup;
+        }
+
+        return null;
+    }
+
+    public static bool IsOpenFor(Player player) => ActiveFor(player) != null;
 
     /// <summary>Raised when an answer is chosen: player and the answer's score.</summary>
     public event System.Action<Player, int> AnswerSelected;
@@ -71,14 +100,14 @@ public class QuestionPickup : MonoBehaviour
     /// <summary>Opens a question for the player. Returns false if one is already open.</summary>
     public bool TryShowQuestion(Player player, QuestionsManager question)
     {
-        if (isQuestionOpen || player == null)
+        if (isOpen || player == null || IsOpenFor(player))
             return false;
 
         if (question != null)
             questionData = question;
 
         ShowQuestion(player);
-        return activePickup == this;
+        return isOpen;
     }
 
     private RectTransform panelRectTransform;
@@ -148,7 +177,7 @@ public class QuestionPickup : MonoBehaviour
 
     private void Start()
     {
-        if (activePickup == null && questionPanel != null)
+        if (!IsAnyQuestionOpen && questionPanel != null)
             questionPanel.SetActive(false);
     }
 
@@ -161,7 +190,7 @@ public class QuestionPickup : MonoBehaviour
     // A player bounced into the pickup while hurt gets the question once they are back.
     private void OnTriggerStay2D(Collider2D collision)
     {
-        if (openOnTouch && !isQuestionOpen)
+        if (openOnTouch && !isOpen)
             TryOpenFor(collision);
     }
 
@@ -189,7 +218,7 @@ public class QuestionPickup : MonoBehaviour
 
     public void ShowQuestion(Player player)
     {
-        if (isQuestionOpen)
+        if (isOpen)
             return;
 
         if (isCollected)
@@ -198,10 +227,11 @@ public class QuestionPickup : MonoBehaviour
         if (onlyShowOnce && hasShownQuestion)
             return;
 
-        if (player == null)
+        if (player == null || IsOpenFor(player))
             return;
 
-        ResolvePanelReferences();
+        if (!BindPanelFor(player))
+            return;
 
         if (questionPanel == null || questionData == null)
         {
@@ -220,8 +250,9 @@ public class QuestionPickup : MonoBehaviour
             return;
         }
 
-        isQuestionOpen = true;
-        activePickup = this;
+        isOpen = true;
+        openPickups.Add(this);
+        panelsInUse.Add(questionPanel);
         Sfx.Play(Sound.Question);
 
         currentPlayer = player;
@@ -232,8 +263,9 @@ public class QuestionPickup : MonoBehaviour
         {
             Debug.LogWarning("No answer texts found.");
 
-            isQuestionOpen = false;
-            activePickup = null;
+            isOpen = false;
+            openPickups.Remove(this);
+            panelsInUse.Remove(questionPanel);
             currentPlayer = null;
 
             return;
@@ -276,7 +308,7 @@ public class QuestionPickup : MonoBehaviour
     // The panel sits on the answering player's half while the screen is split.
     private void LateUpdate()
     {
-        if (!isQuestionOpen || activePickup != this || currentPlayer == null || panelRectTransform == null)
+        if (!isOpen || currentPlayer == null || panelRectTransform == null)
             return;
 
         SplitScreenCameraController split = SplitScreenCameraController.Instance;
@@ -292,41 +324,36 @@ public class QuestionPickup : MonoBehaviour
 
         Vector2 canvasSize = canvasRect.rect.size;
         Vector2 half = Vector2.Scale(panelRectTransform.rect.size, panelShownScale) * 0.5f;
-        Vector2 limit = canvasSize * 0.5f - half;
         Vector2 target = new Vector2(
             (viewport.x - 0.5f) * canvasSize.x,
             (viewport.y - 0.5f) * canvasSize.y);
 
-        target.x = Mathf.Clamp(target.x, -Mathf.Max(0f, limit.x), Mathf.Max(0f, limit.x));
-        target.y = Mathf.Clamp(target.y, -Mathf.Max(0f, limit.y), Mathf.Max(0f, limit.y));
-        panelRectTransform.anchoredPosition = target;
+        // Keep the whole panel inside this player's half, not over the divider.
+        panelRectTransform.anchoredPosition = split.PlacePanelInHalf(currentPlayer, target, half, canvasSize);
     }
 
     // Closes the open question if this player is the one answering it (e.g. they died).
     public static void CloseQuestionFor(Player player)
     {
         // The caller decides when control comes back (respawn), so don't restore it here.
-        if (activePickup != null && activePickup.currentPlayer == player)
-            activePickup.CloseQuestionInternal(false);
+        ActiveFor(player)?.CloseQuestionInternal(false);
     }
 
     // Closes whatever question is open (e.g. the match ended) and leaves players locked.
     public static void CloseActiveQuestion()
     {
-        if (activePickup != null)
-            activePickup.CloseQuestionInternal(false);
+        foreach (QuestionPickup pickup in new List<QuestionPickup>(openPickups))
+            pickup.CloseQuestionInternal(false);
     }
 
     public bool IsPlayerAnswering(Player player)
     {
-        return isQuestionOpen &&
-               activePickup == this &&
-               currentPlayer == player;
+        return isOpen && currentPlayer == player;
     }
 
     public void NavigateAnswers(int direction)
     {
-        if (!isQuestionOpen || activePickup != this || resolving)
+        if (!isOpen || resolving)
             return;
 
         if (answerTexts.Count == 0)
@@ -345,7 +372,7 @@ public class QuestionPickup : MonoBehaviour
 
     public void SelectAnswer()
     {
-        if (!isQuestionOpen || activePickup != this || resolving)
+        if (!isOpen || resolving)
             return;
 
         if (selectedAnswerIndex < 0 ||
@@ -380,7 +407,7 @@ public class QuestionPickup : MonoBehaviour
         }
 
         // The match ended or the player died during the score update: nothing left to show.
-        if (activePickup != this)
+        if (!isOpen)
             return;
 
         // Show whether it was a good answer before the panel closes.
@@ -423,7 +450,7 @@ public class QuestionPickup : MonoBehaviour
         feedbackRoutine = null;
 
         // The player may have died or the match ended while the feedback played.
-        if (activePickup != this)
+        if (!isOpen)
             yield break;
 
         CloseQuestion();
@@ -523,7 +550,7 @@ public class QuestionPickup : MonoBehaviour
 
     private void Update()
     {
-        if (activePickup != this || resolving || selectorImage == null)
+        if (!isOpen || resolving || selectorImage == null)
             return;
 
         // Gentle pulse so the selected answer reads at a glance.
@@ -651,7 +678,7 @@ public class QuestionPickup : MonoBehaviour
 
     private void CloseQuestionInternal(bool restoreControl)
     {
-        if (activePickup != this)
+        if (!isOpen)
             return;
 
         if (feedbackRoutine != null)
@@ -693,10 +720,83 @@ public class QuestionPickup : MonoBehaviour
             currentPlayer = null;
         }
 
-        isQuestionOpen = false;
-        activePickup = null;
+        isOpen = false;
+        openPickups.Remove(this);
+
+        if (questionPanel != null)
+            panelsInUse.Remove(questionPanel);
 
         QuestionClosed?.Invoke(closedFor, answered);
+    }
+
+    // The panel's own layout, remembered the first time it is used.
+    private void RememberPanelBase(GameObject panel)
+    {
+        if (panel == null || panelBases.ContainsKey(panel))
+            return;
+
+        RectTransform rect = panel.GetComponent<RectTransform>();
+
+        if (rect != null)
+            panelBases[panel] = (rect.localScale, rect.anchoredPosition);
+    }
+
+    private static GameObject FindPanelByName(string panelName)
+    {
+        foreach (Transform sceneTransform in Resources.FindObjectsOfTypeAll<Transform>())
+        {
+            if (sceneTransform.gameObject.scene.IsValid() && sceneTransform.gameObject.name == panelName)
+                return sceneTransform.gameObject;
+        }
+
+        return null;
+    }
+
+    // Picks a free panel for this player (Player 2 prefers the second one) and reads its parts.
+    private bool BindPanelFor(Player player)
+    {
+        ResolvePanelReferences();
+
+        if (secondQuestionPanel == null)
+            secondQuestionPanel = FindPanelByName("PopOutQuestionPanel P2");
+
+        // questionPanel is whichever panel is bound now; mainPanel stays the original one.
+        if (mainPanel == null)
+            mainPanel = questionPanel;
+
+        GameObject first = mainPanel;
+        GameObject second = secondQuestionPanel;
+
+        RememberPanelBase(first);
+        RememberPanelBase(second);
+
+        GameObject preferred = player.PlayerNumber == 2 && second != null ? second : first;
+        GameObject other = preferred == first ? second : first;
+
+        GameObject chosen = preferred != null && !panelsInUse.Contains(preferred) ? preferred
+                          : other != null && !panelsInUse.Contains(other) ? other
+                          : null;
+
+        if (chosen == null)
+            return false;
+
+        if (chosen != questionPanel)
+        {
+            questionPanel = chosen;
+            questionText = null;
+            answerSelector = null;
+            selectorImage = null;
+            ResolvePanelReferences();
+        }
+
+        if (panelBases.TryGetValue(questionPanel, out var panelBase))
+        {
+            baseShownScale = panelBase.scale;
+            basePanelPosition = panelBase.position;
+            panelShownScale = baseShownScale;
+        }
+
+        return true;
     }
 
     private void ResolvePanelReferences()
@@ -738,7 +838,7 @@ public class QuestionPickup : MonoBehaviour
         panelRectTransform =
             questionPanel.GetComponent<RectTransform>();
 
-        if (panelRectTransform != null)
+        if (panelRectTransform != null && !panelBases.ContainsKey(questionPanel))
             panelShownScale = panelRectTransform.localScale;
     }
 
@@ -772,19 +872,22 @@ public class QuestionPickup : MonoBehaviour
 
     private void OnDisable()
     {
-        if (activePickup == this)
+        if (isOpen)
             CloseQuestion();
     }
 
     private void OnDestroy()
     {
-        if (activePickup == this)
+        if (isOpen)
         {
             if (currentPlayer != null)
                 currentPlayer.SetControlEnabled(true);
 
-            activePickup = null;
-            isQuestionOpen = false;
+            isOpen = false;
+            openPickups.Remove(this);
+
+            if (questionPanel != null)
+                panelsInUse.Remove(questionPanel);
         }
     }
 }

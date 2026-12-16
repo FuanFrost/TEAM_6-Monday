@@ -40,6 +40,11 @@ public static class StadiaController
                 Remove();
                 return;
             }
+
+            // The real joystick and the virtual gamepad would both drive menus and actions, so a
+            // single press counted twice. Keep reading the joystick, but hide it from actions.
+            if (stadia.enabled)
+                InputSystem.DisableDevice(stadia, keepSendingEvents: true);
         }
 
         if (virtualPad == null || !virtualPad.added)

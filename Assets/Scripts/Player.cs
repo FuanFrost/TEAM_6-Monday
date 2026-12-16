@@ -227,7 +227,27 @@ public class Player : MonoBehaviour
 
         if (keyboard != null && PlayerJoin.UsesKeyboard(playerNumber))
         {
-            if (playerNumber == 1)
+            if (PlayerJoin.Ready)
+            {
+                // Only one player has the keyboard, so WASD, the arrows and Space all work.
+                xInput = ReadAxis(
+                    keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed,
+                    keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed
+                );
+
+                yInput = ReadAxis(
+                    keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed,
+                    keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed
+                );
+
+                jumpPressed =
+                    keyboard.spaceKey.wasPressedThisFrame ||
+                    keyboard.wKey.wasPressedThisFrame ||
+                    keyboard.upArrowKey.wasPressedThisFrame ||
+                    keyboard.rightCtrlKey.wasPressedThisFrame ||
+                    keyboard.numpad0Key.wasPressedThisFrame;
+            }
+            else if (playerNumber == 1)
             {
                 xInput = ReadAxis(
                     keyboard.dKey.isPressed,
@@ -491,13 +511,10 @@ public class Player : MonoBehaviour
 
     private void HandleQuestionInput()
     {
-        QuestionPickup pickup = QuestionPickup.ActivePickup;
+        // Only the player who triggered a question can answer it.
+        QuestionPickup pickup = QuestionPickup.ActiveFor(this);
 
         if (pickup == null)
-            return;
-
-        // Only the player who triggered the question can answer.
-        if (!pickup.IsPlayerAnswering(this))
             return;
 
         Keyboard keyboard = Keyboard.current;

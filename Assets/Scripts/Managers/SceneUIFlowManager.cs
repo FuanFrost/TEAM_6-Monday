@@ -326,9 +326,9 @@ public class SceneUIFlowManager : MonoBehaviour
         foreach (Player currentPlayer in players)
         {
             // Never enable movement while a question is open.
-            if (QuestionPickup.ActivePickup != null)
+            if (QuestionPickup.IsAnyQuestionOpen)
             {
-                if (QuestionPickup.ActivePickup.IsPlayerAnswering(currentPlayer))
+                if (QuestionPickup.IsOpenFor(currentPlayer))
                     currentPlayer.SetControlEnabled(false);
 
                 continue;

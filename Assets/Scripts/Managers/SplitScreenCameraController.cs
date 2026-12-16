@@ -308,9 +308,15 @@ public class SplitScreenCameraController : MonoBehaviour
         if (settings == null || !settings.splitOnQuestion)
             return false;
 
-        QuestionPickup open = QuestionPickup.ActivePickup;
-        Player answering = open != null ? open.AnsweringPlayer : null;
-        return answering != null && (answering == playerOne || answering == playerTwo);
+        foreach (QuestionPickup open in QuestionPickup.OpenQuestions)
+        {
+            Player answering = open.AnsweringPlayer;
+
+            if (answering != null && (answering == playerOne || answering == playerTwo))
+                return true;
+        }
+
+        return false;
     }
 
     /// <summary>Where a player is on screen (0-1) while the screen is split. False when it is not split.</summary>
@@ -331,14 +337,64 @@ public class SplitScreenCameraController : MonoBehaviour
         return true;
     }
 
-    /// <summary>Largest scale (up to 1) at which a panel of this size fits in one half of the split screen.</summary>
+    // Half the divider's thickness plus a little air, in canvas units.
+    private float DividerMargin(Vector2 canvasSize)
+    {
+        float pixelsToCanvas = Screen.width > 0 ? canvasSize.x / Screen.width : 1f;
+        return (DividerWidthPixels * 0.5f + 8f) * pixelsToCanvas;
+    }
+
+    /// <summary>Largest scale (up to 1) at which a panel of this size fits entirely in one half of the split screen.</summary>
     public float FitScaleForHalf(Vector2 panelSize, Vector2 canvasSize)
     {
-        float availableWidth = (1f - 0.5f * Mathf.Abs(splitDirection.x)) * canvasSize.x * 0.92f;
-        float availableHeight = (1f - 0.5f * Mathf.Abs(splitDirection.y)) * canvasSize.y * 0.92f;
-        float fitWidth = panelSize.x > 0.01f ? availableWidth / panelSize.x : 1f;
-        float fitHeight = panelSize.y > 0.01f ? availableHeight / panelSize.y : 1f;
-        return Mathf.Clamp(Mathf.Min(fitWidth, fitHeight), 0.2f, 1f);
+        float ax = Mathf.Abs(splitDirection.x);
+        float ay = Mathf.Abs(splitDirection.y);
+        float px = panelSize.x * 0.5f;
+        float py = panelSize.y * 0.5f;
+
+        // A panel fits in a half when all four corners are on one side of the divider: the half's
+        // reach along the divider's normal must cover the panel's own reach along it, twice over.
+        float reach = ax * canvasSize.x * 0.5f + ay * canvasSize.y * 0.5f - DividerMargin(canvasSize);
+        float need = 2f * (ax * px + ay * py);
+        float fit = need > 0.01f ? reach / need : 1f;
+
+        // And it still has to fit in the screen itself.
+        if (px > 0.01f) fit = Mathf.Min(fit, canvasSize.x * 0.5f / px);
+        if (py > 0.01f) fit = Mathf.Min(fit, canvasSize.y * 0.5f / py);
+
+        return Mathf.Clamp(fit * 0.97f, 0.2f, 1f);
+    }
+
+    /// <summary>
+    /// Moves a panel (centre and half size in canvas units, centred on the canvas) so it stays on this
+    /// player's side of the divider and inside the screen. Falls back to the desired spot when not split.
+    /// </summary>
+    public Vector2 PlacePanelInHalf(Player player, Vector2 desired, Vector2 halfSize, Vector2 canvasSize)
+    {
+        if (!isSplit)
+            return desired;
+
+        float side = player == playerTwo ? 1f : -1f;
+        Vector2 normal = splitDirection * side;
+        float need = DividerMargin(canvasSize) + Mathf.Abs(splitDirection.x) * halfSize.x + Mathf.Abs(splitDirection.y) * halfSize.y;
+        Vector2 limit = canvasSize * 0.5f - halfSize;
+        limit = new Vector2(Mathf.Max(0f, limit.x), Mathf.Max(0f, limit.y));
+
+        Vector2 position = desired;
+
+        // Push off the divider, then back into the screen; a few rounds settle both limits.
+        for (int i = 0; i < 4; i++)
+        {
+            float along = Vector2.Dot(position, normal);
+
+            if (along < need)
+                position += normal * (need - along);
+
+            position.x = Mathf.Clamp(position.x, -limit.x, limit.x);
+            position.y = Mathf.Clamp(position.y, -limit.y, limit.y);
+        }
+
+        return position;
     }
 
     private void UpdateSplitState(bool canSplit, float distance, float neededDepth, float maxDepth, bool forceSplit)

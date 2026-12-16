@@ -20,6 +20,10 @@ public class AlienChaser : MonoBehaviour
     }
 
     [SerializeField] private AlienSettings settings;
+    [Tooltip("0: goes after whoever is winning. 1 or 2: only chases and questions that player.")]
+    [SerializeField, Range(0, 2)] private int fixedTargetPlayer = 0;
+    [Tooltip("Extra seconds before this alien first appears, so two aliens do not arrive together.")]
+    [SerializeField, Min(0f)] private float extraStartDelay = 0f;
     [Tooltip("Pickup used to show the alien's questions. Must have Open On Touch, Collect After Answer and Apply Score To Player turned off.")]
     [SerializeField] private QuestionPickup questionSource;
     [SerializeField] private AlienTelepathyProjectile projectilePrefab;
@@ -84,7 +88,7 @@ public class AlienChaser : MonoBehaviour
             return;
         }
 
-        stateTimer = settings.startDelay;
+        stateTimer = settings.startDelay + extraStartDelay;
     }
 
     private void Update()
@@ -165,7 +169,7 @@ public class AlienChaser : MonoBehaviour
 
         foreach (Player player in players)
         {
-            if (player == null)
+            if (player == null || !IsMyPlayer(player))
                 continue;
 
             if (best == null || player.Score > best.Score || (player.Score == best.Score && Random.value < 0.5f))
@@ -240,9 +244,9 @@ public class AlienChaser : MonoBehaviour
 
     private void UpdateChasing()
     {
-        // A question is open (for either player): the alien stops where it is. The delay grows
+        // The player it chases is answering a question: the alien stops where it is. The delay grows
         // by the time spent waiting, so it resumes from the same spot instead of jumping.
-        if (QuestionPickup.IsAnyQuestionOpen)
+        if (target != null && QuestionPickup.IsOpenFor(target))
         {
             followDelay += Time.deltaTime;
             if (windingUp)
@@ -268,9 +272,6 @@ public class AlienChaser : MonoBehaviour
             UpdateTelepathyTimer();
         }
 
-        if (QuestionPickup.IsAnyQuestionOpen)
-            return;
-
         foreach (Player player in players)
         {
             if (CanBeAsked(player) && Vector2.Distance(player.transform.position, transform.position) <= settings.contactRadius)
@@ -281,9 +282,18 @@ public class AlienChaser : MonoBehaviour
         }
     }
 
+    private bool IsMyPlayer(Player player)
+    {
+        return fixedTargetPlayer == 0 || player.PlayerNumber == fixedTargetPlayer;
+    }
+
     private bool CanBeAsked(Player player)
     {
-        if (player == null || !player.isActiveAndEnabled)
+        if (player == null || !player.isActiveAndEnabled || !IsMyPlayer(player))
+            return false;
+
+        // One question at a time per player.
+        if (QuestionPickup.IsOpenFor(player))
             return false;
 
         // Not while the player is hurt or waiting to respawn.
@@ -357,7 +367,7 @@ public class AlienChaser : MonoBehaviour
 
         telepathyTimer -= Time.deltaTime;
 
-        if (telepathyTimer > 0f || QuestionPickup.IsAnyQuestionOpen)
+        if (telepathyTimer > 0f || (target != null && QuestionPickup.IsOpenFor(target)))
             return;
 
         // Only worth firing when the target is not already about to be touched.
@@ -407,7 +417,7 @@ public class AlienChaser : MonoBehaviour
 
     private void OnProjectileHit(Player player)
     {
-        if (state != State.Chasing || QuestionPickup.IsAnyQuestionOpen || !CanBeAsked(player))
+        if (state != State.Chasing || !CanBeAsked(player))
             return;
 
         AskQuestion(player);
