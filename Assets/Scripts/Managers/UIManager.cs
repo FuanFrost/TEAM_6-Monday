@@ -14,6 +14,8 @@ public class UIManager : MonoBehaviour
     [Header("Winning Conditions")]
     [SerializeField, Min(1)] private int winningScore = 15;
     [SerializeField] private TMP_Text winnerText;
+    [Tooltip("Big title of the end screen: VICTORY when someone wins, GAME OVER when lives run out.")]
+    [SerializeField] private TMP_Text panelTitleText;
     [SerializeField] private TMP_Text pointsNeededText;
 
     private bool hasWinner;
@@ -102,6 +104,9 @@ public class UIManager : MonoBehaviour
             winnerText.text = $"PLAYER {winner.PlayerNumber} WINS!";
         }
 
+        if (panelTitleText != null)
+            panelTitleText.text = "VICTORY!";
+
         Debug.Log($"PLAYER {winner.PlayerNumber} WINS!");
 
         // Disable both players.
@@ -134,6 +139,9 @@ public class UIManager : MonoBehaviour
         // The win and game over screens share one panel, so clear the "Player X wins" line.
         if (winnerText != null && !hasWinner)
             winnerText.text = "Out of lives";
+
+        if (panelTitleText != null && !hasWinner)
+            panelTitleText.text = "GAME OVER";
 
         // Same panel for both: hiding "the other one" would hide the game over screen right after showing it.
         CanvasGroup panelToHide = winCanvasGroup == gameOverCanvasGroup ? null : winCanvasGroup;
