@@ -52,6 +52,7 @@ public class Fruit : MonoBehaviour
             return;
 
         collected = true;
+        Sfx.Play(Sound.Fruit);
         gameManager?.AddFruit();
         player.SetCheckpoint(player.transform.position);
         CheckpointPopup.Show(player);

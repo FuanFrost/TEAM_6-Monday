@@ -167,6 +167,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &19312064
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -320,6 +321,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &105270144
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -1286,6 +1288,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &342602262
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -1808,6 +1811,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &501695514
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -2059,6 +2063,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!212 &507197856
 SpriteRenderer:
   serializedVersion: 2
@@ -2648,6 +2653,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &659262811
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -2905,6 +2911,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &734378424
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -7381,6 +7388,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &945964388
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -8470,6 +8478,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &1080038574
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -8981,6 +8990,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DamageTrigger
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!1001 &1341082235
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9091,6 +9101,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &1341430415
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -9244,6 +9255,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &1403622757
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -10184,6 +10196,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &1443477091
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -22502,6 +22515,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &1715287240
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -22655,6 +22669,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &1736451919
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -22946,6 +22961,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &1832389839
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -23636,6 +23652,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 0
 --- !u!68 &2028460941
 EdgeCollider2D:
   m_ObjectHideFlags: 0
@@ -23894,6 +23911,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   triggerType: 0
   disableAfterTrigger: 0
+  playFallSound: 1
 --- !u!1 &2038132079
 GameObject:
   m_ObjectHideFlags: 0

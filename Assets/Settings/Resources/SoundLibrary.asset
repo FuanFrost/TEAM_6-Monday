@@ -25,11 +25,20 @@ MonoBehaviour:
     clip: {fileID: 0}
     volume: 1
   fallOut:
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 25f453b85858e404da857591ab9455e1, type: 3}
     volume: 1
   collect:
     clip: {fileID: 0}
     volume: 1
+  checkpoint:
+    clip: {fileID: 8300000, guid: e6fb89e4966541440adc36fae9541f86, type: 3}
+    volume: 0.8
+  fruit:
+    clip: {fileID: 8300000, guid: 7ec3c2b3d7fa09e45941f20c9ddda235, type: 3}
+    volume: 0.8
+  question:
+    clip: {fileID: 8300000, guid: ca695506e0a783545baef5e0f31a48b9, type: 3}
+    volume: 0.9
   buttonClick:
     clip: {fileID: 0}
     volume: 1

@@ -24,6 +24,22 @@ public class SplitScreenSettings : ScriptableObject
     [Tooltip("The screen merges again when the players are this much closer than the split distance.")]
     [Min(0f)] public float mergeHysteresis = 1.5f;
 
+    [Header("Ledges (split screen only)")]
+    [Tooltip("Zoom a half out as its player gets close to a ledge, so the drop is easier to see.")]
+    public bool ledgeZoomEnabled = true;
+
+    [Tooltip("Camera distance multiplier when the player is right at a ledge or in the air with nothing below.")]
+    [Min(1f)] public float ledgeZoomOut = 1.5f;
+
+    [Tooltip("How far from a ledge (world units) the zoom out starts.")]
+    [Min(0.5f)] public float ledgeProbeDistance = 3f;
+
+    [Tooltip("Ground further below the player than this counts as no ground.")]
+    [Min(1f)] public float ledgeDropDepth = 4f;
+
+    [Tooltip("Seconds the halves take to zoom out or back (smaller is faster).")]
+    [Min(0.01f)] public float ledgeZoomSmoothTime = 0.35f;
+
     [Header("Camera")]
     [Min(0f)] public float followSmoothTime = 0.15f;
     public float verticalOffset = 1f;

@@ -211,6 +211,7 @@ public class QuestionPickup : MonoBehaviour
 
         isQuestionOpen = true;
         activePickup = this;
+        Sfx.Play(Sound.Question);
 
         currentPlayer = player;
 
@@ -314,17 +315,25 @@ public class QuestionPickup : MonoBehaviour
 
         int score = answers[selectedAnswerIndex].score;
 
+        // Keep our own reference: adding the score can end the match, which closes this
+        // question and clears currentPlayer before AddScore returns.
+        Player answeringPlayer = currentPlayer;
+
+        answeredThisQuestion = true;
+        AnswerSelected?.Invoke(answeringPlayer, score);
+
         if (applyScoreToPlayer)
         {
-            currentPlayer.AddScore(score);
+            answeringPlayer.AddScore(score);
 
             Debug.Log(
-                $"Player {currentPlayer.PlayerNumber} earned {score} points!"
+                $"Player {answeringPlayer.PlayerNumber} earned {score} points!"
             );
         }
 
-        answeredThisQuestion = true;
-        AnswerSelected?.Invoke(currentPlayer, score);
+        // The match ended or the player died during the score update: nothing left to show.
+        if (activePickup != this)
+            return;
 
         // Show whether it was a good answer before the panel closes.
         if (feedbackRoutine != null)

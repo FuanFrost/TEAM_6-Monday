@@ -58,6 +58,14 @@ public class SplitScreenCameraController : MonoBehaviour
     private float depth = 10f;
     private float depthVelocity;
 
+    // Extra zoom-out per half while its player is close to a ledge (1 = none).
+    private float ledgeZoomOne = 1f;
+    private float ledgeZoomTwo = 1f;
+    private float ledgeVelocityOne;
+    private float ledgeVelocityTwo;
+    private readonly RaycastHit2D[] groundHits = new RaycastHit2D[8];
+    private ContactFilter2D groundFilter;
+
     private Vector2 mid;
     private Vector2 midVelocity;
     private Vector2 offset;
@@ -165,17 +173,91 @@ public class SplitScreenCameraController : MonoBehaviour
             offset = follow <= 0f ? targetOffset : Vector2.SmoothDamp(offset, targetOffset, ref offsetVelocity, follow);
         }
 
-        ApplyDepth(primaryCamera, depth);
+        UpdateLedgeZoom(canSplit && isSplit);
+
+        float depthOne = depth * ledgeZoomOne;
+        ApplyDepth(primaryCamera, depthOne);
         Vector3 cameraOnePosition = primaryCamera.transform.position;
         cameraOnePosition.x = mid.x - offset.x;
         cameraOnePosition.y = mid.y - offset.y;
-        cameraOnePosition.z = -depth;
+        cameraOnePosition.z = -depthOne;
         primaryCamera.transform.position = cameraOnePosition;
 
         if (!canSplit)
             return;
 
         UpdateComposite(cameraOnePosition);
+    }
+
+    // Each half pulls back a little as its player nears a ledge, so the drop is easier to see.
+    private void UpdateLedgeZoom(bool active)
+    {
+        float targetOne = 1f;
+        float targetTwo = 1f;
+
+        if (active && settings != null && settings.ledgeZoomEnabled)
+        {
+            float extra = settings.ledgeZoomOut - 1f;
+            targetOne = 1f + extra * LedgeProximity(playerOne);
+            targetTwo = 1f + extra * LedgeProximity(playerTwo);
+        }
+
+        float smooth = settings != null ? settings.ledgeZoomSmoothTime : 0.35f;
+        ledgeZoomOne = Mathf.SmoothDamp(ledgeZoomOne, targetOne, ref ledgeVelocityOne, smooth, float.MaxValue, Time.deltaTime);
+        ledgeZoomTwo = Mathf.SmoothDamp(ledgeZoomTwo, targetTwo, ref ledgeVelocityTwo, smooth, float.MaxValue, Time.deltaTime);
+    }
+
+    // 0 = solid ground all around, 1 = at a ledge or with nothing below.
+    private float LedgeProximity(Player player)
+    {
+        if (player == null)
+            return 0f;
+
+        Collider2D body = player.GetComponentInChildren<Collider2D>();
+        Vector2 feet = body != null
+            ? new Vector2(body.bounds.center.x, body.bounds.min.y + 0.05f)
+            : (Vector2)player.transform.position;
+
+        float drop = settings.ledgeDropDepth;
+
+        // Nothing below at all (jumping off an edge, falling): the strongest zoom out.
+        if (!HasGround(feet, drop))
+            return 1f;
+
+        float probe = settings.ledgeProbeDistance;
+        const int steps = 4;
+        float nearest = float.MaxValue;
+
+        for (int i = 1; i <= steps; i++)
+        {
+            float distance = probe * i / steps;
+
+            if (!HasGround(feet + Vector2.right * distance, drop) || !HasGround(feet + Vector2.left * distance, drop))
+            {
+                nearest = distance;
+                break;
+            }
+        }
+
+        return nearest == float.MaxValue ? 0f : 1f - Mathf.Clamp01((nearest - 0.01f) / probe);
+    }
+
+    private bool HasGround(Vector2 origin, float maxDrop)
+    {
+        // Ignore triggers (pickups, traps) and the players themselves.
+        groundFilter.useTriggers = false;
+
+        int count = Physics2D.Raycast(origin, Vector2.down, groundFilter, groundHits, maxDrop);
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D hit = groundHits[i].collider;
+
+            if (hit != null && hit.GetComponentInParent<Player>() == null)
+                return true;
+        }
+
+        return false;
     }
 
     private void OnDestroy()
@@ -280,11 +362,12 @@ public class SplitScreenCameraController : MonoBehaviour
 
         EnsureTexture();
 
-        ApplyDepth(player2Camera, depth);
+        float depthTwo = depth * ledgeZoomTwo;
+        ApplyDepth(player2Camera, depthTwo);
         player2Camera.transform.position = new Vector3(
             mid.x + offset.x,
             mid.y + offset.y,
-            cameraOnePosition.z);
+            -depthTwo);
 
         compositeMaterial.SetVector(SplitDirId, new Vector4(splitDirection.x, splitDirection.y, 0f, 0f));
         compositeMaterial.SetVector(ScreenSizeId, new Vector4(Screen.width, Screen.height, 0f, 0f));

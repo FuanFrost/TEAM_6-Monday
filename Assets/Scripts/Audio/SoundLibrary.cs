@@ -11,7 +11,10 @@ public enum Sound
     FallOut,
     ButtonClick,
     PauseOpen,
-    Collect
+    Collect,
+    Checkpoint,
+    Fruit,
+    Question
 }
 
 /// <summary>
@@ -42,6 +45,12 @@ public class SoundLibrary : ScriptableObject
 
     public Entry collect = new Entry();
 
+    [Header("Pickups")]
+    public Entry checkpoint = new Entry();
+    public Entry fruit = new Entry();
+    [Tooltip("A question panel opens.")]
+    public Entry question = new Entry();
+
     [Header("Menu")]
     public Entry buttonClick = new Entry();
     public Entry pauseOpen = new Entry();
@@ -58,6 +67,9 @@ public class SoundLibrary : ScriptableObject
             case Sound.ButtonClick: return buttonClick;
             case Sound.PauseOpen: return pauseOpen;
             case Sound.Collect: return collect;
+            case Sound.Checkpoint: return checkpoint;
+            case Sound.Fruit: return fruit;
+            case Sound.Question: return question;
             default: return null;
         }
     }

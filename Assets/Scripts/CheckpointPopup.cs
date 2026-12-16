@@ -16,6 +16,8 @@ public class CheckpointPopup : MonoBehaviour
         if (player == null)
             return;
 
+        Sfx.Play(Sound.Checkpoint);
+
         GameObject popupObject = new GameObject("Checkpoint Popup", typeof(RectTransform));
         popupObject.transform.position = player.transform.position + Vector3.up * 1.8f;
 

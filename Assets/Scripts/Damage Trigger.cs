@@ -10,6 +10,8 @@ public class DamageTrigger : MonoBehaviour
 
     [SerializeField] private TriggerType triggerType = TriggerType.DamagePlayer;
     [SerializeField] private bool disableAfterTrigger;
+    [Tooltip("Turn on for pits and the bottom of the level: plays the fell-into-the-void sound.")]
+    [SerializeField] private bool playFallSound;
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
@@ -17,6 +19,9 @@ public class DamageTrigger : MonoBehaviour
 
         if (player == null)
             return;
+
+        if (playFallSound && triggerType == TriggerType.DamagePlayer)
+            Sfx.Play(Sound.FallOut);
 
         if (GameFlow.Instance == null)
         {
