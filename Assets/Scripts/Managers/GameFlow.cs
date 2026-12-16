@@ -19,10 +19,16 @@ public class GameFlow : MonoBehaviour
     [SerializeField] private float respawnDelay = 0.35f;
     [SerializeField] private float damageFlashDuration = 0.12f;
 
+    // Lives are shared by both players; each player respawns on their own.
     private int currentLives;
-    private bool transitionLocked;
+    private int activeDamageRoutines;
+    private bool goalReached;
     private bool gameEnded;
-    private Vector3 fallbackSpawnPoint;
+    private Player[] players = new Player[0];
+    private readonly System.Collections.Generic.HashSet<Player> respawning = new System.Collections.Generic.HashSet<Player>();
+    private BattlePauseMenuController pauseMenu;
+
+    private bool transitionLocked => activeDamageRoutines > 0 || goalReached;
 
     public int CurrentLives => currentLives;
     public int StartingLives => startingLives;
@@ -45,9 +51,6 @@ public class GameFlow : MonoBehaviour
     {
         AutoAssignReferences();
 
-        if (player != null)
-            fallbackSpawnPoint = player.transform.position;
-
         currentLives = Mathf.Max(1, startingLives);
 
         if (uiManager != null)
@@ -57,26 +60,47 @@ public class GameFlow : MonoBehaviour
             healthBarManager.Initialize(currentLives);
     }
 
+    private void Update()
+    {
+        // The pause menu must not open over a respawn or the win and game over panels.
+        if (pauseMenu != null)
+            pauseMenu.CanPause = CanPause;
+    }
+
     public void HandlePlayerDamaged(Player damagedPlayer)
     {
-        if (gameEnded || transitionLocked || damagedPlayer == null || damagedPlayer != player)
+        if (gameEnded || damagedPlayer == null || !IsKnownPlayer(damagedPlayer) || respawning.Contains(damagedPlayer))
             return;
 
-        StartCoroutine(DamageRoutine());
+        // A dead player must not stay stuck in a question; the pickup stays collectable.
+        QuestionPickup.CloseQuestionFor(damagedPlayer);
+
+        StartCoroutine(DamageRoutine(damagedPlayer));
     }
 
     public void HandlePlayerReachedGoal(Player goalPlayer)
     {
-        if (gameEnded || goalPlayer == null || goalPlayer != player)
+        // The first player to reach the goal wins for both.
+        if (gameEnded || goalPlayer == null || !IsKnownPlayer(goalPlayer))
             return;
 
         gameEnded = true;
-        transitionLocked = true;
+        goalReached = true;
         Time.timeScale = 0f;
 
-        player.SetControlEnabled(false);
-        player.ResetState();
+        foreach (Player p in players)
+        {
+            p.SetControlEnabled(false);
+            p.ResetState();
+        }
+
         uiManager?.ShowWinPanel();
+    }
+
+    // Called when someone wins on points, so respawns and the pause menu stop.
+    public void NotifyMatchWon()
+    {
+        gameEnded = true;
     }
 
     public void RestartLevel()
@@ -101,52 +125,78 @@ public class GameFlow : MonoBehaviour
 #endif
     }
 
-    private IEnumerator DamageRoutine()
+    private IEnumerator DamageRoutine(Player damaged)
     {
-        transitionLocked = true;
+        respawning.Add(damaged);
+        activeDamageRoutines++;
         currentLives = Mathf.Max(0, currentLives - 1);
 
         AudioManager.Instance?.PlayPlayerDamaged();
         uiManager?.PlayDamageFlash(damageFlashDuration);
         healthBarManager?.SetLives(currentLives);
 
-        player.SetControlEnabled(false);
-        player.Knockback();
+        damaged.SetControlEnabled(false);
+        damaged.Knockback();
 
         yield return new WaitForSeconds(respawnDelay);
+
+        activeDamageRoutines--;
+        respawning.Remove(damaged);
+
+        // The other player may have won while this one was respawning.
+        if (gameEnded)
+            yield break;
 
         if (currentLives <= 0)
         {
             gameEnded = true;
             Time.timeScale = 0f;
             AudioManager.Instance?.PlayPlayerDeath();
-            player.ResetState();
+
+            foreach (Player p in players)
+                p.ResetState();
+
             uiManager?.ShowGameOverPanel();
             yield break;
         }
 
-        RespawnPlayer();
+        RespawnPlayer(damaged);
         AudioManager.Instance?.PlayPlayerRespawn();
-        transitionLocked = false;
     }
 
-    private void RespawnPlayer()
+    private void RespawnPlayer(Player respawned)
     {
-        if (player == null)
+        if (respawned == null)
             return;
 
-        Vector3 respawnPosition = player.LastCheckpointPosition;
-        if (!player.HasCheckpoint)
-            respawnPosition = spawnPoint2 != null ? spawnPoint2.position : fallbackSpawnPoint;
+        Vector3 respawnPosition = respawned.LastCheckpointPosition;
+        if (!respawned.HasCheckpoint)
+        {
+            // The inspector spawn point belongs to the main player; the other one returns to where they started.
+            respawnPosition = respawned == player && spawnPoint2 != null
+                ? spawnPoint2.position
+                : respawned.InitialSpawnPosition;
+        }
 
-        player.RespawnAt(respawnPosition);
-        player.SetControlEnabled(true);
+        respawned.RespawnAt(respawnPosition);
+        respawned.SetControlEnabled(true);
+    }
+
+    private bool IsKnownPlayer(Player candidate)
+    {
+        return System.Array.IndexOf(players, candidate) >= 0;
     }
 
     private void AutoAssignReferences()
     {
-        if (player == null)
-            player = FindFirstObjectByType<Player>();
+        // Both players, ordered P1 then P2.
+        players = FindObjectsByType<Player>(FindObjectsSortMode.None);
+        System.Array.Sort(players, (a, b) => a.PlayerNumber.CompareTo(b.PlayerNumber));
+
+        if (player == null && players.Length > 0)
+            player = players[0];
+
+        pauseMenu = FindFirstObjectByType<BattlePauseMenuController>(FindObjectsInactive.Include);
 
         if (uiManager == null)
             uiManager = FindFirstObjectByType<UIManager>();
