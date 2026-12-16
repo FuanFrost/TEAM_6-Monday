@@ -32,8 +32,44 @@ public class PlayerJoinMenu : MonoBehaviour
 
     private int selectStartFrame = -1;
 
+    // The press that joins a device must not also press the selected button. The selection is
+    // cleared for that frame (this runs before the EventSystem) and given back on the next one.
+    private GameObject selectionToRestore;
+    private int restoreSelectionFrame = -1;
+
+    private void SwallowJoinPress()
+    {
+        lastControllerJoinFrame = Time.frameCount;
+
+        EventSystem events = EventSystem.current;
+
+        if (events == null)
+            return;
+
+        if (events.currentSelectedGameObject != null)
+        {
+            selectionToRestore = events.currentSelectedGameObject;
+            events.SetSelectedGameObject(null);
+        }
+
+        restoreSelectionFrame = Time.frameCount + 1;
+    }
+
     private void Update()
     {
+        if (restoreSelectionFrame >= 0 && Time.frameCount >= restoreSelectionFrame)
+        {
+            restoreSelectionFrame = -1;
+
+            if (selectionToRestore != null && selectionToRestore.activeInHierarchy &&
+                EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null)
+            {
+                EventSystem.current.SetSelectedGameObject(selectionToRestore);
+            }
+
+            selectionToRestore = null;
+        }
+
         if (selectStartFrame >= 0 && Time.frameCount >= selectStartFrame)
         {
             selectStartFrame = -1;
@@ -78,10 +114,7 @@ public class PlayerJoinMenu : MonoBehaviour
             {
                 PlayerJoin.Set(slot, device);
                 changed = true;
-
-                if (device is Gamepad)
-                    lastControllerJoinFrame = Time.frameCount;
-
+                SwallowJoinPress();
                 return;
             }
         }
