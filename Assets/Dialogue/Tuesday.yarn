@@ -1,0 +1,78 @@
+title: Intro
+---
+Ted: Morning, world! Ted's the name. Tools are my game.
+Witch: Which Ted? THAT Ted? The tool fool?
+Ted: Which witch are you?
+Witch: Yes.
+Ted: ...That's not an answer.
+Witch: Stupid questions get stupid answers! We stole every belling bell.
+Witch: No bells, no mornings. No mornings, no Ted!
+Ted: Bat bat, barking bark, ducking duck. Let's quip to it.
+===
+title: Hint_Bark
+---
+Ted: Blocks. Big blocky blocks.
+Ted: A barking bark breaks blocks. Bark, back off, boom.
+===
+title: Hint_Float
+---
+Ted: Too far to walk, too wide to wade. Bat bat, up!
+Ted: One float per landing. Bats need a breather.
+===
+title: Hint_Duck
+---
+Ted: Low wall. Lower Ted. Ducking duck, do your thing.
+===
+title: Cop_Intro
+---
+Cop: Halt! You're under a rest!
+Ted: Under a what?
+Cop: A rest. Lie down. You look tired.
+Ted: Bark first, nap later.
+===
+title: Witch_Intro
+---
+Witch: Which way, Ted?
+Ted: Your way. Which witch is which?
+Witch: The one that hexes heads!
+Ted: Keep moving, keep grooving.
+===
+title: Foil_Intro
+---
+Ted: Shiny blocks. Foil foil. Foiled again.
+Ted: Barks bounce off foil. Bark the plain ones, walk under the shiny.
+===
+title: Sinks
+---
+Ted: Sinking sinks? Who left the tap on?
+Ted: Tied tie, sinking sink, bow bow. Hop, float, don't stop.
+===
+title: Copper_Copper
+---
+Copper: I'm a copper copper. Coated in copper. Bark-proof.
+Ted: Then I'll float over your copper top.
+===
+title: Mastery
+---
+Witch: Ted left left to two bat bats...
+Witch: ...and the which witches ate eight barking barks!
+Ted: That's not even a threat.
+Witch: Stupid answers, Ted! Our whole thing!
+Ted: Then here's mine: bark, float, duck. Fast.
+===
+title: Belfry_Locked
+---
+<<declare $bells = 0>>
+Ted: Locked. The belfry wants five belling bells.
+Ted: I've got {$bells}. Back to bell hunting.
+===
+title: Ending
+---
+Ted: Bells, belfry, ring-a-ding!
+Witch: Which witch rang that?
+Ted: No witch. A Ted.
+Witch: Curses! Eight night knights ate the which witches' lunch, and now this!
+Ted: Night knights?
+Witch: Eight. Very hungry. Very knightly.
+Ted: Mornings are back. Ted's on break.
+===
