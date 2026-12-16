@@ -202,6 +202,9 @@ MonoBehaviour:
   openOnTouch: 0
   collectAfterAnswer: 0
   applyScoreToPlayer: 0
+  useCustomLook: 1
+  customPanelColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  customPortrait: {fileID: 21300000, guid: 8bd0bf446e3d31e48a7a4995a0e7c56b, type: 3}
   respawnPickup: 0
   respawnTime: 5
   onlyShowOnce: 0

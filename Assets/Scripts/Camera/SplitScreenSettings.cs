@@ -1,21 +1,28 @@
 using UnityEngine;
 
 /// <summary>
-/// Tuning for the angled split screen: when it starts, how fast the cameras follow
-/// and how the divider looks. Shared by every scene that uses SplitScreenCameraController.
+/// Tuning for the shared camera and the angled split screen. The camera zooms out as far as
+/// it can while the players move apart; only then does the screen split, and each half then
+/// zooms back in gradually. Shared by every scene that uses SplitScreenCameraController.
 /// </summary>
 [CreateAssetMenu(menuName = "Zero IQ/Split Screen Settings", fileName = "SplitScreenSettings")]
 public class SplitScreenSettings : ScriptableObject
 {
-    [Header("When to split")]
-    [Tooltip("Distance between the players (world units) at which the screen splits.")]
-    [Min(1f)] public float splitDistance = 16f;
+    [Header("Zoom before splitting")]
+    [Tooltip("How far the shared camera can pull back, as a multiple of its normal distance. The screen splits once this is not enough.")]
+    [Min(1f)] public float maxZoomOut = 2f;
+
+    [Tooltip("Never let a player get further than this fraction of the half screen.")]
+    [Range(0.3f, 0.95f)] public float maxScreenFraction = 0.8f;
+
+    [Tooltip("Seconds the camera takes to follow while zooming out (smaller is faster).")]
+    [Min(0.01f)] public float zoomOutSmoothTime = 0.25f;
+
+    [Tooltip("Seconds the halves take to zoom back in after the split (bigger is slower).")]
+    [Min(0.01f)] public float zoomInSmoothTime = 0.9f;
 
     [Tooltip("The screen merges again when the players are this much closer than the split distance.")]
     [Min(0f)] public float mergeHysteresis = 1.5f;
-
-    [Tooltip("Never let a player get further than this fraction of the half screen before splitting.")]
-    [Range(0.3f, 0.95f)] public float maxScreenFraction = 0.8f;
 
     [Header("Camera")]
     [Min(0f)] public float followSmoothTime = 0.15f;
