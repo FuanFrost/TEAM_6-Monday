@@ -67,6 +67,12 @@ public class GameFlow : MonoBehaviour
             pauseMenu.CanPause = CanPause;
     }
 
+    // True while this player is hurt or waiting to respawn (they must not open questions).
+    public bool IsRespawning(Player player)
+    {
+        return player != null && respawning.Contains(player);
+    }
+
     public void HandlePlayerDamaged(Player damagedPlayer)
     {
         if (gameEnded || damagedPlayer == null || !IsKnownPlayer(damagedPlayer) || respawning.Contains(damagedPlayer))
