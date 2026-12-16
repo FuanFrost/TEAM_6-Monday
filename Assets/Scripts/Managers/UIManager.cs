@@ -128,6 +128,7 @@ public class UIManager : MonoBehaviour
 
     public void ShowGameOverPanel()
     {
+        QuestionPickup.CloseActiveQuestion();
         AudioManager.Instance?.PlayPanelOpen();
 
         // The win and game over screens share one panel, so clear the "Player X wins" line.
@@ -142,6 +143,7 @@ public class UIManager : MonoBehaviour
    
     public void ShowWinPanel()
     {
+        QuestionPickup.CloseActiveQuestion();
         AudioManager.Instance?.PlayPanelOpen();
 
         if (youWinPanel == null)

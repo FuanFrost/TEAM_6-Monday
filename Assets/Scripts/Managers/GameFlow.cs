@@ -72,6 +72,9 @@ public class GameFlow : MonoBehaviour
         if (gameEnded || damagedPlayer == null || !IsKnownPlayer(damagedPlayer) || respawning.Contains(damagedPlayer))
             return;
 
+        // A dead player must not stay stuck in a question; the pickup stays collectable.
+        QuestionPickup.CloseQuestionFor(damagedPlayer);
+
         StartCoroutine(DamageRoutine(damagedPlayer));
     }
 

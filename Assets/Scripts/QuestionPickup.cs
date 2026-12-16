@@ -174,6 +174,21 @@ public class QuestionPickup : MonoBehaviour
         }
     }
 
+    // Closes the open question if this player is the one answering it (e.g. they died).
+    public static void CloseQuestionFor(Player player)
+    {
+        // The caller decides when control comes back (respawn), so don't restore it here.
+        if (activePickup != null && activePickup.currentPlayer == player)
+            activePickup.CloseQuestionInternal(false);
+    }
+
+    // Closes whatever question is open (e.g. the match ended) and leaves players locked.
+    public static void CloseActiveQuestion()
+    {
+        if (activePickup != null)
+            activePickup.CloseQuestionInternal(false);
+    }
+
     public bool IsPlayerAnswering(Player player)
     {
         return isQuestionOpen &&
@@ -331,6 +346,11 @@ public class QuestionPickup : MonoBehaviour
 
     public void CloseQuestion()
     {
+        CloseQuestionInternal(true);
+    }
+
+    private void CloseQuestionInternal(bool restoreControl)
+    {
         if (activePickup != this)
             return;
 
@@ -350,7 +370,9 @@ public class QuestionPickup : MonoBehaviour
 
         if (currentPlayer != null)
         {
-            currentPlayer.SetControlEnabled(true);
+            if (restoreControl)
+                currentPlayer.SetControlEnabled(true);
+
             currentPlayer = null;
         }
 
