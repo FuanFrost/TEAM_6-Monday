@@ -15,9 +15,44 @@ public class BarkSpawner : MonoBehaviour
     [SerializeField] private bool spawnAtObstacleWhenBlocked = true;
     [SerializeField] private float blockedSpawnBackoff = 1.2f;
 
+    [Header("Cooldown")]
+    [Tooltip("Optional. Supplies barkCooldown. Empty = no cooldown (old behaviour). Asset: Assets/Settings/Gameplay/AbilitySettings.asset")]
+    [SerializeField] private AbilitySettings abilities;
+
+    // Time.time when the next bark is allowed
+    private float readyTime;
+
+    /// <summary>True when the cooldown has finished and a bark can be spawned. AbilityHud reads it to grey out the button.</summary>
+    public bool IsReady => Time.time >= readyTime;
+
+    /// <summary>
+    /// Cooldown progress from 0 (just barked) to 1 (ready). Drives the radial fill on the Bark button.
+    /// Always 1 when there is no cooldown.
+    /// </summary>
+    public float CooldownProgress
+    {
+        get
+        {
+            float cooldown = abilities != null ? abilities.barkCooldown : 0f;
+            if (cooldown <= 0f) return 1f;
+            return Mathf.Clamp01(1f - (readyTime - Time.time) / cooldown);
+        }
+    }
+
+    /// <summary>
+    /// Spawns the bark in front of Ted (wired to the Bark button, called by AbilityInput).
+    /// Refused with the ActionDenied sound while the cooldown runs. If the ray hits an obstacle the bark
+    /// is placed in front of it (see Blocked spawn). Tune the cooldown in AbilitySettings.
+    /// </summary>
     public void SpawnObject()
     {
         if (prefabToSpawn == null || spawnPoint == null) return;
+
+        if (!IsReady)
+        {
+            Sfx.Play(Sound.ActionDenied, null);
+            return;
+        }
 
         // The game is 2D, so the check must use Physics2D. The spawn point is rotated so its
         // local up axis points in front of the player.
@@ -34,6 +69,8 @@ public class BarkSpawner : MonoBehaviour
         }
 
         Instantiate(prefabToSpawn, position, spawnPoint.rotation);
+
+        if (abilities != null) readyTime = Time.time + abilities.barkCooldown;
     }
 
     // Draws the ray in the Scene view so you can visually tune the distance

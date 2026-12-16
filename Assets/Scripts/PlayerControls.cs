@@ -33,8 +33,22 @@ public class PlayerControls : MonoBehaviour
     [SerializeField] private float floatAccel = 60f;
     [SerializeField] private float floatRampOut = 0.3f;
 
-    // True while the body touches something that works as ground
+    [Header("Abilities (optional)")]
+    [Tooltip("Optional. Float charges and the sideways speed while floating. Empty = old behaviour (unlimited floats, full speed), but a float can never be restarted while one is running. Asset: Assets/Settings/Gameplay/AbilitySettings.asset")]
+    [SerializeField] private AbilitySettings abilities;
+
+    /// <summary>True while the body touches something that works as ground.</summary>
     public bool IsGrounded { get; private set; }
+
+    /// <summary>
+    /// True when a Bat float can start now: no float is running and a charge is left.
+    /// Why: AbilityHud greys out the Bat button with this, and BatButtonPressed checks it.
+    /// With no AbilitySettings assigned the charges are unlimited.
+    /// </summary>
+    public bool CanFloat => floatTimeLeft <= 0f && (abilities == null || charges > 0);
+
+    // Float charges left (only used when abilities is assigned)
+    private int charges;
 
     // Reference to the 2D physics body
     private Rigidbody2D rb;
@@ -67,6 +81,8 @@ public class PlayerControls : MonoBehaviour
         groundFilter = new ContactFilter2D();
         groundFilter.SetLayerMask(groundLayers);
         groundFilter.SetNormalAngle(45f, 135f);
+
+        charges = abilities != null ? abilities.floatCharges : 1;
     }
 
     // Runs at a fixed time interval
@@ -74,10 +90,15 @@ public class PlayerControls : MonoBehaviour
     {
         IsGrounded = rb.IsTouching(groundFilter);
 
+        // One float per landing. Not while floating, or the press frame (still touching the floor)
+        // would refill the charge it just spent.
+        if (IsGrounded && floatTimeLeft <= 0f) RefillFloat();
+
         Vector2 velocity = rb.linearVelocity;
 
         // Move toward the wanted horizontal speed instead of snapping to it
         float targetX = horizontalInput * speed;
+        if (floatTimeLeft > 0f && abilities != null) targetX *= abilities.floatMoveMultiplier;
         bool accelerating = Mathf.Abs(targetX) > 0.01f && velocity.x * targetX >= 0f;
         float rate = speed / Mathf.Max(accelerating ? accelerationTime : decelerationTime, 0.001f);
         if (!IsGrounded) rate *= airControl;
@@ -105,10 +126,41 @@ public class PlayerControls : MonoBehaviour
         horizontalInput = value.Get<Vector2>().x;
     }
 
+    /// <summary>
+    /// Starts the Bat float (wired to the Bat button and called by AbilityInput).
+    /// Does nothing and plays the FloatDenied sound if a float is already running or no charge is left.
+    /// Why: one float per landing keeps the float a puzzle tool instead of free flight.
+    /// </summary>
     public void BatButtonPressed()
     {
-        // Pressing again refreshes the timer, it never shortens the float
+        if (!CanFloat)
+        {
+            Sfx.Play(Sound.FloatDenied, null);
+            return;
+        }
+
+        if (abilities != null) charges--;
         floatTimeLeft = floatDuration;
+    }
+
+    /// <summary>
+    /// Gives the float charges back (landing, Bat Battery pickup). Does not touch a float already running.
+    /// Charges come from AbilitySettings.floatCharges.
+    /// </summary>
+    public void RefillFloat()
+    {
+        charges = abilities != null ? abilities.floatCharges : 1;
+    }
+
+    /// <summary>
+    /// Cancels any running float, restores gravity and refills the charges.
+    /// Why: PlayerRespawn calls it so Ted comes back at a checkpoint in a clean state.
+    /// </summary>
+    public void ResetAbilities()
+    {
+        floatTimeLeft = 0f;
+        if (rb != null) rb.gravityScale = baseGravityScale;
+        RefillFloat();
     }
 
     private void OnDisable()
