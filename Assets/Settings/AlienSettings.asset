@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 148f66735054c2f448cf18eb58712b9c, type: 3}
+  m_Name: AlienSettings
+  m_EditorClassIdentifier: Assembly-CSharp::AlienSettings
+  startDelay: 8
+  followDelay: 3
+  minFollowDelay: 1.2
+  catchUpPerSecond: 0.1
+  cooldownAfterQuestion: 6
+  reappearDuration: 1.2
+  contactRadius: 0.9
+  pointsLostPerScoreUnit: 1
+  allowNegativeScore: 0
+  telepathyEnabled: 1
+  telepathyInterval: 14
+  telepathyWindup: 1
+  projectileSpeed: 9
+  projectileLifetime: 3
+  projectileHitRadius: 0.6
+  bodyColor: {r: 1, g: 1, b: 1, a: 1}
+  warningColor: {r: 1, g: 0.35, b: 0.9, a: 1}
+  blinkSpeed: 14
+  questions:
+  - {fileID: 11400000, guid: 5d91efedf940317439096d8582851c16, type: 2}
+  - {fileID: 11400000, guid: 6173876a0ba18d34dbc9073ea51a2eca, type: 2}
+  - {fileID: 11400000, guid: d251af56845b2ff46b9bab09ada77f34, type: 2}
+  - {fileID: 11400000, guid: 828eaf99e475e9a40a0bda0826459443, type: 2}

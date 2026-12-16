@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class QuestionPickup : MonoBehaviour
 {
@@ -15,8 +16,26 @@ public class QuestionPickup : MonoBehaviour
     [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private Color selectedColor = Color.yellow;
 
+    [Header("Selector and answer feedback")]
+    [Tooltip("Frame that follows the selected answer. Auto-found by the name AnswerSelector.")]
+    [SerializeField] private RectTransform answerSelector;
+    [SerializeField] private float selectorPadding = 14f;
+    [SerializeField, Min(0f)] private float selectorPulseSpeed = 6f;
+    [SerializeField] private Color bestAnswerColor = new Color(0.35f, 0.9f, 0.45f, 1f);
+    [SerializeField] private Color middleAnswerColor = new Color(1f, 0.85f, 0.25f, 1f);
+    [SerializeField] private Color worstAnswerColor = new Color(0.95f, 0.3f, 0.3f, 1f);
+    [SerializeField, Min(0f)] private float feedbackDuration = 0.6f;
+
     [Header("Pop-out animation")]
     [SerializeField, Min(0.01f)] private float popInDuration = 0.22f;
+
+    [Header("Use by other systems (the alien)")]
+    [Tooltip("Off: the question only opens when code calls TryShowQuestion.")]
+    [SerializeField] private bool openOnTouch = true;
+    [Tooltip("Off: the pickup is not hidden after the answer.")]
+    [SerializeField] private bool collectAfterAnswer = true;
+    [Tooltip("Off: the answer's score is not added to the player (the caller handles it).")]
+    [SerializeField] private bool applyScoreToPlayer = true;
 
     [Header("Pickup Respawn")]
     [SerializeField] private bool respawnPickup = true;
@@ -28,6 +47,28 @@ public class QuestionPickup : MonoBehaviour
     private static QuestionPickup activePickup;
 
     public static QuestionPickup ActivePickup => activePickup;
+    public static bool IsAnyQuestionOpen => isQuestionOpen;
+
+    /// <summary>Raised when an answer is chosen: player and the answer's score.</summary>
+    public event System.Action<Player, int> AnswerSelected;
+
+    /// <summary>Raised when this pickup's question closes: player and whether an answer was chosen.</summary>
+    public event System.Action<Player, bool> QuestionClosed;
+
+    private bool answeredThisQuestion;
+
+    /// <summary>Opens a question for the player. Returns false if one is already open.</summary>
+    public bool TryShowQuestion(Player player, QuestionsManager question)
+    {
+        if (isQuestionOpen || player == null)
+            return false;
+
+        if (question != null)
+            questionData = question;
+
+        ShowQuestion(player);
+        return activePickup == this;
+    }
 
     private RectTransform panelRectTransform;
     private Vector3 panelShownScale = Vector3.one;
@@ -43,6 +84,14 @@ public class QuestionPickup : MonoBehaviour
 
     private int selectedAnswerIndex;
     private Player currentPlayer;
+
+    // While the answer feedback plays, input is ignored.
+    private bool resolving;
+    private Coroutine feedbackRoutine;
+    private Image selectorImage;
+    private Color selectorBaseColor = Color.white;
+    private readonly List<Image> answerImages = new List<Image>();
+    private readonly List<Color> answerImageColors = new List<Color>();
 
     private Collider2D pickupCollider;
     private SpriteRenderer[] spriteRenderers;
@@ -88,13 +137,32 @@ public class QuestionPickup : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (openOnTouch)
+            TryOpenFor(collision);
+    }
+
+    // A player bounced into the pickup while hurt gets the question once they are back.
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        if (openOnTouch && !isQuestionOpen)
+            TryOpenFor(collision);
+    }
+
+    private void TryOpenFor(Collider2D collision)
+    {
         if (isCollected)
             return;
 
         Player player = collision.GetComponentInParent<Player>();
 
-        if (player != null)
-            ShowQuestion(player);
+        if (player == null)
+            return;
+
+        // Never open a question for a player who is being hurt or waiting to respawn.
+        if (GameFlow.Instance != null && GameFlow.Instance.IsRespawning(player))
+            return;
+
+        ShowQuestion(player);
     }
 
     public void ShowQuestion()
@@ -163,6 +231,9 @@ public class QuestionPickup : MonoBehaviour
 
         questionPanel.SetActive(true);
 
+        // The layout of an inactive panel is not built yet, so place the frame again now.
+        MoveSelector();
+
         if (panelRectTransform != null)
         {
             if (popInRoutine != null)
@@ -198,7 +269,7 @@ public class QuestionPickup : MonoBehaviour
 
     public void NavigateAnswers(int direction)
     {
-        if (!isQuestionOpen || activePickup != this)
+        if (!isQuestionOpen || activePickup != this || resolving)
             return;
 
         if (answerTexts.Count == 0)
@@ -217,7 +288,7 @@ public class QuestionPickup : MonoBehaviour
 
     public void SelectAnswer()
     {
-        if (!isQuestionOpen || activePickup != this)
+        if (!isQuestionOpen || activePickup != this || resolving)
             return;
 
         if (selectedAnswerIndex < 0 ||
@@ -235,16 +306,66 @@ public class QuestionPickup : MonoBehaviour
 
         int score = answers[selectedAnswerIndex].score;
 
-        currentPlayer.AddScore(score);
+        if (applyScoreToPlayer)
+        {
+            currentPlayer.AddScore(score);
 
-        Debug.Log(
-            $"Player {currentPlayer.PlayerNumber} earned {score} points!"
-        );
+            Debug.Log(
+                $"Player {currentPlayer.PlayerNumber} earned {score} points!"
+            );
+        }
+
+        answeredThisQuestion = true;
+        AnswerSelected?.Invoke(currentPlayer, score);
+
+        // Show whether it was a good answer before the panel closes.
+        if (feedbackRoutine != null)
+            StopCoroutine(feedbackRoutine);
+
+        feedbackRoutine = StartCoroutine(FinishAnswer(score));
+    }
+
+    private IEnumerator FinishAnswer(int score)
+    {
+        resolving = true;
+
+        int best = int.MinValue;
+        int worst = int.MaxValue;
+        foreach (QuestionAnswerOption option in questionData.Answers)
+        {
+            best = Mathf.Max(best, option.score);
+            worst = Mathf.Min(worst, option.score);
+        }
+
+        Color feedback = score >= best ? bestAnswerColor
+                       : score <= worst ? worstAnswerColor
+                       : middleAnswerColor;
+
+        if (selectedAnswerIndex >= 0 && selectedAnswerIndex < answerImages.Count && answerImages[selectedAnswerIndex] != null)
+            answerImages[selectedAnswerIndex].color = feedback;
+
+        if (selectorImage != null)
+            selectorImage.color = feedback;
+
+        // Real time, because the game can be paused by the question flow.
+        float elapsed = 0f;
+        while (elapsed < feedbackDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        feedbackRoutine = null;
+
+        // The player may have died or the match ended while the feedback played.
+        if (activePickup != this)
+            yield break;
 
         CloseQuestion();
 
         // Collect and hide this pickup after answering.
-        CollectPickup();
+        if (collectAfterAnswer)
+            CollectPickup();
     }
 
     private void CollectPickup()
@@ -305,6 +426,46 @@ public class QuestionPickup : MonoBehaviour
                 ? selectedColor
                 : normalColor;
         }
+
+        MoveSelector();
+    }
+
+    // The frame sits behind the selected answer button, same parent so the layout offsets match.
+    private void MoveSelector()
+    {
+        if (answerSelector == null || selectedAnswerIndex < 0 || selectedAnswerIndex >= answerTexts.Count)
+            return;
+
+        RectTransform answerRect = answerTexts[selectedAnswerIndex].transform.parent as RectTransform;
+
+        if (answerRect == null)
+            return;
+
+        // Layout groups place the answers on the next rebuild; do it now so the frame lands right.
+        LayoutRebuilder.ForceRebuildLayoutImmediate(answerRect.parent as RectTransform);
+
+        answerSelector.gameObject.SetActive(true);
+        answerSelector.SetParent(answerRect.parent, false);
+        answerSelector.SetAsFirstSibling();
+        answerSelector.anchorMin = answerSelector.anchorMax = answerRect.anchorMin;
+        answerSelector.pivot = answerRect.pivot;
+        answerSelector.anchoredPosition = answerRect.anchoredPosition;
+        answerSelector.sizeDelta = answerRect.rect.size + Vector2.one * (selectorPadding * 2f);
+
+        if (selectorImage != null)
+            selectorImage.color = selectorBaseColor;
+    }
+
+    private void Update()
+    {
+        if (activePickup != this || resolving || selectorImage == null)
+            return;
+
+        // Gentle pulse so the selected answer reads at a glance.
+        float pulse = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * selectorPulseSpeed);
+        Color c = selectorBaseColor;
+        c.a = pulse;
+        selectorImage.color = c;
     }
 
     private void PopulateQuestionAndAnswers()
@@ -342,6 +503,48 @@ public class QuestionPickup : MonoBehaviour
         answerTexts.RemoveAll(
             t => string.IsNullOrEmpty(t.text)
         );
+
+        // Remember each answer's button image so the feedback tint can be undone on close.
+        answerImages.Clear();
+        answerImageColors.Clear();
+
+        foreach (TMP_Text answerText in answerTexts)
+        {
+            Image image = answerText.transform.parent.GetComponent<Image>();
+            answerImages.Add(image);
+            answerImageColors.Add(image != null ? image.color : Color.white);
+        }
+
+        if (answerSelector == null)
+        {
+            Transform found = questionPanel.transform.Find("Answers/AnswerSelector");
+
+            if (found != null)
+                answerSelector = found as RectTransform;
+        }
+
+        if (answerSelector != null && selectorImage == null)
+        {
+            selectorImage = answerSelector.GetComponent<Image>();
+
+            if (selectorImage != null)
+                selectorBaseColor = selectorImage.color;
+        }
+    }
+
+    private void RestoreAnswerVisuals()
+    {
+        for (int i = 0; i < answerImages.Count; i++)
+        {
+            if (answerImages[i] != null)
+                answerImages[i].color = answerImageColors[i];
+        }
+
+        if (selectorImage != null)
+            selectorImage.color = selectorBaseColor;
+
+        if (answerSelector != null)
+            answerSelector.gameObject.SetActive(false);
     }
 
     public void CloseQuestion()
@@ -353,6 +556,15 @@ public class QuestionPickup : MonoBehaviour
     {
         if (activePickup != this)
             return;
+
+        if (feedbackRoutine != null)
+        {
+            StopCoroutine(feedbackRoutine);
+            feedbackRoutine = null;
+        }
+
+        resolving = false;
+        RestoreAnswerVisuals();
 
         if (popInRoutine != null)
         {
@@ -368,6 +580,10 @@ public class QuestionPickup : MonoBehaviour
                 panelRectTransform.localScale = panelShownScale;
         }
 
+        Player closedFor = currentPlayer;
+        bool answered = answeredThisQuestion;
+        answeredThisQuestion = false;
+
         if (currentPlayer != null)
         {
             if (restoreControl)
@@ -378,6 +594,8 @@ public class QuestionPickup : MonoBehaviour
 
         isQuestionOpen = false;
         activePickup = null;
+
+        QuestionClosed?.Invoke(closedFor, answered);
     }
 
     private void ResolvePanelReferences()
