@@ -29,6 +29,14 @@ public class QuestionPickup : MonoBehaviour
     [Header("Pop-out animation")]
     [SerializeField, Min(0.01f)] private float popInDuration = 0.22f;
 
+    [Header("Use by other systems (the alien)")]
+    [Tooltip("Off: the question only opens when code calls TryShowQuestion.")]
+    [SerializeField] private bool openOnTouch = true;
+    [Tooltip("Off: the pickup is not hidden after the answer.")]
+    [SerializeField] private bool collectAfterAnswer = true;
+    [Tooltip("Off: the answer's score is not added to the player (the caller handles it).")]
+    [SerializeField] private bool applyScoreToPlayer = true;
+
     [Header("Pickup Respawn")]
     [SerializeField] private bool respawnPickup = true;
     [SerializeField, Min(0f)] private float respawnTime = 5f;
@@ -39,6 +47,28 @@ public class QuestionPickup : MonoBehaviour
     private static QuestionPickup activePickup;
 
     public static QuestionPickup ActivePickup => activePickup;
+    public static bool IsAnyQuestionOpen => isQuestionOpen;
+
+    /// <summary>Raised when an answer is chosen: player and the answer's score.</summary>
+    public event System.Action<Player, int> AnswerSelected;
+
+    /// <summary>Raised when this pickup's question closes: player and whether an answer was chosen.</summary>
+    public event System.Action<Player, bool> QuestionClosed;
+
+    private bool answeredThisQuestion;
+
+    /// <summary>Opens a question for the player. Returns false if one is already open.</summary>
+    public bool TryShowQuestion(Player player, QuestionsManager question)
+    {
+        if (isQuestionOpen || player == null)
+            return false;
+
+        if (question != null)
+            questionData = question;
+
+        ShowQuestion(player);
+        return activePickup == this;
+    }
 
     private RectTransform panelRectTransform;
     private Vector3 panelShownScale = Vector3.one;
@@ -107,13 +137,14 @@ public class QuestionPickup : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        TryOpenFor(collision);
+        if (openOnTouch)
+            TryOpenFor(collision);
     }
 
     // A player bounced into the pickup while hurt gets the question once they are back.
     private void OnTriggerStay2D(Collider2D collision)
     {
-        if (!isQuestionOpen)
+        if (openOnTouch && !isQuestionOpen)
             TryOpenFor(collision);
     }
 
@@ -200,6 +231,9 @@ public class QuestionPickup : MonoBehaviour
 
         questionPanel.SetActive(true);
 
+        // The layout of an inactive panel is not built yet, so place the frame again now.
+        MoveSelector();
+
         if (panelRectTransform != null)
         {
             if (popInRoutine != null)
@@ -272,11 +306,17 @@ public class QuestionPickup : MonoBehaviour
 
         int score = answers[selectedAnswerIndex].score;
 
-        currentPlayer.AddScore(score);
+        if (applyScoreToPlayer)
+        {
+            currentPlayer.AddScore(score);
 
-        Debug.Log(
-            $"Player {currentPlayer.PlayerNumber} earned {score} points!"
-        );
+            Debug.Log(
+                $"Player {currentPlayer.PlayerNumber} earned {score} points!"
+            );
+        }
+
+        answeredThisQuestion = true;
+        AnswerSelected?.Invoke(currentPlayer, score);
 
         // Show whether it was a good answer before the panel closes.
         if (feedbackRoutine != null)
@@ -324,7 +364,8 @@ public class QuestionPickup : MonoBehaviour
         CloseQuestion();
 
         // Collect and hide this pickup after answering.
-        CollectPickup();
+        if (collectAfterAnswer)
+            CollectPickup();
     }
 
     private void CollectPickup()
@@ -539,6 +580,10 @@ public class QuestionPickup : MonoBehaviour
                 panelRectTransform.localScale = panelShownScale;
         }
 
+        Player closedFor = currentPlayer;
+        bool answered = answeredThisQuestion;
+        answeredThisQuestion = false;
+
         if (currentPlayer != null)
         {
             if (restoreControl)
@@ -549,6 +594,8 @@ public class QuestionPickup : MonoBehaviour
 
         isQuestionOpen = false;
         activePickup = null;
+
+        QuestionClosed?.Invoke(closedFor, answered);
     }
 
     private void ResolvePanelReferences()

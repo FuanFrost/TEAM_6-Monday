@@ -577,5 +577,27 @@ public class Player : MonoBehaviour
         UIManager.Instance?.CheckWinner();
     }
 
+    /// <summary>Takes points away (the alien's penalty). Does not check for a winner.</summary>
+    public void RemoveScore(int amount, bool allowNegative = false)
+    {
+        if (amount <= 0)
+            return;
+
+        if (UIManager.Instance != null &&
+            UIManager.Instance.HasWinner)
+        {
+            return;
+        }
+
+        score -= amount;
+
+        if (!allowNegative && score < 0)
+            score = 0;
+
+        UpdateScoreDisplay();
+
+        Debug.Log($"Player {playerNumber} lost {amount} points. Score: {score}");
+    }
+
     #endregion
 }
