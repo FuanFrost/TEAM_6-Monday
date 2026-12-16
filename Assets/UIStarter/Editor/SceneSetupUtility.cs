@@ -18,6 +18,7 @@ public static class SceneSetupUtility
     private const string WinScenePath = "Assets/Scenes/YouWinScene.unity";
     private const string LoseScenePath = "Assets/Scenes/YouLoseScene.unity";
     private const string GameplayScenePath = "Assets/Scenes/Gameplay.unity";
+    private const string MainMenuScenePath = "Assets/Scenes/MainMenuScene.unity";
     private const string DefaultTmpFontResourcePath = "Fonts & Materials/LiberationSans SDF";
 
     [MenuItem("Tools/UIStarter/Setup Main Menu And Start Menu")]
@@ -215,6 +216,54 @@ public static class SceneSetupUtility
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("Pause menu added to Gameplay and saved.");
+    }
+
+    // Adds the two join labels and the Start lock to the main menu. Leaves the other scenes alone.
+    [MenuItem("Tools/UIStarter/Add Player Join To Main Menu")]
+    public static void AddPlayerJoinToMainMenu()
+    {
+        Scene scene = EditorSceneManager.OpenScene(MainMenuScenePath, OpenSceneMode.Single);
+
+        Canvas canvas = null;
+        foreach (Canvas c in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (c.name == "Canvas")
+                canvas = c;
+        }
+        if (canvas == null)
+        {
+            Debug.LogError("AddPlayerJoinToMainMenu: Canvas not found in MainMenuScene.");
+            return;
+        }
+
+        Transform startTransform = canvas.transform.Find("StartGameBTTN");
+        Button startButton = startTransform != null ? startTransform.GetComponent<Button>() : null;
+        if (startButton == null)
+        {
+            Debug.LogError("AddPlayerJoinToMainMenu: StartGameBTTN not found in MainMenuScene.");
+            return;
+        }
+
+        GameObject joinRoot = GetOrCreateRootObject("PlayerJoin");
+        PlayerJoinMenu joinMenu = GetOrAddComponent<PlayerJoinMenu>(joinRoot);
+
+        // Between the Start and Exit buttons, centred on the canvas.
+        if (canvas.transform.Find("P1 Status") == null)
+            CreateAbsoluteText("P1 Status", canvas.transform, "P1: press a key or a button", 36, FontStyles.Bold, TextAlignmentOptions.Center, Color.gray, new Vector2(0f, -160f), new Vector2(700f, 50f));
+        if (canvas.transform.Find("P2 Status") == null)
+            CreateAbsoluteText("P2 Status", canvas.transform, "P2: press a key or a button", 36, FontStyles.Bold, TextAlignmentOptions.Center, Color.gray, new Vector2(0f, -210f), new Vector2(700f, 50f));
+
+        SerializedObject joinObject = new SerializedObject(joinMenu);
+        SerializedProperty labels = joinObject.FindProperty("slotLabels");
+        labels.arraySize = 2;
+        labels.GetArrayElementAtIndex(0).objectReferenceValue = canvas.transform.Find("P1 Status").GetComponent<TMP_Text>();
+        labels.GetArrayElementAtIndex(1).objectReferenceValue = canvas.transform.Find("P2 Status").GetComponent<TMP_Text>();
+        joinObject.FindProperty("startButton").objectReferenceValue = startButton;
+        joinObject.ApplyModifiedPropertiesWithoutUndo();
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("Player join added to MainMenuScene and saved.");
     }
 
     // Win and lose screens.

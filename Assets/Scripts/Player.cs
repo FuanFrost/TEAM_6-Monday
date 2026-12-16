@@ -225,7 +225,7 @@ public class Player : MonoBehaviour
 
         Keyboard keyboard = Keyboard.current;
 
-        if (keyboard != null)
+        if (keyboard != null && PlayerJoin.UsesKeyboard(playerNumber))
         {
             if (playerNumber == 1)
             {
@@ -262,12 +262,10 @@ public class Player : MonoBehaviour
             }
         }
 
-        int gamepadIndex = playerNumber - 1;
+        Gamepad gamepad = PlayerJoin.GamepadFor(playerNumber);
 
-        if (gamepadIndex >= 0 && gamepadIndex < Gamepad.all.Count)
+        if (gamepad != null)
         {
-            Gamepad gamepad = Gamepad.all[gamepadIndex];
-
             Vector2 stick = gamepad.leftStick.ReadValue();
             Vector2 dpad = gamepad.dpad.ReadValue();
 
@@ -504,7 +502,7 @@ public class Player : MonoBehaviour
 
         Keyboard keyboard = Keyboard.current;
 
-        if (keyboard != null)
+        if (keyboard != null && PlayerJoin.UsesKeyboard(playerNumber))
         {
             if (keyboard.wKey.wasPressedThisFrame ||
                 keyboard.upArrowKey.wasPressedThisFrame)
@@ -526,12 +524,10 @@ public class Player : MonoBehaviour
             }
         }
 
-        int gamepadIndex = playerNumber - 1;
+        Gamepad gamepad = PlayerJoin.GamepadFor(playerNumber);
 
-        if (gamepadIndex >= 0 && gamepadIndex < Gamepad.all.Count)
+        if (gamepad != null)
         {
-            Gamepad gamepad = Gamepad.all[gamepadIndex];
-
             if (gamepad.dpad.up.wasPressedThisFrame ||
                 gamepad.leftStick.up.wasPressedThisFrame)
             {
