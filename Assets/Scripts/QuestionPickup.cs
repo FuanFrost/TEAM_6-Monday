@@ -5,6 +5,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// After the split screen camera, so the panel follows the player on the same frame.
+[DefaultExecutionOrder(50)]
 public class QuestionPickup : MonoBehaviour
 {
     [Header("Question and panel")]
@@ -53,6 +55,9 @@ public class QuestionPickup : MonoBehaviour
     private static QuestionPickup activePickup;
 
     public static QuestionPickup ActivePickup => activePickup;
+
+    /// <summary>The player this question is open for, or null.</summary>
+    public Player AnsweringPlayer => currentPlayer;
     public static bool IsAnyQuestionOpen => isQuestionOpen;
 
     /// <summary>Raised when an answer is chosen: player and the answer's score.</summary>
@@ -78,6 +83,8 @@ public class QuestionPickup : MonoBehaviour
 
     private RectTransform panelRectTransform;
     private Vector3 panelShownScale = Vector3.one;
+    private Vector3 baseShownScale = Vector3.one;
+    private Vector2 basePanelPosition;
 
     private bool hasShownQuestion;
     private bool isCollected;
@@ -113,7 +120,11 @@ public class QuestionPickup : MonoBehaviour
                 questionPanel.GetComponent<RectTransform>();
 
             if (panelRectTransform != null)
+            {
                 panelShownScale = panelRectTransform.localScale;
+                baseShownScale = panelShownScale;
+                basePanelPosition = panelRectTransform.anchoredPosition;
+            }
         }
 
         pickupCollider = GetComponent<Collider2D>();
@@ -248,10 +259,47 @@ public class QuestionPickup : MonoBehaviour
             if (popInRoutine != null)
                 StopCoroutine(popInRoutine);
 
+            // While the screen splits for this question, the panel has to fit in one half.
+            panelShownScale = baseShownScale;
+            SplitScreenCameraController split = SplitScreenCameraController.Instance;
+
+            if (split != null && panelRectTransform.parent is RectTransform canvasRect)
+                panelShownScale = baseShownScale * split.FitScaleForHalf(
+                    Vector2.Scale(panelRectTransform.rect.size, baseShownScale), canvasRect.rect.size);
+
             panelRectTransform.localScale = Vector3.zero;
 
             popInRoutine = StartCoroutine(PopInPanel());
         }
+    }
+
+    // The panel sits on the answering player's half while the screen is split.
+    private void LateUpdate()
+    {
+        if (!isQuestionOpen || activePickup != this || currentPlayer == null || panelRectTransform == null)
+            return;
+
+        SplitScreenCameraController split = SplitScreenCameraController.Instance;
+
+        if (split == null || !(panelRectTransform.parent is RectTransform canvasRect))
+            return;
+
+        if (!split.TryGetViewportPosition(currentPlayer, out Vector2 viewport))
+        {
+            panelRectTransform.anchoredPosition = basePanelPosition;
+            return;
+        }
+
+        Vector2 canvasSize = canvasRect.rect.size;
+        Vector2 half = Vector2.Scale(panelRectTransform.rect.size, panelShownScale) * 0.5f;
+        Vector2 limit = canvasSize * 0.5f - half;
+        Vector2 target = new Vector2(
+            (viewport.x - 0.5f) * canvasSize.x,
+            (viewport.y - 0.5f) * canvasSize.y);
+
+        target.x = Mathf.Clamp(target.x, -Mathf.Max(0f, limit.x), Mathf.Max(0f, limit.x));
+        target.y = Mathf.Clamp(target.y, -Mathf.Max(0f, limit.y), Mathf.Max(0f, limit.y));
+        panelRectTransform.anchoredPosition = target;
     }
 
     // Closes the open question if this player is the one answering it (e.g. they died).
@@ -626,7 +674,11 @@ public class QuestionPickup : MonoBehaviour
             questionPanel.SetActive(false);
 
             if (panelRectTransform != null)
+            {
+                panelShownScale = baseShownScale;
                 panelRectTransform.localScale = panelShownScale;
+                panelRectTransform.anchoredPosition = basePanelPosition;
+            }
         }
 
         Player closedFor = currentPlayer;

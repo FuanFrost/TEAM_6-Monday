@@ -66,10 +66,16 @@ public class SplitScreenCameraController : MonoBehaviour
     private readonly RaycastHit2D[] groundHits = new RaycastHit2D[8];
     private ContactFilter2D groundFilter;
 
+    // Question split: the screen is held split while a question is open, then eased back together.
+    private bool wasForcedSplit;
+    private bool releasingFromQuestion;
+
     private Vector2 mid;
     private Vector2 midVelocity;
     private Vector2 offset;
     private Vector2 offsetVelocity;
+
+    public static SplitScreenCameraController Instance { get; private set; }
 
     /// <summary>True while the screen is divided.</summary>
     public bool IsSplit => isSplit;
@@ -94,6 +100,7 @@ public class SplitScreenCameraController : MonoBehaviour
 
     private void Awake()
     {
+        Instance = this;
         primaryCamera = GetComponent<Camera>();
         baseDepth = Mathf.Max(0.1f, Mathf.Abs(primaryCamera.transform.position.z));
         baseOrthographicSize = primaryCamera.orthographicSize;
@@ -136,7 +143,14 @@ public class SplitScreenCameraController : MonoBehaviour
         float maxDepth = baseDepth * MaxZoomOut;
         float neededDepth = DepthToFit(distance);
 
-        UpdateSplitState(canSplit, distance, neededDepth, maxDepth);
+        bool forceSplit = canSplit && QuestionSplitWanted();
+
+        if (wasForcedSplit && !forceSplit && isSplit)
+            releasingFromQuestion = true;
+
+        wasForcedSplit = forceSplit;
+
+        UpdateSplitState(canSplit, distance, neededDepth, maxDepth, forceSplit);
 
         // Zoom: out to fit both players while shared; back in gradually once split.
         float targetDepth;
@@ -158,6 +172,13 @@ public class SplitScreenCameraController : MonoBehaviour
         Vector2 targetOffset = canSplit && isSplit
             ? splitDirection * Mathf.Max(0f, distance * 0.5f - coveredDistance * 0.5f)
             : Vector2.zero;
+
+        if (forceSplit && isSplit)
+        {
+            // Each player sits in the middle of their own half, even when they are close together.
+            float along = coveredDistance / (2f * MaxScreenFraction);
+            targetOffset = splitDirection * ((distance - along) * 0.5f);
+        }
         Vector2 targetMid = (p1 + p2) * 0.5f + Vector2.up * VerticalOffset;
 
         if (!initialised)
@@ -169,6 +190,17 @@ public class SplitScreenCameraController : MonoBehaviour
         else
         {
             float follow = FollowSmoothTime;
+
+            if (forceSplit)
+                follow = settings != null ? settings.questionSplitSmoothTime : 0.45f;
+            else if (releasingFromQuestion)
+            {
+                follow = settings != null ? settings.questionMergeSmoothTime : 0.75f;
+
+                if ((offset - targetOffset).sqrMagnitude < 0.01f)
+                    releasingFromQuestion = false;
+            }
+
             mid = follow <= 0f ? targetMid : Vector2.SmoothDamp(mid, targetMid, ref midVelocity, follow);
             offset = follow <= 0f ? targetOffset : Vector2.SmoothDamp(offset, targetOffset, ref offsetVelocity, follow);
         }
@@ -262,16 +294,66 @@ public class SplitScreenCameraController : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (Instance == this)
+            Instance = null;
+
         ReleaseTexture();
 
         if (compositeMaterial != null)
             Destroy(compositeMaterial);
     }
 
-    private void UpdateSplitState(bool canSplit, float distance, float neededDepth, float maxDepth)
+    private bool QuestionSplitWanted()
+    {
+        if (settings == null || !settings.splitOnQuestion)
+            return false;
+
+        QuestionPickup open = QuestionPickup.ActivePickup;
+        Player answering = open != null ? open.AnsweringPlayer : null;
+        return answering != null && (answering == playerOne || answering == playerTwo);
+    }
+
+    /// <summary>Where a player is on screen (0-1) while the screen is split. False when it is not split.</summary>
+    public bool TryGetViewportPosition(Player player, out Vector2 viewport)
+    {
+        viewport = new Vector2(0.5f, 0.5f);
+
+        if (!isSplit || player == null)
+            return false;
+
+        Camera cam = player == playerTwo ? player2Camera : primaryCamera;
+
+        if (cam == null)
+            return false;
+
+        Vector3 point = cam.WorldToViewportPoint(player.transform.position);
+        viewport = new Vector2(point.x, point.y);
+        return true;
+    }
+
+    /// <summary>Largest scale (up to 1) at which a panel of this size fits in one half of the split screen.</summary>
+    public float FitScaleForHalf(Vector2 panelSize, Vector2 canvasSize)
+    {
+        float availableWidth = (1f - 0.5f * Mathf.Abs(splitDirection.x)) * canvasSize.x * 0.92f;
+        float availableHeight = (1f - 0.5f * Mathf.Abs(splitDirection.y)) * canvasSize.y * 0.92f;
+        float fitWidth = panelSize.x > 0.01f ? availableWidth / panelSize.x : 1f;
+        float fitHeight = panelSize.y > 0.01f ? availableHeight / panelSize.y : 1f;
+        return Mathf.Clamp(Mathf.Min(fitWidth, fitHeight), 0.2f, 1f);
+    }
+
+    private void UpdateSplitState(bool canSplit, float distance, float neededDepth, float maxDepth, bool forceSplit)
     {
         if (!canSplit)
             return;
+
+        if (forceSplit)
+        {
+            if (!isSplit)
+                SetSplit(true);
+
+            merging = false;
+            return;
+        }
 
         if (!isSplit)
         {
@@ -334,6 +416,9 @@ public class SplitScreenCameraController : MonoBehaviour
     {
         isSplit = split;
         merging = false;
+
+        if (!split)
+            releasingFromQuestion = false;
 
         if (split)
         {

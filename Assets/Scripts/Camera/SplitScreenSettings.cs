@@ -24,6 +24,16 @@ public class SplitScreenSettings : ScriptableObject
     [Tooltip("The screen merges again when the players are this much closer than the split distance.")]
     [Min(0f)] public float mergeHysteresis = 1.5f;
 
+    [Header("Questions")]
+    [Tooltip("While a question is open the screen splits, with the panel on the answering player's half.")]
+    public bool splitOnQuestion = true;
+
+    [Tooltip("Seconds the halves take to separate when a question opens (smaller is faster).")]
+    [Min(0.01f)] public float questionSplitSmoothTime = 0.45f;
+
+    [Tooltip("Seconds the halves take to come back together after the question (smaller is faster).")]
+    [Min(0.01f)] public float questionMergeSmoothTime = 0.75f;
+
     [Header("Ledges (split screen only)")]
     [Tooltip("Zoom a half out as its player gets close to a ledge, so the drop is easier to see.")]
     public bool ledgeZoomEnabled = true;

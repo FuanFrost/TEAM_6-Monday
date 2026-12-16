@@ -1185,10 +1185,10 @@ MonoBehaviour:
   sizeClampRoot: {fileID: 20804161}
   useSceneWideFallbackNavigation: 0
   frameColor: {r: 0.88, g: 0.62, b: 0.18, a: 1}
-  offset: {x: 0.52, y: 0}
-  sizeMultiplier: {x: 1.35, y: 1}
-  padding: {x: 15.8, y: 14.5}
-  clampSizeToRoot: 1
+  offset: {x: 0, y: 0}
+  sizeMultiplier: {x: 1, y: 1}
+  padding: {x: 6, y: 5}
+  clampSizeToRoot: 0
   clampRootPadding: {x: -14.16, y: 4}
   cornerLength: 36
   cornerThickness: 7
