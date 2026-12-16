@@ -16,6 +16,8 @@ using UnityEngine.InputSystem.LowLevel;
 /// </summary>
 public static class StadiaController
 {
+    private const string VirtualName = "Stadia (virtual gamepad)";
+
     private static Joystick stadia;
     private static Gamepad virtualPad;
     private static GamepadState lastState;
@@ -23,6 +25,9 @@ public static class StadiaController
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Init()
     {
+        // The Input System keeps devices through a script reload, so older copies can still be there.
+        Remove();
+
         InputSystem.onBeforeUpdate -= Copy;
         InputSystem.onBeforeUpdate += Copy;
         Application.quitting -= Remove;
@@ -37,7 +42,9 @@ public static class StadiaController
             stadia = InputSystem.devices.OfType<Joystick>().FirstOrDefault(IsStadia);
             if (stadia == null)
             {
-                Remove();
+                if (virtualPad != null)
+                    Remove();
+
                 return;
             }
 
@@ -49,7 +56,8 @@ public static class StadiaController
 
         if (virtualPad == null || !virtualPad.added)
         {
-            virtualPad = InputSystem.AddDevice<Gamepad>("Stadia (virtual gamepad)");
+            Remove();
+            virtualPad = InputSystem.AddDevice<Gamepad>(VirtualName);
             lastState = default;
         }
 
@@ -112,10 +120,17 @@ public static class StadiaController
                details.Contains("\"vendorid\":6353") && details.Contains("\"productid\":37888");
     }
 
+    // Removes our virtual gamepad, and any older copy left from before a script reload.
     private static void Remove()
     {
         if (virtualPad != null && virtualPad.added)
             InputSystem.RemoveDevice(virtualPad);
         virtualPad = null;
+
+        foreach (InputDevice device in InputSystem.devices.ToArray())
+        {
+            if (device.name.StartsWith(VirtualName, StringComparison.Ordinal))
+                InputSystem.RemoveDevice(device);
+        }
     }
 }
