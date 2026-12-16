@@ -397,6 +397,7 @@ GameObject:
   - component: {fileID: 271937208}
   - component: {fileID: 271937207}
   - component: {fileID: 271937206}
+  - component: {fileID: 271937210}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -490,6 +491,7 @@ RectTransform:
   - {fileID: 309472815}
   - {fileID: 1947781851}
   - {fileID: 1857559587}
+  - {fileID: 373636509}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -497,6 +499,30 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &271937210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271937205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e15b2b9462d9574198d35f5f46564d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ControllerUINavigationController
+  initialSelection: {fileID: 198617118}
+  navigationRoot: {fileID: 0}
+  panelNavigationTargets:
+  - panelRoot: {fileID: 1857559588}
+    initialSelection: {fileID: 1857559589}
+  selectFirstOnEnable: 1
+  keepSelectionAlive: 1
+  selectionRepairDelay: 0.05
+  autoConfigureNavigation: 1
+  useExplicitPositionNavigation: 0
+  explicitNavigationForwardWeight: 0.25
+  useSceneWideFallbackNavigation: 1
 --- !u!1 &309472814
 GameObject:
   m_ObjectHideFlags: 0
@@ -634,6 +660,80 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &373636508
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 373636509}
+  - component: {fileID: 373636511}
+  - component: {fileID: 373636510}
+  m_Layer: 0
+  m_Name: Selection Frame
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &373636509
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 373636508}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 271937209}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &373636510
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 373636508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f1743f7c394fd3408f52d549d3728ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UICanvasSelectionFrame
+  frameRoot: {fileID: 373636509}
+  targetCanvas: {fileID: 271937208}
+  navigationRoot: {fileID: 0}
+  sizeClampRoot: {fileID: 0}
+  useSceneWideFallbackNavigation: 0
+  frameColor: {r: 0.88, g: 0.62, b: 0.18, a: 1}
+  offset: {x: 0.52, y: 0}
+  sizeMultiplier: {x: 1.35, y: 1}
+  padding: {x: 15.8, y: 14.5}
+  clampSizeToRoot: 1
+  clampRootPadding: {x: -14.16, y: 4}
+  cornerLength: 36
+  cornerThickness: 7
+  keepOnTop: 1
+  hideWhenNoSelection: 1
+  snapInstantly: 0
+  followSpeed: 18
+--- !u!222 &373636511
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 373636508}
+  m_CullTransparentMesh: 1
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1856,6 +1956,22 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4715916013762347556, guid: a7db8886c3fac7f458c2e8cc56b7fdd6, type: 3}
   m_PrefabInstance: {fileID: 1857559585}
   m_PrefabAsset: {fileID: 0}
+--- !u!224 &1857559588 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5409686567529619418, guid: a7db8886c3fac7f458c2e8cc56b7fdd6, type: 3}
+  m_PrefabInstance: {fileID: 1857559585}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1857559589 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1766205238646927077, guid: a7db8886c3fac7f458c2e8cc56b7fdd6, type: 3}
+  m_PrefabInstance: {fileID: 1857559585}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
 --- !u!1 &1947781850
 GameObject:
   m_ObjectHideFlags: 0

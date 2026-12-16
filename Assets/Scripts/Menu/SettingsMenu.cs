@@ -73,6 +73,10 @@ public class SettingsMenu : MonoBehaviour
 
     public void Open()
     {
+        // The press that joined a controller on the main menu must not also open this window.
+        if (PlayerJoinMenu.ControllerJoinedThisFrame)
+            return;
+
         LoadSliders();
         window.SetActive(true);
         open = true;
