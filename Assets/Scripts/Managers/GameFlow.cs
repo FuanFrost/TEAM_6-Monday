@@ -10,17 +10,21 @@ public class GameFlow : MonoBehaviour
     [SerializeField] private Player player;
     [SerializeField] private Transform spawnPoint2;
     [SerializeField] private UIManager uiManager;
+    [Tooltip("Hearts of Player 1.")]
     [SerializeField] private HealthBarManager healthBarManager;
+    [Tooltip("Hearts of Player 2.")]
+    [SerializeField] private HealthBarManager healthBarManagerP2;
 
     [Header("Lives")]
+    [Tooltip("Lives each player starts with. When one runs out, the other player wins.")]
     [SerializeField] private int startingLives = 3;
 
     [Header("Timing")]
     [SerializeField] private float respawnDelay = 0.35f;
     [SerializeField] private float damageFlashDuration = 0.12f;
 
-    // Lives are shared by both players; each player respawns on their own.
-    private int currentLives;
+    // Each player has their own lives and respawns on their own.
+    private readonly int[] lives = new int[2];
     private int activeDamageRoutines;
     private bool goalReached;
     private bool gameEnded;
@@ -30,7 +34,7 @@ public class GameFlow : MonoBehaviour
 
     private bool transitionLocked => activeDamageRoutines > 0 || goalReached;
 
-    public int CurrentLives => currentLives;
+    public int LivesOf(Player p) => p != null ? lives[Mathf.Clamp(p.PlayerNumber - 1, 0, 1)] : 0;
     public int StartingLives => startingLives;
     public bool IsGameEnded => gameEnded;
     public bool IsTransitionLocked => transitionLocked;
@@ -51,13 +55,13 @@ public class GameFlow : MonoBehaviour
     {
         AutoAssignReferences();
 
-        currentLives = Mathf.Max(1, startingLives);
+        lives[0] = lives[1] = Mathf.Max(1, startingLives);
 
         if (uiManager != null)
             uiManager.Initialize(this);
 
-        if (healthBarManager != null)
-            healthBarManager.Initialize(currentLives);
+        healthBarManager?.Initialize(lives[0]);
+        healthBarManagerP2?.Initialize(lives[1]);
     }
 
     private void Update()
@@ -135,11 +139,12 @@ public class GameFlow : MonoBehaviour
     {
         respawning.Add(damaged);
         activeDamageRoutines++;
-        currentLives = Mathf.Max(0, currentLives - 1);
+        int slot = Mathf.Clamp(damaged.PlayerNumber - 1, 0, 1);
+        lives[slot] = Mathf.Max(0, lives[slot] - 1);
 
         AudioManager.Instance?.PlayPlayerDamaged();
         uiManager?.PlayDamageFlash(damageFlashDuration);
-        healthBarManager?.SetLives(currentLives);
+        (slot == 1 ? healthBarManagerP2 : healthBarManager)?.SetLives(lives[slot]);
 
         damaged.SetControlEnabled(false);
         damaged.Knockback();
@@ -153,8 +158,9 @@ public class GameFlow : MonoBehaviour
         if (gameEnded)
             yield break;
 
-        if (currentLives <= 0)
+        if (lives[slot] <= 0)
         {
+            // Out of lives: the other player wins.
             gameEnded = true;
             Time.timeScale = 0f;
             AudioManager.Instance?.PlayPlayerDeath();
@@ -162,7 +168,9 @@ public class GameFlow : MonoBehaviour
             foreach (Player p in players)
                 p.ResetState();
 
-            uiManager?.ShowGameOverPanel();
+            if (uiManager != null)
+                uiManager.PlayerOutOfLives(damaged);
+
             yield break;
         }
 
@@ -207,7 +215,15 @@ public class GameFlow : MonoBehaviour
         if (uiManager == null)
             uiManager = FindFirstObjectByType<UIManager>();
 
-        if (healthBarManager == null)
-            healthBarManager = FindFirstObjectByType<HealthBarManager>();
+        if (healthBarManager == null || healthBarManagerP2 == null)
+        {
+            foreach (HealthBarManager bar in FindObjectsByType<HealthBarManager>(FindObjectsSortMode.None))
+            {
+                if (healthBarManager == null && bar != healthBarManagerP2)
+                    healthBarManager = bar;
+                else if (healthBarManagerP2 == null && bar != healthBarManager)
+                    healthBarManagerP2 = bar;
+            }
+        }
     }
 }

@@ -120,6 +120,20 @@ public class UIManager : MonoBehaviour
         ShowWinPanel();
     }
 
+    /// <summary>A player ran out of lives, so the other one wins.</summary>
+    public void PlayerOutOfLives(Player loser)
+    {
+        Player winner = loser == player1 ? player2 : player1;
+
+        if (winner == null)
+        {
+            ShowGameOverPanel();
+            return;
+        }
+
+        DeclareWinner(winner);
+    }
+
     public void PlayDamageFlash(float duration)
     {
         if (playerIconRenderer == null || damagedPlayerIcon == null)
