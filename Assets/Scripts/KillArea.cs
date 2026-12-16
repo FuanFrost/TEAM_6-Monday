@@ -1,6 +1,12 @@
 using System.Collections;
 using UnityEngine;
 
+/// <summary>
+/// Trigger floor that kills the player and clears fallen blocks.
+/// Why: with a PlayerRespawn on the player, falling sends Ted back to the last checkpoint; without
+/// one the old end panel path still runs. Blocks that fall in are hidden (not destroyed) so
+/// SegmentReset can restore them. Where to edit: the KillArea object in MainGame.
+/// </summary>
 public class KillArea : MonoBehaviour
 {
     [Header("Settings")]
@@ -16,14 +22,25 @@ public class KillArea : MonoBehaviour
     private void OnTriggerEnter2D(Collider2D other)
     {
         // Check tag if one is specified
-        if (other.CompareTag(playerTag) && !playerDying)
+        if (other.CompareTag(playerTag))
         {
-            playerDying = true;
-            StartCoroutine(KillPlayer(other.gameObject));
+            // New path: the player respawns at the last checkpoint (pits are always lethal).
+            PlayerRespawn respawn = other.GetComponentInParent<PlayerRespawn>();
+            if (respawn != null)
+            {
+                respawn.Hit(true);
+            }
+            else if (!playerDying)
+            {
+                // Fallback for scenes without PlayerRespawn: the old end-of-run path.
+                playerDying = true;
+                StartCoroutine(KillPlayer(other.gameObject));
+            }
         }
         if (other.CompareTag(objTag))
         {
-            Destroy(other.gameObject);
+            // Hidden instead of destroyed so a SegmentReset can bring the block back after a respawn.
+            other.gameObject.SetActive(false);
         }
     }
 
