@@ -28,6 +28,8 @@ namespace CookingGame
         private readonly List<(InputAction action, int index, string previous)> savedOverrides = new List<(InputAction, int, string)>();
 
         private readonly List<InputActionAsset> privateCopies = new List<InputActionAsset>();
+        // The private copy of each player's actions (null for the player on the shared asset). Used to re-point a gamepad copy at a re-plugged pad.
+        private readonly InputActionAsset[] slotCopies = new InputActionAsset[2];
 
         private static readonly string[] ActionNames = { "Player/Move", "Player/Jump", "Player/Dash", "Player/Interact", "Player/DropItem" };
 
@@ -67,6 +69,7 @@ namespace CookingGame
                 {
                     asset = InputActionAsset.FromJson(shared.ToJson());
                     privateCopies.Add(asset);
+                    slotCopies[slot] = asset;
                     if (pads[slot] != null) asset.devices = new InputDevice[] { pads[slot] };
                 }
 
@@ -157,6 +160,18 @@ namespace CookingGame
                     action.ApplyBindingOverride(i, newPath);
                 }
             }
+        }
+
+        private void OnEnable() => PlayerJoin.DeviceRestored += OnPadRestored;
+
+        private void OnDisable() => PlayerJoin.DeviceRestored -= OnPadRestored;
+
+        // The pad of a joined player came back (possibly as a new device): point that player's actions at it again.
+        private void OnPadRestored(int slot)
+        {
+            if (slot < 0 || slot > 1 || slotCopies[slot] == null) return;
+            Gamepad pad = PlayerJoin.GamepadOf(slot);
+            if (pad != null) slotCopies[slot].devices = new InputDevice[] { pad };
         }
 
         private void OnDestroy()

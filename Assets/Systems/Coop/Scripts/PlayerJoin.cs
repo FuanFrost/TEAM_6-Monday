@@ -162,6 +162,20 @@ namespace CookingGame
             bool back = change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected;
             if (!gone && !back) return;
 
+            // A pad that is plugged back in often arrives as a brand new device object. Hand it to a slot that lost its pad,
+            // so the match can go on (the player's controls are re-pointed at it through DeviceRestored).
+            if (back && device is Gamepad && !Contains(ControlScheme.Gamepad, device))
+            {
+                for (int i = 0; i < SlotCount; i++)
+                {
+                    if (!slots[i].Filled || slots[i].Scheme != ControlScheme.Gamepad || !slots[i].Lost) continue;
+                    slots[i].Device = device;
+                    slots[i].Lost = false;
+                    DeviceRestored?.Invoke(i);
+                    return;
+                }
+            }
+
             for (int i = 0; i < SlotCount; i++)
             {
                 if (!slots[i].Filled || slots[i].Scheme != ControlScheme.Gamepad || slots[i].Device != device) continue;

@@ -31,6 +31,8 @@ namespace CookingGame
         public InputActionReference cancelAction;
         [Tooltip("Panels opened from the pause menu (settings, controls). Cancel closes these before the menu.")]
         public GameObject[] subPanels = new GameObject[0];
+        [Tooltip("Optional: the Resume button. It is greyed out and cannot be used while a joined gamepad is unplugged.")]
+        public Button resumeButton;
 
         /// <summary>True while the pause menu is open.</summary>
         public static bool IsOpen { get; private set; }
@@ -51,6 +53,8 @@ namespace CookingGame
             if (enabledPause) pauseAction.action.Enable();
             pauseAction.action.performed += OnPause;
             cancelAction.action.performed += OnCancel;
+            PlayerJoin.DeviceLost += OnDeviceLost;
+            PlayerJoin.DeviceRestored += OnDeviceRestored;
         }
 
         private void OnDisable()
@@ -61,8 +65,24 @@ namespace CookingGame
                 if (enabledPause) pauseAction.action.Disable();
             }
             if (cancelAction != null) cancelAction.action.performed -= OnCancel;
+            PlayerJoin.DeviceLost -= OnDeviceLost;
+            PlayerJoin.DeviceRestored -= OnDeviceRestored;
             enabledPause = false;
-            if (IsOpen) Close();
+            if (IsOpen) CloseNow();
+        }
+
+        // A joined gamepad was unplugged: pause so nobody loses the round, and keep it paused until it is back.
+        private void OnDeviceLost(int slot)
+        {
+            if (!IsOpen && CanOpen()) Open();
+            RefreshResume();
+        }
+
+        private void OnDeviceRestored(int slot) => RefreshResume();
+
+        private void RefreshResume()
+        {
+            if (resumeButton != null) resumeButton.interactable = !PlayerJoin.AnyDeviceLost;
         }
 
         private void OnPause(InputAction.CallbackContext context)
@@ -113,11 +133,21 @@ namespace CookingGame
             host?.PauseRound();
             GameplayPause.SetMenuOpen(true);
             if (pausePanel != null) pausePanel.SetActive(true);
+            RefreshResume();
             SelectFirst();
         }
 
-        /// <summary>Hides the menu and resumes the round. Also wired to the Resume button.</summary>
+        /// <summary>
+        /// Hides the menu and resumes the round. Also wired to the Resume button.
+        /// Does nothing while a joined gamepad is unplugged: the round stays paused until it is back.
+        /// </summary>
         public void Close()
+        {
+            if (!IsOpen || PlayerJoin.AnyDeviceLost) return;
+            CloseNow();
+        }
+
+        private void CloseNow()
         {
             if (!IsOpen) return;
             IsOpen = false;
