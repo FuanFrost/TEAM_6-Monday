@@ -22,6 +22,8 @@ namespace CookingGame
         public float rowSpacing = 0.6f;
         public float rowMaxWidth = 1.6f;
         public float rowHeight = 0.15f;
+        [Min(1)] public int rowColumns = 3;
+        public float rowLineHeight = 0.9f;
 
         public void Refresh(PlateItem plate, KitchenRoundHost host, bool isFollower)
         {
@@ -54,6 +56,8 @@ namespace CookingGame
             contents.rowSpacing = rowSpacing;
             contents.rowMaxWidth = rowMaxWidth;
             contents.rowHeight = rowHeight;
+            contents.rowColumns = rowColumns;
+            contents.rowLineHeight = rowLineHeight;
             for (int i = 0; i < ingredientIds.Count; i++)
             {
                 var visual = Instantiate(ingredientPrefab, contents.transform);

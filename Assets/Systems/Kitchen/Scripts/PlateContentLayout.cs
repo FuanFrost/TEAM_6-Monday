@@ -24,8 +24,12 @@ namespace CookingGame
         public float rowSpacing = 0.6f;
         [Tooltip("The row is squeezed to fit this total width when there are many ingredients.")]
         public float rowMaxWidth = 1.6f;
-        [Tooltip("Height of the row above the parent center.")]
+        [Tooltip("Height of the first row above the parent center.")]
         public float rowHeight = 0.15f;
+        [Tooltip("Ingredients per row before a new row starts above the previous one.")]
+        [Min(1)] public int rowColumns = 3;
+        [Tooltip("Vertical distance between rows.")]
+        public float rowLineHeight = 0.9f;
 
         /// <summary>Repositions all current children vertically, or in a row when Horizontal is on.</summary>
         public void Refresh()
@@ -33,11 +37,14 @@ namespace CookingGame
             int count = transform.childCount;
             if (horizontal)
             {
-                float step = count > 1 ? Mathf.Min(rowSpacing, rowMaxWidth / (count - 1)) : 0f;
+                int columns = Mathf.Max(1, rowColumns);
                 for (int i = 0; i < count; i++)
                 {
+                    int row = i / columns, column = i % columns;
+                    int inRow = Mathf.Min(columns, count - row * columns);
+                    float step = inRow > 1 ? Mathf.Min(rowSpacing, rowMaxWidth / (inRow - 1)) : 0f;
                     var child = transform.GetChild(i);
-                    child.localPosition = new Vector3((i - (count - 1) * 0.5f) * step, rowHeight, 0f);
+                    child.localPosition = new Vector3((column - (inRow - 1) * 0.5f) * step, rowHeight + row * rowLineHeight, 0f);
                     child.localScale = Vector3.one * ingredientScale;
                 }
                 return;
