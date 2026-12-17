@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab5a37ab886254d4fbfdd2f99fcd741c, type: 3}
+  m_Name: JoinSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.JoinSettings
+  defaultMode: 0
+  wasdKeys: 250000000f000000210000001200000001000000130000001f00000033000000
+  arrowKeys: 3f000000400000003d0000003e00000034000000380000000900000008000000
+  excludedKeys: 3c000000020000004d000000
+  gamepadButtons: 060000000700000004000000
+  waitingColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  joinedColor: {r: 1, g: 1, b: 1, a: 1}
+  keyboardWasdIcon: {fileID: 0}
+  keyboardArrowsIcon: {fileID: 0}
+  keyboardIcon: {fileID: 0}
+  gamepadIcon: {fileID: 0}
+  pressToJoinIcon: {fileID: 0}
+  needSecondControllerIcon: {fileID: 0}
+  keyboard2Name: Keyboard 2
+  keyboard2Icon: {fileID: 0}
+  detectControllersName: Detect controllers
+  detectControllersIcon: {fileID: 0}
