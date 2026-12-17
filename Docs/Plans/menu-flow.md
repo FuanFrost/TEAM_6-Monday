@@ -52,9 +52,7 @@ Layout, 1920x1080 reference, panel ~1100x720, centred, warm card with rounded sp
 - Row component states (Selectable color tint + `SelectionFrame`): normal, highlighted/selected (frame + slight scale
   via the motion kit), pressed, disabled (50% alpha). Mouse hover = same as selected.
 - Navigation: Up/Down moves between rows, Left/Right changes sliders and steppers, Up from the first row goes to the
-  tab bar, Left/Right on the tab bar switches tab; LB/RB (`Player/Previous`/`Next`, enabled only while the panel is
-  open - verify they are bound to shoulders, add bindings in the shared asset only if missing and tell Juan)
-  also switch tabs. Cancel (Esc/B) = back. Explicit `Selectable.navigation` is authored in the prefab.
+  tab bar, Left/Right on the tab bar switches tab. No LB/RB tab shortcut (decided: the input asset is not touched). Cancel (Esc/B) = back. Explicit `Selectable.navigation` is authored in the prefab.
 - On open: first tab selected, first row selected (`SelectOnEnable`/`SubPanel.firstSelected`). Changing tab selects
   that tab's first row. Closing returns focus to the opener (existing `SubPanel`).
 - Same prefab is used by the title and by the pause menu (no copies). It must work with `Time.timeScale = 0`
@@ -105,8 +103,15 @@ Persisted player choices cannot live in an SO (it would not survive a build); SO
   Jump/Dash/Interact/Drop = `CoopSettings` paths (jump RightShift, etc. - these fields stay, now "arrows scheme keys");
   KeyboardAll = nothing blanked; Gamepad = every `<Keyboard>/` Player binding blanked and `asset.devices = { thatPad }`.
   P1 still uses the shared asset (keeps the penalty) and P2 the private copy, as today; restore overrides in `OnDestroy`.
-  If P1 is a pad, set shared `Actions.devices = { pad, Keyboard }` (Keyboard stays so Esc pauses) and restore (null) on destroy.
-  Known limit: the second pad cannot open the pause menu (documented, not a bug). `startInCoop` testing flag keeps working
+  **Any gamepad can pause** (decided): the shared asset's `devices` is NEVER restricted, so UI Navigate/Submit/Cancel/Pause
+  accept the keyboard and every pad. A pad player therefore does not use the shared asset for gameplay: when a slot's scheme is
+  `Gamepad`, that player gets a private asset copy with `copy.devices = { thatPad }` and `ApplyScheme` blanking all `<Keyboard>/`
+  Player bindings (P2 already works this way; P1 now does too via `PlayerMovement.UseActions` and
+  `KitchenInteraction.UseActions`). Only a keyboard P1 stays on the shared asset. Risks: (a) the control-scramble penalty only
+  swaps primary KEYBOARD bindings, so a gamepad player is never scrambled (accepted, was already true for P2); (b) the shared
+  Player map keeps listening to all devices, so nothing else may read it in co-op (camera zoom is already in `disableInCoop`;
+  step 2 greps for other `GameInput.Actions` Player readers); (c) private copies must be Enabled/Disabled by their owners and
+  disposed in `OnDestroy`, or stale device-bound actions leak into the next scene. `startInCoop` testing flag keeps working
   with default slots (P1 WASD, P2 arrows) when `PlayerJoin` is not Ready.
 - `CoopSettings.player2OwnsGamepad` becomes obsolete; keep the field, mark `[Obsolete]`-comment, do not delete (scene refs).
 ### Device unplugged
@@ -138,9 +143,9 @@ the row frame needs a size tweak).
 Scenes: `MainMenu.unity` (add JoinPanel + SubPanel, rename Coop button label, wire GameLoader), `LayoutScene.unity` (add badge ref on
 `PauseMenuController`, nothing else).
 ScriptableObjects (new): `Assets/Settings/Game/SettingsMenuSettings.asset`, `Assets/Settings/Game/JoinSettings.asset`.
-Existing assets reused untouched: `CoopSettings.asset`, `InputSystem_Actions.inputactions` (only if LB/RB are missing).
-New art: icon sprites under `Assets/Sprites/UI/Menu/` (sound, music, effects, window, fullscreen, keyboard, keyboard-wasd,
-keyboard-arrows, gamepad, gamepad-plus, check, lock, warning). Use existing project icons first.
+Existing assets reused untouched: `CoopSettings.asset`, `InputSystem_Actions.inputactions` (not touched).
+Art: reuse only icons and sprites already in the project (search `Assets/Sprites`, `Assets/Systems/Input/ThirdParty/DeviceKeybindDisplay`
+icons, HUD icons); no PixelLab, no new art. If an icon is missing (e.g. lock), use the closest existing sprite and tell Juan.
 
 ## 6. Build steps (one at a time; Claude commits after each; verify = compile + MCP Play test + Juan checklist)
 1. **Data & static join** - `PlayerJoin.cs`, `ControlSettings.cs`, `JoinSettings.cs` + asset. Done: compiles, no console errors; Play Mode
@@ -154,16 +159,17 @@ keyboard-arrows, gamepad, gamepad-plus, check, lock, warning). Use existing proj
    Ready, Back clears, Start loads the game with the right devices; 1 Player unchanged. Juan checklist: full mode switch (both modes, 0/1/2 pads).
 5. **Settings UI** - `SettingsPanel.prefab`, `SettingsMenu.cs`, `SettingsTabs.cs`, `SettingsMenuSettings.asset` (+ icons). Done: all rows work,
    values persist after restart, sliders change volume live, resolution greyed in fullscreen. Juan checklist: mouse, keyboard and pad navigation,
-   LB/RB tabs, Back focus, mode row writes the same value as the join strip.
+   Back focus, mode row writes the same value as the join strip.
 6. **Pause integration** - `PauseMenuController.cs`, `PauseMenu.prefab`, `DeviceLostBadge.cs`, `LayoutScene.unity`. Done: pause -> settings -> back keeps
-   focus; unplugging a pad auto-pauses, Resume locked until replug; mode row locked in pause.
+   focus; Start on EITHER pad (and Esc) opens/closes pause and both pads navigate it; unplugging a pad auto-pauses, Resume locked
+   until replug; mode row locked in pause.
 7. **Polish & regression** - fix what Juan's checklist found, run `unity_get_compilation_errors`, play title -> 2P -> game -> pause -> settings -> menu.
 Each step ends with an interactive visual Pasó/Falló checklist for Juan (one change tested at a time); Claude records "before" evidence itself.
 
-## 7. Open questions for Juan
-1. Second pad cannot open the pause menu (shared UI asset is limited to P1's pad + keyboard). OK, or should any pad pause?
-2. While a pad is unplugged in game: block Resume until it returns (planned) or let the player continue with the keyboard?
-3. Detect controllers with exactly one pad: the keyboard is one control (WASD + arrows both move that cook). OK that the arrows then do not belong to a second cook?
-4. Are LB/RB for tabs desired, or tabs only through navigation (avoids touching the input asset)?
-5. Icon art: reuse the project's icons and generate the missing ones (PixelLab) or will you provide them?
-6. Should the title's 1 Player also remember "last used device" (no), or keep every device controlling the cook (planned)?
+## 7. Open questions
+None left. Juan's answers are folded into the plan:
+1. Any gamepad can pause -> shared asset never device-restricted, pad players use private copies (section 3).
+2. Unplugged pad in play -> auto-pause, Resume blocked until it returns (section 3).
+3. Detect controllers with one pad -> keyboard is ONE control (WASD and arrows move the same cook); two people on one keyboard use Keyboard 2.
+4. Icons -> reuse existing project sprites only, no PixelLab; no LB/RB tab switching.
+5. 1 Player -> every device keeps controlling the single cook, no join screen.
