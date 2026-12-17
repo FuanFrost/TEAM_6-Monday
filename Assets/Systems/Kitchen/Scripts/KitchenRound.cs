@@ -127,7 +127,7 @@ namespace CookingGame
     /// Owns the single gameplay clock, round lifecycle and scoring; stations remain outside this slice.
     /// Covers the single-plate invariant: exactly one plate exists after every command.
     /// </summary>
-    public sealed class KitchenRound
+    public sealed partial class KitchenRound
     {
         private readonly Dictionary<string, string> dispensers;
         private readonly List<WorldItem> worldItems = new List<WorldItem>();
@@ -322,6 +322,13 @@ namespace CookingGame
             if (targetId == submissionId)
                 return heldItem is PlateItem && activeOrder != null;
 
+            if (IsTrash(targetId))
+                return heldItem is IngredientItem || (heldItem is PlateItem trashPlate && !(trashPlate.Contents is EmptyPlateContents));
+
+            // A carried plate works as a tray: crates add straight onto it.
+            if (heldItem is PlateItem tray)
+                return heldPlateCollects && dispensers.ContainsKey(targetId) && PlateHasRoom(tray);
+
             // Two modes: empty hands -> collect from dispenser or pick up world item (including plate)
             if (heldItem == null)
             {
@@ -373,11 +380,29 @@ namespace CookingGame
                 string orderId = activeOrder.OrderId;
                 FinishOrder(matches);
                 heldItem = null;
-                worldItems.Add(new WorldItem(new PlateItem("plate-" + (++nextPlateId)), plateSpawnX, plateSpawnY));
+                var respawn = FreeCounterOrSpawn();
+                worldItems.Add(new WorldItem(new PlateItem("plate-" + (++nextPlateId)), respawn.x, respawn.y));
                 var outcomes = new List<KitchenOutcome>();
                 AddOrderOutcomes(outcomes, matches, orderId, matches ? OrderFailureReason.None : OrderFailureReason.IncorrectDelivery);
                 outcomes.Add(new KitchenOutcome(++nextOutcomeSequence, KitchenOutcomeKind.PlateRespawned, orderId));
                 PublishSnapshot(outcomes);
+                return true;
+            }
+
+            if (IsTrash(targetId))
+            {
+                heldItem = heldItem is PlateItem dirty ? new PlateItem(dirty.InstanceId) : null;
+                PublishSnapshot();
+                return true;
+            }
+
+            if (heldItem is PlateItem tray && dispensers.TryGetValue(targetId, out var trayIngredientId))
+            {
+                var onTray = new List<IngredientItem>();
+                if (tray.Contents is AssemblyPlateContents existing) onTray.AddRange(existing.Ingredients);
+                onTray.Add(new IngredientItem("item-" + (++nextItemId), trayIngredientId));
+                heldItem = PlateItem.CreateWithAssembly(tray.InstanceId, onTray);
+                PublishSnapshot();
                 return true;
             }
 

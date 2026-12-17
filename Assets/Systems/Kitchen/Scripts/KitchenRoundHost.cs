@@ -34,6 +34,13 @@ namespace CookingGame
         public SandwichTemplate sandwichTemplate;
         public int seed = 42;
         public SubmissionStation submissionStation;
+        [Header("Carry")]
+        [Tooltip("Optional. Surfaces where plates rest; with at least one, plates never lie on the floor.")]
+        public KitchenCounter[] counters = Array.Empty<KitchenCounter>();
+        [Tooltip("Optional bin that empties the held plate or destroys the held ingredient.")]
+        public TrashBin trashBin;
+        [Tooltip("Optional carry rules. Empty keeps the original behaviour (plate on the floor, hands hold one thing).")]
+        public CarrySettings carrySettings;
         public CustomerServiceSettings serviceSettings;
         public CustomerLinePresentation customerLine;
         public ScorePresentation scoreboard;
@@ -112,12 +119,23 @@ namespace CookingGame
             }
         }
 
-        private KitchenRound BuildRound() => new KitchenRound(dispenserAssignments,
-            plateSpawn != null ? plateSpawn.position.x : 0f, plateSpawn != null ? plateSpawn.position.y : 0f,
-            sandwich: sandwichTemplate != null ? sandwichTemplate.Build() : null, seed: seed,
-            submissionTargetId: submissionStation != null ? submissionStation.targetId : "submission",
-            service: serviceSettings != null ? serviceSettings.Build() : null,
-            rules: roundSettings != null ? roundSettings.Build() : null);
+        private KitchenRound BuildRound()
+        {
+            var round = new KitchenRound(dispenserAssignments,
+                plateSpawn != null ? plateSpawn.position.x : 0f, plateSpawn != null ? plateSpawn.position.y : 0f,
+                sandwich: sandwichTemplate != null ? sandwichTemplate.Build() : null, seed: seed,
+                submissionTargetId: submissionStation != null ? submissionStation.targetId : "submission",
+                service: serviceSettings != null ? serviceSettings.Build() : null,
+                rules: roundSettings != null ? roundSettings.Build() : null);
+            var positions = new List<(float x, float y)>();
+            foreach (var counter in counters)
+                if (counter != null && counter.gameObject.activeInHierarchy) positions.Add((counter.Position.x, counter.Position.y));
+            bool collects = carrySettings != null && carrySettings.heldPlateCollects;
+            string trashId = trashBin != null && trashBin.gameObject.activeInHierarchy ? trashBin.targetId : null;
+            if (carrySettings != null || positions.Count > 0 || trashId != null)
+                round.ConfigureCarry(collects, positions, trashId);
+            return round;
+        }
 
         public void PauseRound() => Round?.Pause();
         public void ResumeRound() => Round?.Resume();

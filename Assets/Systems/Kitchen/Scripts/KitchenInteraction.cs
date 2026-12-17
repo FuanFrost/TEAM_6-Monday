@@ -157,8 +157,12 @@ namespace CookingGame
             foreach (var dispenser in host.dispensers)
             {
                 if (dispenser != null && dispenser.isActiveAndEnabled && dispenser.ingredient != null)
-                    Consider(dispenser.targetId, dispenser.Position, "Collect " + dispenser.ingredient.displayName, dispenser.GetComponent<InteractionPromptAnchor>());
+                    Consider(dispenser.targetId, dispenser.Position, (held is PlateItem ? "Add " : "Collect ") + dispenser.ingredient.displayName, dispenser.GetComponent<InteractionPromptAnchor>());
             }
+
+            var trash = host.trashBin;
+            if (trash != null && trash.isActiveAndEnabled)
+                Consider(trash.targetId, trash.Position, held is PlateItem ? "Empty plate" : "Throw away", trash.GetComponent<InteractionPromptAnchor>());
 
             var submission = host.submissionStation;
             if (submission != null && submission.isActiveAndEnabled)
@@ -212,7 +216,7 @@ namespace CookingGame
             FindFocus(); // Revalidate proximity and eligibility at execution, not just when drawing the prompt.
             if (focusedId == null)
             {
-                RejectAction(host.Round.Snapshot.HeldItem != null ? "Hands full — drop the held item first." : "No ingredient in reach.");
+                RejectAction(host.Round.Snapshot.HeldItem != null ? "Hands full — drop the held item first." : "No ingredient in reach.", RejectReason.HandsFull);
                 return false;
             }
             bool accepted = host.Round.Interact(focusedId);
@@ -226,6 +230,22 @@ namespace CookingGame
             if (!Available || host.Round.Snapshot.HeldItem == null)
                 return false;
             var held = host.Round.Snapshot.HeldItem;
+            // Plates rest on counters: put it on the nearest free one, never on the floor.
+            if (held is PlateItem && host.Round.HasCounters)
+            {
+                float reach = host.carrySettings != null ? host.carrySettings.counterReach : interactionRange;
+                if (host.Round.TryFindFreeCounter(transform.position.x, transform.position.y, reach, out float cx, out float cy)
+                    && host.Round.Drop(cx, cy, true))
+                {
+                    FindFocus();
+                    return true;
+                }
+                if (host.carrySettings == null || !host.carrySettings.allowPlateOnFloor)
+                {
+                    RejectAction("Put the plate on a free counter.", RejectReason.NoFloorForPlate);
+                    return false;
+                }
+            }
             float radius = host.GetWorldSize(held) * 0.5f;
             Vector2 direction = movement.IsFacingRight ? Vector2.right : Vector2.left;
             bool clear = KitchenDropPlacement.TryFind(transform, radius, direction, dropDistance, dropObstacles, out Vector2 placement);
@@ -241,19 +261,25 @@ namespace CookingGame
                 placement.y = KitchenDropPlacement.SnapToGround(transform, placement, host.GetVisibleHalfHeight(held, radius), dropObstacles);
             bool accepted = host.Round.Drop(placement.x, placement.y, clear);
             if (!accepted)
-                RejectAction("Drop blocked — move to a clear space.");
+                RejectAction("Drop blocked — move to a clear space.", RejectReason.NoTarget);
             FindFocus();
             return accepted;
         }
 
+        /// <summary>Why the last command was refused, for icon feedback.</summary>
+        public enum RejectReason { HandsFull, PlateFull, NoTarget, NoFloorForPlate }
+
         /// <summary>An available command was rejected; independent of prompt visibility.</summary>
         public event Action ActionRejected;
+        /// <summary>Same event with the reason attached.</summary>
+        public event Action<RejectReason> ActionRejectedWithReason;
 
-        private void RejectAction(string message)
+        private void RejectAction(string message, RejectReason reason = RejectReason.NoTarget)
         {
             feedback = message;
             feedbackUntil = Time.unscaledTime + 2f;
             ActionRejected?.Invoke();
+            ActionRejectedWithReason?.Invoke(reason);
         }
 
         private void OnGUI()
