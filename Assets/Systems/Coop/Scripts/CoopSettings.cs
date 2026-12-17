@@ -19,8 +19,8 @@ namespace CookingGame
         public bool player2OwnsGamepad = true;
 
         [Header("Look")]
-        [Tooltip("Colour multiplied onto Player 2's sprites so the two cooks are easy to tell apart.")]
-        public Color player2Tint = new Color(0.62f, 0.85f, 1f, 1f);
+        [Tooltip("Colour multiplied onto Player 2's sprites so the two cooks are easy to tell apart (the second cook is black, as the team asked).")]
+        public Color player2Tint = new Color(0.26f, 0.26f, 0.29f, 1f);
         [Tooltip("Players walk through each other instead of blocking one another.")]
         public bool playersPassThrough = true;
 

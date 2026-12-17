@@ -17,7 +17,7 @@ MonoBehaviour:
   interactPath: <Keyboard>/slash
   dropPath: <Keyboard>/period
   player2OwnsGamepad: 1
-  player2Tint: {r: 0.62, g: 0.85, b: 1, a: 1}
+  player2Tint: {r: 0.26, g: 0.26, b: 0.29, a: 1}
   playersPassThrough: 1
   maxZoomOut: 1.7
   maxScreenFraction: 0.8
