@@ -75,6 +75,24 @@ namespace CookingGame
         }
     }
 
+    /// <summary>Everything the scoreboard needs about one player. Cooks compete on these in two-player rounds.</summary>
+    public readonly struct PlayerScore
+    {
+        public long Score { get; }
+        public int Streak { get; }
+        public int BestStreak { get; }
+        public int Multiplier { get; }
+        public int CompletedOrders { get; }
+        public int FailedOrders { get; }
+        public long LastReward { get; }
+
+        public PlayerScore(long score, int streak, int bestStreak, int multiplier, int completedOrders, int failedOrders, long lastReward)
+        {
+            Score = score; Streak = streak; BestStreak = bestStreak; Multiplier = multiplier;
+            CompletedOrders = completedOrders; FailedOrders = failedOrders; LastReward = lastReward;
+        }
+    }
+
     /// <summary>Read-only item state for presentation. Later commands do not modify earlier snapshots.</summary>
     public sealed class KitchenSnapshot
     {
@@ -102,6 +120,9 @@ namespace CookingGame
         public float RemainingSeconds { get; }
         public float CountdownSeconds { get; }
         public long LastReward { get; }
+        /// <summary>Scoring split by player: [0] is player 1, [1] is player 2. The plain Score/Streak/... above are player 1's.</summary>
+        public ReadOnlyCollection<PlayerScore> Players { get; internal set; } = new List<PlayerScore>(new PlayerScore[2]).AsReadOnly();
+        public PlayerScore ScoreFor(int player) => Players[player == 1 ? 1 : 0];
 
         internal KitchenSnapshot(IItem heldItem, List<WorldItem> worldItems, KitchenOrder activeOrder, List<KitchenOutcome> outcomes,
             List<KitchenCustomer> customers, int pendingArrivals, long score, int streak, int multiplier, int completedOrders, int failedOrders, bool penaltyActive,
@@ -158,18 +179,20 @@ namespace CookingGame
         private double activationTime;
         private int nextCustomerId;
         private int nextOrderId;
-        private long score;
-        private int streak;
-        private int bestStreak;
-        private int completedOrders;
-        private int failedOrders;
+        // Per-player scoring (index 0 = player 1, index 1 = player 2). In one-player rounds only index 0 is used.
+        private readonly long[] scores = new long[2];
+        private readonly int[] streaks = new int[2];
+        private readonly int[] bestStreaks = new int[2];
+        private readonly int[] completedOrders = new int[2];
+        private readonly int[] failedOrders = new int[2];
+        private readonly long[] lastRewards = new long[2];
         private bool penaltyActive;
         private readonly RoundRules rules;
         private RoundPhase phase;
         private RoundPhase phaseBeforePause;
         private double countdownRemaining;
         private long lastReward;
-        private int Multiplier => rules.Scoring.Multiplier(streak);
+        private int MultiplierFor(int player) => rules.Scoring.Multiplier(streaks[player]);
         public bool IsPlaying => phase == RoundPhase.Playing;
         public KitchenSnapshot Snapshot { get; private set; }
         public event Action<KitchenSnapshot> SnapshotChanged;
@@ -238,7 +261,7 @@ namespace CookingGame
                 if (activeOrder != null && orderDeadline <= clock)
                 {
                     string orderId = activeOrder.OrderId;
-                    FinishOrder(false);
+                    FinishOrder(false, -1);
                     AddOrderOutcomes(outcomes, false, orderId, OrderFailureReason.Expiration);
                 }
                 for (int i = arrivalTimes.Count - 1; i >= 0; i--)
@@ -417,7 +440,7 @@ namespace CookingGame
                     matches = forward || reverse;
                 }
                 string orderId = activeOrder.OrderId;
-                FinishOrder(matches);
+                FinishOrder(matches, actor);
                 heldItem = null;
                 var respawn = FreeCounterOrSpawn();
                 worldItems.Add(new WorldItem(new PlateItem("plate-" + (++nextPlateId)), respawn.x, respawn.y));
@@ -543,22 +566,32 @@ namespace CookingGame
                 remaining, serviceConfig.Patience, mood);
         }
 
-        private void FinishOrder(bool success)
+        /// <summary>
+        /// Settles the active order. <paramref name="player"/> is who delivered it; -1 means it expired,
+        /// so every player loses their streak and counts a failed order.
+        /// </summary>
+        private void FinishOrder(bool success, int player)
         {
             if (success)
             {
-                streak++;
-                if (streak > bestStreak) bestStreak = streak;
-                completedOrders++;
+                streaks[player]++;
+                if (streaks[player] > bestStreaks[player]) bestStreaks[player] = streaks[player];
+                completedOrders[player]++;
                 float patienceFraction = (float)Math.Max(0, (orderDeadline - clock) / serviceConfig.Patience);
-                lastReward = rules.Scoring.Reward(streak, patienceFraction);
-                score += lastReward;
+                lastReward = rules.Scoring.Reward(streaks[player], patienceFraction);
+                scores[player] += lastReward;
+                lastRewards[player] = lastReward;
             }
             else
             {
-                streak = 0;
                 lastReward = 0;
-                failedOrders++;
+                for (int p = 0; p < 2; p++)
+                {
+                    if (player >= 0 && p != player) continue; // a wrong delivery only hurts the one who made it
+                    streaks[p] = 0;
+                    lastRewards[p] = 0;
+                    failedOrders[p]++;
+                }
             }
             for (int i = 0; i < customers.Count; i++)
             {
@@ -597,9 +630,14 @@ namespace CookingGame
             if (plateCount != plateTarget)
                 throw new InvalidOperationException("A kitchen round must contain exactly " + plateTarget + " live plate(s).");
             Snapshot = new KitchenSnapshot(heldItems[0], worldItems, activeOrder, outcomes ?? new List<KitchenOutcome>(),
-                customers, arrivalTimes.Count, score, streak, Multiplier, completedOrders, failedOrders, penaltyActive,
-                phase, (float)Math.Max(0, rules.DurationSeconds - clock), (float)countdownRemaining, lastReward, bestStreak);
+                customers, arrivalTimes.Count, scores[0], streaks[0], MultiplierFor(0), completedOrders[0], failedOrders[0], penaltyActive,
+                phase, (float)Math.Max(0, rules.DurationSeconds - clock), (float)countdownRemaining, lastReward, bestStreaks[0]);
             Snapshot.HeldItem2 = heldItems[1];
+            Snapshot.Players = new List<PlayerScore>
+            {
+                new PlayerScore(scores[0], streaks[0], bestStreaks[0], MultiplierFor(0), completedOrders[0], failedOrders[0], lastRewards[0]),
+                new PlayerScore(scores[1], streaks[1], bestStreaks[1], MultiplierFor(1), completedOrders[1], failedOrders[1], lastRewards[1]),
+            }.AsReadOnly();
             Snapshot.Stations = BuildStationInfos().AsReadOnly();
             SnapshotChanged?.Invoke(Snapshot);
         }

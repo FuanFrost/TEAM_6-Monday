@@ -32,6 +32,7 @@ namespace CookingGame
         private void Awake()
         {
             IsCoop = (CoopSession.TwoPlayers || startInCoop) && playerTwo != null && settings != null;
+            CoopSession.Active = IsCoop;
             if (!IsCoop)
             {
                 if (playerTwo != null) playerTwo.SetActive(false);

@@ -14,6 +14,7 @@ namespace CookingGame.Editor
             ValidateClock();
             ValidateScore();
             ValidateDeadline();
+            ValidateVersusScore();
             ExpectInvalid(() => new RoundRules(0));
             ExpectInvalid(() => new RoundRules(float.NaN));
             ExpectInvalid(() => new ScoringRules(multiplierThresholds: new[] { 0, 2, 2 }));
@@ -146,6 +147,36 @@ namespace CookingGame.Editor
             Check(round.Snapshot.Score == 383 && round.Snapshot.CompletedOrders == 4 && !round.Snapshot.PenaltyActive, "Success after failure starts at x1 and restores bindings eligibility");
             var multipliedTip = new ScoringRules(50, new[] { 0, 2 }, new[] { new ScoringRules.TimeBonusBand(0, 7) }, true);
             Check(multipliedTip.Reward(2, 1) == 114, "Designer can choose multiplier application");
+        }
+
+        private static void ValidateVersusScore()
+        {
+            var round = Create(new RoundRules(200));
+            round.ConfigureCoop(2f, 2f);
+            ServeAs(round, 1);
+            var s = round.Snapshot;
+            Check(s.ScoreFor(1).Score > 0 && s.ScoreFor(1).Streak == 1 && s.ScoreFor(0).Score == 0 && s.Score == 0,
+                "Versus: the player who delivers gets the points, the other keeps zero");
+            ActivateNext(round);
+            round.Interact(FirstPlateId(round), 0);
+            round.Interact("submission", 0);
+            s = round.Snapshot;
+            Check(s.ScoreFor(0).FailedOrders == 1 && s.ScoreFor(1).FailedOrders == 0 && s.ScoreFor(1).Streak == 1,
+                "Versus: a wrong delivery only breaks the streak of the player who made it");
+            ActivateNext(round);
+            round.Tick(11);
+            s = round.Snapshot;
+            Check(s.ScoreFor(0).Streak == 0 && s.ScoreFor(1).Streak == 0 && s.ScoreFor(1).FailedOrders == 1 && s.ScoreFor(1).Score > 0,
+                "Versus: an expired order resets both streaks but keeps the points");
+        }
+
+        private static string FirstPlateId(KitchenRound round) => round.Snapshot.WorldItems.First(w => w.Item is PlateItem).Item.InstanceId;
+        private static void ServeAs(KitchenRound round, int player)
+        {
+            string plate = FirstPlateId(round);
+            foreach (string ingredient in round.Snapshot.ActiveOrder.Recipe)
+                Check(round.Interact(ingredient, player) && round.Interact(plate, player), "Versus: assemble recipe");
+            Check(round.Interact(plate, player) && round.Interact("submission", player), "Versus: correct delivery accepted");
         }
 
         private static void ValidateDeadline()

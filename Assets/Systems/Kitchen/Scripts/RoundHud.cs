@@ -11,7 +11,10 @@ namespace CookingGame
         [Tooltip("Round that supplies the timer, score, multiplier and phase.")]
         public KitchenRoundHost host;
         public TMP_Text timerText;
+        [Tooltip("One player: the score. Two players: player 1's score (or both, when Score Text P2 is empty).")]
         public TMP_Text scoreText;
+        [Tooltip("Optional: player 2's score label. Only shown in two-player rounds.")]
+        public TMP_Text scoreTextP2;
         public TMP_Text statusText;
         [Tooltip("Obsolete: EndScreenPresenter now owns the end panel texts. Kept so existing scenes keep their reference.")]
         public TMP_Text endScoreText;
@@ -24,6 +27,7 @@ namespace CookingGame
         public UIPunch scorePunch;
 
         private long lastScore = long.MinValue;
+        private long lastScoreP2 = long.MinValue;
 
         private void LateUpdate()
         {
@@ -39,11 +43,26 @@ namespace CookingGame
                 timerText.color = snapshot.RemainingSeconds <= warningSeconds ? warningTimerColor : normalTimerColor;
                 if (timerPulse != null) timerPulse.SetActive(low);
             }
+            bool twoPlayers = CoopSession.Active;
+            if (scoreTextP2 != null) scoreTextP2.gameObject.SetActive(twoPlayers);
             if (scoreText != null)
             {
-                scoreText.text = $"Score {snapshot.Score}   x{snapshot.Multiplier}";
-                if (scorePunch != null && lastScore != long.MinValue && snapshot.Score != lastScore) scorePunch.Play();
-                lastScore = snapshot.Score;
+                var p1 = snapshot.ScoreFor(0);
+                var p2 = snapshot.ScoreFor(1);
+                if (!twoPlayers)
+                    scoreText.text = $"Score {snapshot.Score}   x{snapshot.Multiplier}";
+                else if (scoreTextP2 != null)
+                {
+                    scoreText.text = $"P1  {p1.Score}   x{p1.Multiplier}";
+                    scoreTextP2.text = $"P2  {p2.Score}   x{p2.Multiplier}";
+                }
+                else
+                    scoreText.text = $"P1  {p1.Score} x{p1.Multiplier}    P2  {p2.Score} x{p2.Multiplier}";
+                bool changed = (lastScore != long.MinValue && p1.Score != lastScore)
+                    || (twoPlayers && lastScoreP2 != long.MinValue && p2.Score != lastScoreP2);
+                if (scorePunch != null && changed) scorePunch.Play();
+                lastScore = p1.Score;
+                lastScoreP2 = p2.Score;
             }
             if (statusText != null)
             {
