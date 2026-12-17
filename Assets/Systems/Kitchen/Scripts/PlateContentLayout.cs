@@ -24,9 +24,9 @@ namespace CookingGame
         public float rowSpacing = 0.6f;
         [Tooltip("The row is squeezed to fit this total width when there are many ingredients.")]
         public float rowMaxWidth = 1.6f;
-        [Tooltip("Height of the first row above the parent center.")]
+        [Tooltip("Height of the bottom row above the parent center.")]
         public float rowHeight = 0.15f;
-        [Tooltip("Ingredients per row before a new row starts above the previous one.")]
+        [Tooltip("Ingredients per row before a new row starts below the previous one (reads left to right, then top to bottom).")]
         [Min(1)] public int rowColumns = 3;
         [Tooltip("Vertical distance between rows.")]
         public float rowLineHeight = 0.9f;
@@ -38,13 +38,17 @@ namespace CookingGame
             if (horizontal)
             {
                 int columns = Mathf.Max(1, rowColumns);
+                int rowCount = Mathf.CeilToInt(count / (float)columns);
                 for (int i = 0; i < count; i++)
                 {
                     int row = i / columns, column = i % columns;
                     int inRow = Mathf.Min(columns, count - row * columns);
                     float step = inRow > 1 ? Mathf.Min(rowSpacing, rowMaxWidth / (inRow - 1)) : 0f;
                     var child = transform.GetChild(i);
-                    child.localPosition = new Vector3((column - (inRow - 1) * 0.5f) * step, rowHeight + row * rowLineHeight, 0f);
+                    // The first row is the TOP one, so the order reads left to right, then top to bottom. The last row
+                    // keeps the base height, so the bubble still grows upwards as before.
+                    float y = rowHeight + (rowCount - 1 - row) * rowLineHeight;
+                    child.localPosition = new Vector3((column - (inRow - 1) * 0.5f) * step, y, 0f);
                     child.localScale = Vector3.one * ingredientScale;
                 }
                 return;
