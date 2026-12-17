@@ -40,7 +40,6 @@ public class AlienChaser : MonoBehaviour
     private Player[] players = new Player[0];
     private float playerRefreshTimer;
     private readonly Dictionary<Player, AlienPathBuffer> paths = new Dictionary<Player, AlienPathBuffer>();
-    private readonly Dictionary<Player, SpriteRenderer> playerSprites = new Dictionary<Player, SpriteRenderer>();
 
     private Player target;
     private Player questionPlayer;
@@ -154,11 +153,12 @@ public class AlienChaser : MonoBehaviour
             {
                 buffer = new AlienPathBuffer(keep);
                 paths[player] = buffer;
-                playerSprites[player] = player.GetComponentInChildren<SpriteRenderer>();
             }
 
-            SpriteRenderer sprite = playerSprites[player];
-            buffer.Record(Time.time, player.transform.position, sprite != null && sprite.flipX);
+            // The player turns around by rotating 180 degrees on Y (not by flipping the sprite),
+            // so "facing left" means their right vector points to -X. The alien art faces right
+            // and is mirrored when the recorded player faced left.
+            buffer.Record(Time.time, player.transform.position, player.transform.right.x < 0f);
         }
     }
 

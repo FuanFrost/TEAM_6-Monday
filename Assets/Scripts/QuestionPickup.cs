@@ -5,6 +5,20 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// A pickup (or a code-driven source, like the alien) that opens a multiple-choice question.
+///
+/// How it works:
+/// - Each player can have ONE question open at a time, but both players can have one at the same
+///   time. Open questions are tracked in a static list, so any script can ask
+///   <see cref="IsOpenFor"/> or <see cref="ActiveFor"/>.
+/// - Player 1 uses the panel "PopOutQuestionPanel" and Player 2 the panel "PopOutQuestionPanel P2".
+///   If the preferred panel is busy the other one is used; if both are busy the question does not open.
+/// - While a question is open the answering player cannot move, and the screen splits so the panel
+///   can sit on that player's half (see SplitScreenCameraController).
+/// - The score of the chosen answer is added to the player, or sent to listeners through
+///   <see cref="AnswerSelected"/> when "Apply Score To Player" is off (the alien does this).
+/// </summary>
 // After the split screen camera, so the panel follows the player on the same frame.
 [DefaultExecutionOrder(50)]
 public class QuestionPickup : MonoBehaviour
@@ -60,7 +74,10 @@ public class QuestionPickup : MonoBehaviour
     private static readonly Dictionary<GameObject, (Vector3 scale, Vector2 position)> panelBases =
         new Dictionary<GameObject, (Vector3 scale, Vector2 position)>();
 
+    // True while THIS pickup has its question open (the static list covers all pickups).
     private bool isOpen;
+
+    // The panel this pickup started with (Player 1's). questionPanel is whichever one is bound now.
     private GameObject mainPanel;
 
     /// <summary>The first open question, or null. Use ActiveFor to ask about one player.</summary>
@@ -393,6 +410,9 @@ public class QuestionPickup : MonoBehaviour
         // Keep our own reference: adding the score can end the match, which closes this
         // question and clears currentPlayer before AddScore returns.
         Player answeringPlayer = currentPlayer;
+
+        // Confirmation click for the chosen answer.
+        Sfx.Play(Sound.AnswerClick);
 
         answeredThisQuestion = true;
         AnswerSelected?.Invoke(answeringPlayer, score);

@@ -1,7 +1,8 @@
 using UnityEngine.InputSystem;
 
-// Which device controls each player, chosen on the main menu.
+// Which device controls each player, chosen on the main menu (slot 0 = Player 1, slot 1 = Player 2).
 // Until both players have joined, Player keeps the old setup: keyboard for both, gamepad by index.
+// Once both have joined, a lone keyboard player may use WASD, the arrows and Space (see Player.HandleInput).
 public static class PlayerJoin
 {
     private static readonly InputDevice[] devices = new InputDevice[2];

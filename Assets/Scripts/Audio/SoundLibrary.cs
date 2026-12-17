@@ -14,7 +14,10 @@ public enum Sound
     Collect,
     Checkpoint,
     Fruit,
-    Question
+    Question,
+    AnswerClick,
+    Dying,
+    Win
 }
 
 /// <summary>
@@ -50,6 +53,14 @@ public class SoundLibrary : ScriptableObject
     public Entry fruit = new Entry();
     [Tooltip("A question panel opens.")]
     public Entry question = new Entry();
+    [Tooltip("An answer is chosen in a question panel.")]
+    public Entry answerClick = new Entry();
+
+    [Header("Match")]
+    [Tooltip("A player runs out of lives.")]
+    public Entry dying = new Entry();
+    [Tooltip("Someone wins the match.")]
+    public Entry win = new Entry();
 
     [Header("Menu")]
     public Entry buttonClick = new Entry();
@@ -70,6 +81,9 @@ public class SoundLibrary : ScriptableObject
             case Sound.Checkpoint: return checkpoint;
             case Sound.Fruit: return fruit;
             case Sound.Question: return question;
+            case Sound.AnswerClick: return answerClick;
+            case Sound.Dying: return dying;
+            case Sound.Win: return win;
             default: return null;
         }
     }

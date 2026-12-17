@@ -3,6 +3,10 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
+/// <summary>
+/// Scores, the winner, and the win / game over panels. A player wins by reaching the winning
+/// score, or when the other player runs out of lives (see PlayerOutOfLives).
+/// </summary>
 public class UIManager : MonoBehaviour
 {
     public static UIManager Instance { get; private set; }
@@ -98,6 +102,7 @@ public class UIManager : MonoBehaviour
             return;
 
         hasWinner = true;
+        Sfx.Play(Sound.Win);
 
         if (winnerText != null)
         {

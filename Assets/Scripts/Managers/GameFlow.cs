@@ -2,6 +2,13 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Runs the match: each player's lives, damage and respawn, and the end of the match.
+///
+/// - Every player has their own lives. Losing the last one ends the match and the OTHER player wins.
+/// - A damaged player is locked for a short respawn delay, then returns to their last checkpoint.
+/// - Winning on points is handled by UIManager, which tells this class through NotifyMatchWon.
+/// </summary>
 public class GameFlow : MonoBehaviour
 {
     public static GameFlow Instance { get; private set; }
@@ -34,6 +41,7 @@ public class GameFlow : MonoBehaviour
 
     private bool transitionLocked => activeDamageRoutines > 0 || goalReached;
 
+    /// <summary>Lives left for this player (0 when there is no player).</summary>
     public int LivesOf(Player p) => p != null ? lives[Mathf.Clamp(p.PlayerNumber - 1, 0, 1)] : 0;
     public int StartingLives => startingLives;
     public bool IsGameEnded => gameEnded;
@@ -104,6 +112,7 @@ public class GameFlow : MonoBehaviour
             p.ResetState();
         }
 
+        Sfx.Play(Sound.Win);
         uiManager?.ShowWinPanel();
     }
 
@@ -164,6 +173,7 @@ public class GameFlow : MonoBehaviour
             gameEnded = true;
             Time.timeScale = 0f;
             AudioManager.Instance?.PlayPlayerDeath();
+            Sfx.Play(Sound.Dying);
 
             foreach (Player p in players)
                 p.ResetState();

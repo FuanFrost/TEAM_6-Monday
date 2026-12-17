@@ -2,6 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// Shows one player's lives as a row of hearts. Put it on a container with a child named
+/// "HealthIcons" whose children are the full hearts; hearts past the lives left are hidden.
+/// The empty (dark) hearts are a separate row behind it. GameFlow owns the numbers.
+/// </summary>
 public class HealthBarManager : MonoBehaviour
 {
     [SerializeField] private Transform livesContainer;

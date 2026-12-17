@@ -39,6 +39,15 @@ MonoBehaviour:
   question:
     clip: {fileID: 8300000, guid: ca695506e0a783545baef5e0f31a48b9, type: 3}
     volume: 0.9
+  answerClick:
+    clip: {fileID: 8300000, guid: 25afe65619f608a4c8f455412c3df7e5, type: 3}
+    volume: 0.8
+  dying:
+    clip: {fileID: 8300000, guid: 04f3383ad305d934fa376312ff69a45f, type: 3}
+    volume: 0.9
+  win:
+    clip: {fileID: 8300000, guid: 74d74b3b083b7bd4f94475ea1445418a, type: 3}
+    volume: 0.9
   buttonClick:
     clip: {fileID: 0}
     volume: 1
