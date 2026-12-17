@@ -2612,7 +2612,7 @@ MonoBehaviour:
   m_Navigation:
     m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 416834545}
+    m_SelectOnUp: {fileID: 1222213817}
     m_SelectOnDown: {fileID: 1071687781}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
@@ -5305,7 +5305,7 @@ MonoBehaviour:
   m_Navigation:
     m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 1222213817}
+    m_SelectOnUp: {fileID: 465552469}
     m_SelectOnDown: {fileID: 68833852}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
@@ -6063,7 +6063,7 @@ MonoBehaviour:
     m_Mode: 4
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 416834545}
-    m_SelectOnDown: {fileID: 1071687781}
+    m_SelectOnDown: {fileID: 465552469}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
