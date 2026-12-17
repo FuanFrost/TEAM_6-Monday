@@ -43,7 +43,21 @@ namespace CookingGame
             }
         }
 
+        /// <summary>True once the player has picked a mode on the title screen during this run of the game.</summary>
+        public static bool ChosenThisRun { get; private set; }
+
+        /// <summary>Saves the mode the player picked on the title screen and marks the choice as made for this run.</summary>
+        public static void ConfirmChoice(KeyboardMode mode)
+        {
+            KeyboardMode = mode;
+            ChosenThisRun = true;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() => Changed = null;
+        private static void Reset()
+        {
+            Changed = null;
+            ChosenThisRun = false;
+        }
     }
 }

@@ -157,8 +157,9 @@ namespace CookingGame
             dirty = true;
             lastJoinFrame = Time.frameCount;
             SwallowJoinPress();
-            // With a gamepad, jump to Start once both are in (a later frame, so this press cannot also press Start).
-            if (PlayerJoin.Ready && device is Gamepad) selectStartFrame = Time.frameCount + 1;
+            // Jump to Start once both are in (a later frame, so this press cannot also press Start). Keyboard players
+            // get it too, so Enter starts the match without having to find the button.
+            if (PlayerJoin.Ready) selectStartFrame = Time.frameCount + 1;
         }
 
         // The press that joins a control must not also press the selected button. The selection is cleared for this
