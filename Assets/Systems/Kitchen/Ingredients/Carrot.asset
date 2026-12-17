@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.IngredientDefinition
   ingredientId: carrot
   displayName: Carrot
-  worldSprite: {fileID: 21300000, guid: 75a1041dd6c177d4aa1d72fe2a14a11d, type: 3}
+  worldSprite: {fileID: 21300000, guid: 7d30f69dda087a7418e1b1ba7eec508e, type: 3}
   followerSprite: {fileID: 0}
   worldSize: 0.55
   tint: {r: 1, g: 1, b: 1, a: 1}

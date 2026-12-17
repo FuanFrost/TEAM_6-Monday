@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.IngredientDefinition
   ingredientId: fried-egg
   displayName: Fried Egg
-  worldSprite: {fileID: 21300000, guid: 589e892bb0ec7c74db1373fd2084a95a, type: 3}
+  worldSprite: {fileID: 21300000, guid: 8910bd5630956534d826d875e50b5027, type: 3}
   followerSprite: {fileID: 0}
   worldSize: 0.55
   tint: {r: 1, g: 1, b: 1, a: 1}

@@ -16,6 +16,12 @@ namespace CookingGame
         public float startOffset = 0.5f;
         [Range(0f, 0.3f)] public float scaleStep = 0.05f;
         [Range(0.1f, 2f)] public float ingredientScale = 1f;
+        [Header("Side-by-side layout (order bubbles)")]
+        [Tooltip("Show ingredients in one row on the plate instead of a stack.")]
+        public bool horizontal;
+        public float rowSpacing = 0.6f;
+        public float rowMaxWidth = 1.6f;
+        public float rowHeight = 0.15f;
 
         public void Refresh(PlateItem plate, KitchenRoundHost host, bool isFollower)
         {
@@ -44,6 +50,10 @@ namespace CookingGame
             contents.startOffset = startOffset;
             contents.scaleStep = scaleStep;
             contents.ingredientScale = ingredientScale;
+            contents.horizontal = horizontal;
+            contents.rowSpacing = rowSpacing;
+            contents.rowMaxWidth = rowMaxWidth;
+            contents.rowHeight = rowHeight;
             for (int i = 0; i < ingredientIds.Count; i++)
             {
                 var visual = Instantiate(ingredientPrefab, contents.transform);

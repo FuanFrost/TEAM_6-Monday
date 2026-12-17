@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.IngredientDefinition
   ingredientId: donut
   displayName: Donut
-  worldSprite: {fileID: 21300000, guid: 32efb2167b08388468ec41d9241f6569, type: 3}
+  worldSprite: {fileID: 21300000, guid: 0d67121528de83644bd1ae11f81d00ef, type: 3}
   followerSprite: {fileID: 0}
   worldSize: 0.55
   tint: {r: 1, g: 1, b: 1, a: 1}

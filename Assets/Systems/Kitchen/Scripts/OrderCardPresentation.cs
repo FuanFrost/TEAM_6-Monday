@@ -7,6 +7,8 @@ namespace CookingGame
     {
         [Tooltip("Nested Plate prefab used only as a visual recipe preview. Its layout and ingredient artwork match world plates.")]
         public PlatePresentation plateView;
+        [Tooltip("Optional speech-bubble backdrop. It is shown only while the customer has an order.")]
+        public GameObject backdrop;
         private string orderId;
 
         public void Present(KitchenOrder order, KitchenRoundHost host)
@@ -14,6 +16,7 @@ namespace CookingGame
             if (orderId == order?.OrderId) return;
             orderId = order?.OrderId;
             plateView.gameObject.SetActive(order != null);
+            if (backdrop != null) backdrop.SetActive(order != null);
             if (order == null)
                 plateView.ClearContents();
             else

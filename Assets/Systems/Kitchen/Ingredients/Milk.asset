@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.IngredientDefinition
   ingredientId: milk
   displayName: Milk
-  worldSprite: {fileID: 21300000, guid: fdecffe7e2815144daa0fb0ae26fcc3c, type: 3}
+  worldSprite: {fileID: 21300000, guid: ba65621159a332c43b26f4e71dd9bf83, type: 3}
   followerSprite: {fileID: 0}
   worldSize: 0.55
   tint: {r: 1, g: 1, b: 1, a: 1}

@@ -17,10 +17,31 @@ namespace CookingGame
         [Tooltip("Base scale multiplier for all ingredient sprites on this plate.")]
         [Range(0.1f, 2f)] public float ingredientScale = 1.2f;
 
-        /// <summary>Repositions all current children vertically.</summary>
+        [Header("Side-by-side layout (order bubbles)")]
+        [Tooltip("Lay ingredients out in one row instead of a stack, so none hides another.")]
+        public bool horizontal;
+        [Tooltip("Preferred distance between neighbouring ingredients in the row.")]
+        public float rowSpacing = 0.6f;
+        [Tooltip("The row is squeezed to fit this total width when there are many ingredients.")]
+        public float rowMaxWidth = 1.6f;
+        [Tooltip("Height of the row above the parent center.")]
+        public float rowHeight = 0.15f;
+
+        /// <summary>Repositions all current children vertically, or in a row when Horizontal is on.</summary>
         public void Refresh()
         {
             int count = transform.childCount;
+            if (horizontal)
+            {
+                float step = count > 1 ? Mathf.Min(rowSpacing, rowMaxWidth / (count - 1)) : 0f;
+                for (int i = 0; i < count; i++)
+                {
+                    var child = transform.GetChild(i);
+                    child.localPosition = new Vector3((i - (count - 1) * 0.5f) * step, rowHeight, 0f);
+                    child.localScale = Vector3.one * ingredientScale;
+                }
+                return;
+            }
             for (int i = 0; i < count; i++)
             {
                 // Reverse child access: last ingredient added sits at the visual top of the stack.

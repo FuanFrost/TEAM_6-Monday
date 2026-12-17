@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.IngredientDefinition
   ingredientId: apple
   displayName: Apple
-  worldSprite: {fileID: 21300000, guid: f2d0208a6c97838488e6187ecf9349f2, type: 3}
+  worldSprite: {fileID: 21300000, guid: b345b39c9717a1e4180daea5630eafa2, type: 3}
   followerSprite: {fileID: 0}
   worldSize: 0.55
   tint: {r: 1, g: 1, b: 1, a: 1}

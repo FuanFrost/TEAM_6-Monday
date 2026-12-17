@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.IngredientDefinition
   ingredientId: toast
   displayName: Toast
-  worldSprite: {fileID: 21300000, guid: b7aea2d6410b8404fa63c63cef37c493, type: 3}
+  worldSprite: {fileID: 21300000, guid: 3e58a90f2fc241b4c8a417fd6a1d11ab, type: 3}
   followerSprite: {fileID: 0}
   worldSize: 0.55
   tint: {r: 1, g: 1, b: 1, a: 1}

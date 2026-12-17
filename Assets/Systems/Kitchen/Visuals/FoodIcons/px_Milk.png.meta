@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 13e3a2c3818913345a4b501a957f8614
+guid: ba65621159a332c43b26f4e71dd9bf83
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3403010829765895297
-    second: customer_px_maleAdventurer_2_0
+      213: -6551258606766429506
+    second: px_Milk_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -51,7 +51,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 50
+  spritePixelsToUnits: 32
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -152,13 +152,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: customer_px_maleAdventurer_2_0
+      name: px_Milk_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1
-        width: 48
-        height: 52
+        x: 10
+        y: 4
+        width: 13
+        height: 25
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -167,8 +167,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 184e00bd15ce93f20800000000000000
-      internalID: 3403010829765895297
+      spriteID: eba67f7d1014515a0800000000000000
+      internalID: -6551258606766429506
       vertices: []
       indices: 
       edges: []
@@ -187,7 +187,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      customer_px_maleAdventurer_2_0: 3403010829765895297
+      px_Milk_0: -6551258606766429506
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
