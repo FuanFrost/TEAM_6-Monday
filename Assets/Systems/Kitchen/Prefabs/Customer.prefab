@@ -49,11 +49,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.CustomerPresentation
   bodyImage: {fileID: 2395987363474528741}
   customerSprites:
-  - {fileID: 21300000, guid: 19b987e925d6c63479dd15f684bef3d8, type: 3}
-  - {fileID: 21300000, guid: 21954bc3819667d4eb01227820736cb5, type: 3}
-  - {fileID: 21300000, guid: 2f7ea531084f63045a3e2fe3cc350fdf, type: 3}
-  - {fileID: 21300000, guid: c4b619fb81c706d4ebf94d17fbdcc618, type: 3}
-  - {fileID: 21300000, guid: 349516f4d65078d4085666be2295e687, type: 3}
+  - {fileID: 21300000, guid: 4b0e32597e9713140a27978dabb98762, type: 3}
+  - {fileID: 21300000, guid: ab9d15252d0a53241a24d433261b0eab, type: 3}
+  - {fileID: 21300000, guid: 13e3a2c3818913345a4b501a957f8614, type: 3}
+  - {fileID: 21300000, guid: 1c9f852cfd67d4b4cac33b8456058a92, type: 3}
+  - {fileID: 21300000, guid: b0bc9cbf19548e74291a25294755a665, type: 3}
   emoji: {fileID: 5667295346446386449}
   happyEmoji: {fileID: 7985626363670038235, guid: 3d188360f7098b64196ab924102b3686, type: 3}
   neutralEmoji: {fileID: 3622792381989719942, guid: 16d623a27c082cf47af05a96cad7fff0, type: 3}
