@@ -33,6 +33,8 @@ namespace CookingGame
         public GameObject[] slotWaitingHints = new GameObject[2];
         [Tooltip("Shown only once the slot has joined (a check mark).")]
         public GameObject[] slotJoinedMarks = new GameObject[2];
+        [Tooltip("Optional: the empty slot's icon breathes while it waits for a control.")]
+        public UIPulse[] slotPulses = new UIPulse[2];
 
         [Header("Mode strip")]
         public TMP_Text modeLabel;
@@ -214,6 +216,7 @@ namespace CookingGame
                 }
                 if (Has(slotWaitingHints, slot)) slotWaitingHints[slot].SetActive(!joined);
                 if (Has(slotJoinedMarks, slot)) slotJoinedMarks[slot].SetActive(joined);
+                if (Has(slotPulses, slot)) slotPulses[slot].SetActive(!joined);
             }
 
             var mode = ControlSettings.KeyboardMode;

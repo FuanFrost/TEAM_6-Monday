@@ -7,10 +7,21 @@ public class GameLoader : MonoBehaviour
 {
     public void StartButtonPressed()
     {
+        // One player: every device drives the single cook, so forget any controls chosen on the join screen.
+        CookingGame.PlayerJoin.Clear();
         CookingGame.CoopSession.Choose(false);
         CookingGame.GameplayPause.ResetAll();
         SceneManager.LoadScene("LayoutScene");
 
+    }
+
+    /// <summary>Join screen Start button: two cooks, each with the control they joined with.</summary>
+    public void StartJoinedCoopPressed()
+    {
+        if (!CookingGame.PlayerJoin.Ready) return;
+        CookingGame.CoopSession.Choose(true);
+        CookingGame.GameplayPause.ResetAll();
+        SceneManager.LoadScene("LayoutScene");
     }
 
     /// <summary>Starts the same kitchen with two cooks sharing the keyboard (or a gamepad).</summary>
