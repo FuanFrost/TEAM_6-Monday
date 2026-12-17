@@ -1,0 +1,522 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
+namespace CookingGame
+{
+    // Preparation is separate from ingredient identity.
+    public enum IngredientPreparation { Raw, PanCooked }
+
+    /// <summary>Shared identity for anything the player can hold or place: ingredients or the single plate.</summary>
+    public interface IItem
+    {
+        string InstanceId { get; }
+    }
+
+    /// <summary>One ingredient instance. Two apples share an IngredientId but have different InstanceIds.</summary>
+    public sealed class IngredientItem : IItem
+    {
+        public string InstanceId { get; }
+        public string IngredientId { get; }
+        public IngredientPreparation Preparation { get; }
+
+        internal IngredientItem(string instanceId, string ingredientId)
+        {
+            InstanceId = instanceId;
+            IngredientId = ingredientId;
+            Preparation = IngredientPreparation.Raw;
+        }
+    }
+
+    public abstract class PlateContents { }
+    public sealed class EmptyPlateContents : PlateContents { }
+
+    /// <summary>Ordered collection of raw or pan-cooked ingredients deposited onto a plate.</summary>
+    public sealed class AssemblyPlateContents : PlateContents
+    {
+        public ReadOnlyCollection<IngredientItem> Ingredients { get; }
+        internal AssemblyPlateContents(List<IngredientItem> ingredients)
+        {
+            if (ingredients == null) throw new ArgumentNullException(nameof(ingredients));
+            Ingredients = new List<IngredientItem>(ingredients).AsReadOnly();
+        }
+    }
+
+    /// <summary>The level's single portable plate, empty or filled.</summary>
+    public sealed class PlateItem : IItem
+    {
+        public string InstanceId { get; }
+        public PlateContents Contents { get; }
+
+        internal PlateItem(string instanceId, PlateContents contents = null)
+        {
+            InstanceId = instanceId;
+            Contents = contents ?? new EmptyPlateContents();
+        }
+
+        internal static PlateItem CreateWithAssembly(string instanceId, List<IngredientItem> ingredients)
+        {
+            return new PlateItem(instanceId, new AssemblyPlateContents(ingredients));
+        }
+    }
+
+    /// <summary>An existing item at a fixed world position. Dropping does not create another item instance.</summary>
+    public sealed class WorldItem
+    {
+        public IItem Item { get; }
+        public float X { get; }
+        public float Y { get; }
+
+        internal WorldItem(IItem item, float x, float y)
+        {
+            Item = item;
+            X = x;
+            Y = y;
+        }
+    }
+
+    /// <summary>Read-only item state for presentation. Later commands do not modify earlier snapshots.</summary>
+    public sealed class KitchenSnapshot
+    {
+        public IItem HeldItem { get; }
+        public ReadOnlyCollection<WorldItem> WorldItems { get; }
+        public KitchenOrder ActiveOrder { get; }
+        public ReadOnlyCollection<KitchenOutcome> Outcomes { get; }
+        public ReadOnlyCollection<KitchenCustomer> Customers { get; }
+        public int PendingArrivals { get; }
+        public long Score { get; }
+        public int Streak { get; }
+        public int Multiplier { get; }
+        public int CompletedOrders { get; }
+        public int FailedOrders { get; }
+        public bool PenaltyActive { get; }
+        public RoundPhase Phase { get; }
+        public float RemainingSeconds { get; }
+        public float CountdownSeconds { get; }
+        public long LastReward { get; }
+
+        internal KitchenSnapshot(IItem heldItem, List<WorldItem> worldItems, KitchenOrder activeOrder, List<KitchenOutcome> outcomes,
+            List<KitchenCustomer> customers, int pendingArrivals, long score, int streak, int multiplier, int completedOrders, int failedOrders, bool penaltyActive,
+            RoundPhase phase, float remainingSeconds, float countdownSeconds, long lastReward)
+        {
+            HeldItem = heldItem;
+            ActiveOrder = activeOrder;
+            Outcomes = new List<KitchenOutcome>(outcomes).AsReadOnly();
+            Customers = new List<KitchenCustomer>(customers).AsReadOnly();
+            PendingArrivals = pendingArrivals;
+            Score = score;
+            Streak = streak;
+            Multiplier = multiplier;
+            CompletedOrders = completedOrders;
+            FailedOrders = failedOrders;
+            PenaltyActive = penaltyActive;
+            Phase = phase;
+            RemainingSeconds = remainingSeconds;
+            CountdownSeconds = countdownSeconds;
+            LastReward = lastReward;
+            // Copy the collection so a caller can safely keep an earlier snapshot after another command.
+            WorldItems = new List<WorldItem>(worldItems).AsReadOnly();
+        }
+    }
+
+    /// <summary>
+    /// Authoritative item ownership. No scene objects, physics or input are needed.
+    /// Owns the single gameplay clock, round lifecycle and scoring; stations remain outside this slice.
+    /// Covers the single-plate invariant: exactly one plate exists after every command.
+    /// </summary>
+    public sealed class KitchenRound
+    {
+        private readonly Dictionary<string, string> dispensers;
+        private readonly List<WorldItem> worldItems = new List<WorldItem>();
+        private IItem heldItem;
+        private readonly int plateCapacity;
+        private int nextItemId;
+        private KitchenOrder activeOrder;
+        private readonly string submissionId;
+        private readonly float plateSpawnX;
+        private readonly float plateSpawnY;
+        private int nextPlateId = 1;
+        private long nextOutcomeSequence;
+        private readonly CustomerServiceConfig serviceConfig;
+        private readonly SandwichRecipeGenerator recipes;
+        private readonly List<KitchenCustomer> customers = new List<KitchenCustomer>();
+        private readonly List<double> arrivalTimes = new List<double>();
+        private double clock;
+        private double orderDeadline;
+        private double activationTime;
+        private int nextCustomerId;
+        private int nextOrderId;
+        private long score;
+        private int streak;
+        private int completedOrders;
+        private int failedOrders;
+        private bool penaltyActive;
+        private readonly RoundRules rules;
+        private RoundPhase phase;
+        private RoundPhase phaseBeforePause;
+        private double countdownRemaining;
+        private long lastReward;
+        private int Multiplier => rules.Scoring.Multiplier(streak);
+        public bool IsPlaying => phase == RoundPhase.Playing;
+        public KitchenSnapshot Snapshot { get; private set; }
+        public event Action<KitchenSnapshot> SnapshotChanged;
+
+        public bool CustomerArrived(string customerId)
+        {
+            if (!IsPlaying) return false;
+            int index = customers.FindIndex(c => c.CustomerId == customerId && !c.IsDeparting && !c.Arrived);
+            if (index < 0) return false;
+            var customer = customers[index];
+            customers[index] = new KitchenCustomer(customer.CustomerId, customer.QueuePosition, true);
+            TryActivateOrder();
+            PublishSnapshot();
+            return true;
+        }
+
+        public bool CustomerDeparted(string customerId)
+        {
+            if (!IsPlaying) return false;
+            int index = customers.FindIndex(c => c.CustomerId == customerId && c.IsDeparting);
+            if (index < 0) return false;
+            customers.RemoveAt(index);
+            PublishSnapshot();
+            return true;
+        }
+
+        public bool Tick(float deltaTime)
+        {
+            if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime <= 0f
+                || phase == RoundPhase.Paused || phase == RoundPhase.Results) return false;
+            double playableDelta = deltaTime;
+            if (phase == RoundPhase.Countdown)
+            {
+                double consumed = Math.Min(playableDelta, countdownRemaining);
+                countdownRemaining -= consumed;
+                playableDelta -= consumed;
+                if (countdownRemaining > 0) { PublishSnapshot(); return true; }
+                phase = RoundPhase.Playing;
+                TryActivateOrder();
+            }
+            var outcomes = new List<KitchenOutcome>();
+            double end = Math.Min(rules.DurationSeconds, clock + playableDelta);
+            // Process deadlines chronologically so one large tick agrees with several small ticks.
+            while (true)
+            {
+                double next = Math.Min(rules.DurationSeconds, activeOrder != null ? orderDeadline : double.PositiveInfinity);
+                foreach (double time in arrivalTimes) next = Math.Min(next, time);
+                if (activeOrder == null && customers.Exists(c => c.QueuePosition == 0 && c.Arrived))
+                    next = Math.Min(next, Math.Max(clock, activationTime));
+                if (next > end) break;
+                clock = next;
+                // Round deadline wins ties: cancel outstanding orders, never fail them at round end.
+                if (clock >= rules.DurationSeconds)
+                {
+                    phase = RoundPhase.Results;
+                    activeOrder = null;
+                    arrivalTimes.Clear();
+                    if (penaltyActive)
+                    {
+                        penaltyActive = false;
+                        outcomes.Add(new KitchenOutcome(++nextOutcomeSequence, KitchenOutcomeKind.PenaltyRestored, null));
+                    }
+                    outcomes.Add(new KitchenOutcome(++nextOutcomeSequence, KitchenOutcomeKind.RoundEnded, null));
+                    break;
+                }
+                if (activeOrder != null && orderDeadline <= clock)
+                {
+                    string orderId = activeOrder.OrderId;
+                    FinishOrder(false);
+                    AddOrderOutcomes(outcomes, false, orderId, OrderFailureReason.Expiration);
+                }
+                for (int i = arrivalTimes.Count - 1; i >= 0; i--)
+                {
+                    if (arrivalTimes[i] > clock) continue;
+                    arrivalTimes.RemoveAt(i);
+                    int position = customers.FindAll(c => !c.IsDeparting).Count;
+                    customers.Add(new KitchenCustomer("customer-" + (++nextCustomerId), position, false));
+                }
+                TryActivateOrder();
+            }
+            clock = end;
+            RefreshPatience();
+            PublishSnapshot(outcomes);
+            return true;
+        }
+
+        public bool Pause()
+        {
+            if (phase == RoundPhase.Paused || phase == RoundPhase.Results) return false;
+            phaseBeforePause = phase;
+            phase = RoundPhase.Paused;
+            PublishSnapshot();
+            return true;
+        }
+
+        public bool Resume()
+        {
+            if (phase != RoundPhase.Paused) return false;
+            phase = phaseBeforePause;
+            PublishSnapshot();
+            return true;
+        }
+
+        /// <summary>Starts with empty hands, one empty plate in the world, and copies the scene's dispenser assignments.</summary>
+        public KitchenRound(IDictionary<string, string> dispenserIngredients, float plateSpawnX = 0f, float plateSpawnY = 0f, int maxPlateIngredients = 8, SandwichRecipeConfig sandwich = null, int seed = 0, string submissionTargetId = "submission", CustomerServiceConfig service = null, RoundRules rules = null)
+        {
+            if (dispenserIngredients == null)
+                throw new ArgumentNullException(nameof(dispenserIngredients));
+            if (maxPlateIngredients < 1)
+                throw new ArgumentOutOfRangeException(nameof(maxPlateIngredients), "Plate capacity must be at least 1.");
+            if (string.IsNullOrWhiteSpace(submissionTargetId) || submissionTargetId.StartsWith("item-", StringComparison.Ordinal)
+                || submissionTargetId.StartsWith("plate-", StringComparison.Ordinal))
+                throw new ArgumentException("Submission needs a stable non-item target ID.");
+            if (float.IsNaN(plateSpawnX) || float.IsInfinity(plateSpawnX) || float.IsNaN(plateSpawnY) || float.IsInfinity(plateSpawnY))
+                throw new ArgumentException("Plate respawn coordinates must be finite.");
+            serviceConfig = service ?? new CustomerServiceConfig();
+            // Legacy callers keep their explicit service scoring; scene hosts supply a rules asset.
+            var thresholds = new List<int> { 0 };
+            for (int i = 2; i <= serviceConfig.MaximumMultiplier; i++) thresholds.Add(i);
+            this.rules = rules ?? new RoundRules(scoring: new ScoringRules(serviceConfig.BaseReward, thresholds));
+            countdownRemaining = this.rules.CountdownSeconds;
+            phase = countdownRemaining > 0 ? RoundPhase.Countdown : RoundPhase.Playing;
+            submissionId = submissionTargetId;
+            this.plateSpawnX = plateSpawnX;
+            this.plateSpawnY = plateSpawnY;
+            plateCapacity = maxPlateIngredients;
+            dispensers = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var pair in dispenserIngredients)
+            {
+                if (string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value)
+                    || pair.Key.StartsWith("item-", StringComparison.Ordinal)
+                    || pair.Key.StartsWith("plate-", StringComparison.Ordinal) || pair.Key == submissionId)
+                    throw new ArgumentException("Dispenser IDs and ingredient IDs must be nonempty; dispenser IDs cannot start with item- or plate-.");
+                dispensers.Add(pair.Key, pair.Value);
+            }
+
+            if (sandwich != null)
+            {
+                recipes = new SandwichRecipeGenerator(sandwich, dispensers.Values, plateCapacity, seed);
+                customers.Add(new KitchenCustomer("customer-" + (++nextCustomerId), 0, true));
+                // Reserve the remaining slots now so initial arrivals and replacements cannot overfill the line.
+                for (int i = 1; i < 5; i++)
+                    arrivalTimes.Add(i * (double)serviceConfig.InitialArrivalInterval);
+                TryActivateOrder();
+            }
+
+            // Exactly one plate exists at the start of a round.
+            worldItems.Add(new WorldItem(new PlateItem("plate-1"), plateSpawnX, plateSpawnY));
+
+            PublishSnapshot();
+        }
+
+        /// <summary>Checks eligibility without creating or moving anything. Scene code also checks distance.</summary>
+        public bool PreviewInteraction(string targetId)
+        {
+            if (!IsPlaying || targetId == null)
+                return false;
+
+            if (targetId == submissionId)
+                return heldItem is PlateItem && activeOrder != null;
+
+            // Two modes: empty hands -> collect from dispenser or pick up world item (including plate)
+            if (heldItem == null)
+            {
+                return dispensers.ContainsKey(targetId)
+                    || worldItems.Exists(world => world.Item.InstanceId == targetId);
+            }
+
+            // Holding an ingredient -> can deposit onto a placed empty or assembly plate if it has room
+            if (heldItem is IngredientItem)
+            {
+                var plateWorld = worldItems.Find(world => world.Item.InstanceId == targetId);
+                if (plateWorld?.Item is PlateItem plate)
+                {
+                    if (plate.Contents is EmptyPlateContents)
+                        return true;
+                    if (plate.Contents is AssemblyPlateContents assembly)
+                        return assembly.Ingredients.Count < plateCapacity;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Creates an ingredient from a dispenser, picks up an existing world item,
+        /// or deposits a held ingredient onto a placed plate.
+        /// </summary>
+        public bool Interact(string targetId)
+        {
+            if (!PreviewInteraction(targetId))
+                return false;
+            if (targetId == submissionId)
+            {
+                var plate = (PlateItem)heldItem;
+                bool matches = plate.Contents is AssemblyPlateContents assembly && assembly.Ingredients.Count == activeOrder.Recipe.Count;
+                if (matches)
+                {
+                    var ingredients = ((AssemblyPlateContents)plate.Contents).Ingredients;
+                    bool forward = true;
+                    bool reverse = true;
+                    for (int i = 0; i < ingredients.Count; i++)
+                    {
+                        bool raw = ingredients[i].Preparation == IngredientPreparation.Raw;
+                        forward &= raw && ingredients[i].IngredientId == activeOrder.Recipe[i];
+                        reverse &= raw && ingredients[i].IngredientId == activeOrder.Recipe[ingredients.Count - 1 - i];
+                    }
+                    matches = forward || reverse;
+                }
+                string orderId = activeOrder.OrderId;
+                FinishOrder(matches);
+                heldItem = null;
+                worldItems.Add(new WorldItem(new PlateItem("plate-" + (++nextPlateId)), plateSpawnX, plateSpawnY));
+                var outcomes = new List<KitchenOutcome>();
+                AddOrderOutcomes(outcomes, matches, orderId, matches ? OrderFailureReason.None : OrderFailureReason.IncorrectDelivery);
+                outcomes.Add(new KitchenOutcome(++nextOutcomeSequence, KitchenOutcomeKind.PlateRespawned, orderId));
+                PublishSnapshot(outcomes);
+                return true;
+            }
+
+            // Empty hands: collect or pick up
+            if (heldItem == null)
+            {
+                if (!PreviewInteraction(targetId))
+                    return false;
+                if (dispensers.TryGetValue(targetId, out var ingredientId))
+                    heldItem = new IngredientItem("item-" + (++nextItemId), ingredientId);
+                else
+                {
+                    int index = worldItems.FindIndex(world => world.Item.InstanceId == targetId);
+                    heldItem = worldItems[index].Item;
+                    worldItems.RemoveAt(index);
+                }
+                PublishSnapshot();
+                return true;
+            }
+
+            // Holding an ingredient: try to deposit onto plate
+            if (heldItem is IngredientItem ingredient)
+            {
+                int plateIndex = worldItems.FindIndex(world => world.Item.InstanceId == targetId);
+                if (plateIndex < 0 || !(worldItems[plateIndex].Item is PlateItem plate))
+                    return false;
+
+                if (plate.Contents is EmptyPlateContents)
+                {
+                    var assemblyList = new List<IngredientItem> { ingredient };
+                    worldItems[plateIndex] = new WorldItem(PlateItem.CreateWithAssembly(plate.InstanceId, assemblyList), worldItems[plateIndex].X, worldItems[plateIndex].Y);
+                }
+                else if (plate.Contents is AssemblyPlateContents assembly)
+                {
+                    if (assembly.Ingredients.Count >= plateCapacity)
+                        return false;
+                    var newList = new List<IngredientItem>(assembly.Ingredients);
+                    newList.Add(ingredient);
+                    worldItems[plateIndex] = new WorldItem(PlateItem.CreateWithAssembly(plate.InstanceId, newList), worldItems[plateIndex].X, worldItems[plateIndex].Y);
+                }
+                else
+                {
+                    return false; // Soup plate rejects ingredients in this slice
+                }
+
+                heldItem = null;
+                PublishSnapshot();
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>The scene validates clearance; rejected placement never changes ownership.</summary>
+        public bool Drop(float x, float y, bool placementIsClear)
+        {
+            if (!IsPlaying || heldItem == null || !placementIsClear
+                || float.IsNaN(x) || float.IsInfinity(x) || float.IsNaN(y) || float.IsInfinity(y))
+                return false;
+            // All checks have passed. Change the item's location and then publish one complete result.
+            worldItems.Add(new WorldItem(heldItem, x, y));
+            heldItem = null;
+            PublishSnapshot();
+            return true;
+        }
+
+        private void TryActivateOrder()
+        {
+            if (!IsPlaying || recipes == null || activeOrder != null || clock < activationTime) return;
+            var front = customers.Find(c => c.QueuePosition == 0 && c.Arrived);
+            if (front == null) return;
+            activeOrder = new KitchenOrder("order-" + (++nextOrderId), recipes.Generate(), front.CustomerId,
+                serviceConfig.Patience, serviceConfig.Patience);
+            orderDeadline = clock + serviceConfig.Patience;
+        }
+
+        private void RefreshPatience()
+        {
+            if (activeOrder == null) return;
+            float remaining = (float)Math.Max(0, orderDeadline - clock);
+            float ratio = remaining / serviceConfig.Patience;
+            var mood = ratio <= serviceConfig.AngryThreshold ? CustomerMood.Angry
+                : ratio <= serviceConfig.NeutralThreshold ? CustomerMood.Neutral : CustomerMood.Happy;
+            activeOrder = new KitchenOrder(activeOrder.OrderId, activeOrder.Recipe, activeOrder.CustomerId,
+                remaining, serviceConfig.Patience, mood);
+        }
+
+        private void FinishOrder(bool success)
+        {
+            if (success)
+            {
+                streak++;
+                completedOrders++;
+                float patienceFraction = (float)Math.Max(0, (orderDeadline - clock) / serviceConfig.Patience);
+                lastReward = rules.Scoring.Reward(streak, patienceFraction);
+                score += lastReward;
+            }
+            else
+            {
+                streak = 0;
+                lastReward = 0;
+                failedOrders++;
+            }
+            for (int i = 0; i < customers.Count; i++)
+            {
+                var customer = customers[i];
+                if (customer.IsDeparting) continue;
+                customers[i] = customer.QueuePosition == 0
+                    ? new KitchenCustomer(customer.CustomerId, -1, true, success ? CustomerMood.Happy : CustomerMood.Angry)
+                    : new KitchenCustomer(customer.CustomerId, customer.QueuePosition - 1, false);
+            }
+            activeOrder = null;
+            activationTime = clock + serviceConfig.AdvanceDelay;
+            arrivalTimes.Add(clock + serviceConfig.ReplacementDelay);
+        }
+
+        private void AddOrderOutcomes(List<KitchenOutcome> outcomes, bool success, string orderId, OrderFailureReason reason)
+        {
+            outcomes.Add(new KitchenOutcome(++nextOutcomeSequence,
+                success ? KitchenOutcomeKind.OrderCompleted : KitchenOutcomeKind.OrderFailed, orderId, reason));
+            if (!success && !penaltyActive)
+            {
+                penaltyActive = true;
+                outcomes.Add(new KitchenOutcome(++nextOutcomeSequence, KitchenOutcomeKind.PenaltyActivated, orderId));
+            }
+            else if (success && penaltyActive)
+            {
+                penaltyActive = false;
+                outcomes.Add(new KitchenOutcome(++nextOutcomeSequence, KitchenOutcomeKind.PenaltyRestored, orderId));
+            }
+        }
+
+        private void PublishSnapshot(List<KitchenOutcome> outcomes = null)
+        {
+            int plateCount = heldItem is PlateItem ? 1 : 0;
+            foreach (var world in worldItems)
+                if (world.Item is PlateItem) plateCount++;
+            if (plateCount != 1)
+                throw new InvalidOperationException("A kitchen round must contain exactly one live plate.");
+            Snapshot = new KitchenSnapshot(heldItem, worldItems, activeOrder, outcomes ?? new List<KitchenOutcome>(),
+                customers, arrivalTimes.Count, score, streak, Multiplier, completedOrders, failedOrders, penaltyActive,
+                phase, (float)Math.Max(0, rules.DurationSeconds - clock), (float)countdownRemaining, lastReward);
+            SnapshotChanged?.Invoke(Snapshot);
+        }
+    }
+}

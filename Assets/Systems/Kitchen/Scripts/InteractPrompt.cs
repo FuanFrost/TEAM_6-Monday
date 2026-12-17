@@ -1,0 +1,44 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CookingGame
+{
+    /// <summary>
+    /// Displays only the current interaction binding, such as [E], on a black background.
+    /// The nearest target has brighter text. This UI never collects items itself.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(RectTransform))]
+    public sealed class InteractPrompt : MonoBehaviour
+    {
+        [Tooltip("UI Image behind the label. Reassigning it changes which image receives focus colors. Leave empty for text-only prompts.")]
+        public Image background;
+        [Tooltip("UI Text displaying only the interaction binding in square brackets. Reassigning it changes which text object is updated. Keep Raycast Target off so the prompt does not intercept pointer input.")]
+        public Text label;
+        [Tooltip("Background color for the nearest eligible target. Use a distinct color so players can see which target Interact will use. Alpha controls transparency; it does not affect eligibility.")]
+        public Color focusedBackground = Color.black;
+        [Tooltip("Background color for other eligible targets in range. Lower alpha makes them less visible. These prompts do not become selected until their target is nearest.")]
+        public Color nearbyBackground = Color.black;
+        [Tooltip("Text color for the selected target. Choose sufficient contrast against Focused Background. Does not change key bindings.")]
+        public Color focusedText = Color.white;
+        [Tooltip("Text color for other nearby targets. Choose sufficient contrast against Nearby Background. Lower alpha makes the text more transparent.")]
+        public Color nearbyText = new Color(1f, 1f, 1f, 0.6f);
+
+        /// <summary>Updates text, focus colors and position inside the overlay canvas.</summary>
+        public void Present(string binding, bool focused, Vector2 canvasPosition)
+        {
+            ((RectTransform)transform).anchoredPosition = canvasPosition;
+            string text = "[" + binding + "]";
+            if (label != null)
+            {
+                if (label.text != text) label.text = text;
+                label.color = focused ? focusedText : nearbyText;
+                // Keep short bindings compact and allow longer rebound key names to fit.
+                ((RectTransform)transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                    Mathf.Max(56f, label.preferredWidth + 20f));
+            }
+            if (background != null)
+                background.color = focused ? focusedBackground : nearbyBackground;
+        }
+    }
+}

@@ -1,0 +1,274 @@
+using System;
+using System.Collections.Generic;
+using Platformer;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CookingGame
+{
+    /// <summary>
+    /// Reads item input, checks nearby targets and asks KitchenRound to collect or drop.
+    /// Prompts use the same sorted target list as Interact, so they cannot choose a different target.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(PlayerMovement))]
+    public sealed class KitchenInteraction : MonoBehaviour
+    {
+        [Tooltip("Kitchen session receiving collect and drop commands. Use the host that lists this scene's ingredient boxes. An unassigned or disabled host prevents interaction.")]
+        public KitchenRoundHost host;
+        [Tooltip("Shared Player/Interact action, normally E. Reassigning it changes the action used for collection and the prompt binding. Configure it as a Button without a Hold interaction.")]
+        public InputActionReference interactAction;
+        [Tooltip("Shared Player/DropItem action, normally Q. Reassigning it changes the action used to drop the held item. Use a Button action; holding it does not repeat drops.")]
+        public InputActionReference dropAction;
+        [Tooltip("Maximum distance from the player to a target's interaction point, in world units. Higher values allow collection from farther away and show more prompts; lower values require closer contact.")]
+        [Min(0.1f)] public float interactionRange = 1.8f;
+        [Tooltip("Distance in front of the player where a dropped item is placed, in world units. Higher values place it farther away, but walls along the whole path still block the drop. This does not set throwing speed.")]
+        [Min(0.1f)] public float dropDistance = 1.1f;
+        [Tooltip("Layers whose solid colliders block a drop. Including more layers rejects more placements; removing layers can allow items to overlap that geometry. Triggers and this player's colliders are ignored. Other world items are checked separately.")]
+        public LayerMask dropObstacles = ~0;
+        [Tooltip("Shows target prompts, held-item information and blocked-action feedback. Turn off to hide this UI without disabling collection or dropping.")]
+        public bool showPrompts = true;
+
+        /// <summary>One eligible target with its distance and presentation data for the current frame.</summary>
+        public readonly struct TargetPreview
+        {
+            public string Id { get; }
+            public Vector2 Position { get; }
+            public string Label { get; }
+            public float SquaredDistance { get; }
+            public InteractionPromptAnchor PromptAnchor { get; }
+
+            public TargetPreview(string id, Vector2 position, string label, float squaredDistance, InteractionPromptAnchor promptAnchor)
+            {
+                Id = id;
+                Position = position;
+                Label = label;
+                SquaredDistance = squaredDistance;
+                PromptAnchor = promptAnchor;
+            }
+        }
+
+        private readonly List<TargetPreview> nearbyTargets = new List<TargetPreview>();
+        public IReadOnlyList<TargetPreview> NearbyTargets => nearbyTargets;
+        public string FocusedTargetId => focusedId;
+        // Show the current keyboard binding, including overrides, rather than combining keyboard and gamepad names.
+        public string InteractBindingDisplay => interact != null ? interact.GetBindingDisplayString(group: "Keyboard&Mouse") : "";
+        public bool PromptsAvailable => showPrompts && Available && !suppressUntilReleased;
+
+        private PlayerMovement movement;
+        private InputAction interact;
+        private InputAction drop;
+        private bool enabledInteract;
+        private bool enabledDrop;
+        private bool suppressUntilReleased = true;
+        private bool wasAvailable;
+        private string focusedId;
+        private string feedback;
+        private float feedbackUntil;
+
+        // The current ingredient session uses timeScale == 0 for pauses, including the brief dash pause.
+        // Losing focus or pausing requires key release before accepting another press.
+        private bool Available => Application.isFocused && Time.timeScale > 0f
+            && host != null && host.Round != null && host.enabled && host.Round.IsPlaying;
+
+        private void OnEnable()
+        {
+            movement = GetComponent<PlayerMovement>();
+            interact = interactAction != null ? interactAction.action : null;
+            drop = dropAction != null ? dropAction.action : null;
+            if (interact == null || drop == null)
+            {
+                Debug.LogError("Assign shared Player/Interact and Player/DropItem actions on Kitchen Interaction.", this);
+                enabled = false;
+                return;
+            }
+            // Shared actions belong to the input asset. Disable only actions enabled by this component;
+            // do not dispose the shared asset or disable unrelated movement/camera actions.
+            enabledInteract = !interact.enabled;
+            enabledDrop = !drop.enabled;
+            if (enabledInteract) interact.Enable();
+            if (enabledDrop) drop.Enable();
+            InputSystem.onActionChange += OnActionChange;
+            suppressUntilReleased = true;
+        }
+
+        private void OnDisable()
+        {
+            InputSystem.onActionChange -= OnActionChange;
+            if (enabledInteract) interact?.Disable();
+            if (enabledDrop) drop?.Disable();
+            enabledInteract = enabledDrop = false;
+            focusedId = null;
+            nearbyTargets.Clear();
+            wasAvailable = false;
+            suppressUntilReleased = true;
+        }
+
+        private void OnActionChange(object changed, InputActionChange change)
+        {
+            if (change == InputActionChange.BoundControlsChanged)
+                suppressUntilReleased = true;
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            suppressUntilReleased = true;
+            focusedId = null;
+            nearbyTargets.Clear();
+        }
+
+        private void Update()
+        {
+            bool available = Available;
+            if (!available)
+            {
+                focusedId = null;
+                nearbyTargets.Clear();
+                wasAvailable = false;
+                suppressUntilReleased = true;
+                return;
+            }
+            if (!wasAvailable)
+                suppressUntilReleased = true;
+            wasAvailable = true;
+            FindFocus();
+            if (suppressUntilReleased)
+            {
+                if (!interact.IsPressed() && !drop.IsPressed())
+                    suppressUntilReleased = false;
+                return;
+            }
+            // Never execute two transfers from simultaneous keys in the same frame.
+            if (drop.WasPressedThisFrame())
+                TryDrop();
+            else if (interact.WasPressedThisFrame())
+                TryInteract();
+        }
+
+        private void FindFocus()
+        {
+            focusedId = null;
+            nearbyTargets.Clear();
+
+            var held = host.Round.Snapshot.HeldItem;
+
+            foreach (var dispenser in host.dispensers)
+            {
+                if (dispenser != null && dispenser.isActiveAndEnabled && dispenser.ingredient != null)
+                    Consider(dispenser.targetId, dispenser.Position, "Collect " + dispenser.ingredient.displayName, dispenser.GetComponent<InteractionPromptAnchor>());
+            }
+
+            var submission = host.submissionStation;
+            if (submission != null && submission.isActiveAndEnabled)
+                Consider(submission.targetId, submission.Position, "Serve plate", submission.GetComponent<InteractionPromptAnchor>());
+
+            foreach (var world in host.Round.Snapshot.WorldItems)
+            {
+                string label;
+                if (held is IngredientItem && world.Item is PlateItem plate && host.Round.PreviewInteraction(world.Item.InstanceId))
+                {
+                    label = "Deposit " + host.GetDisplayName(held) + " onto Plate";
+                }
+                else if (held == null)
+                {
+                    label = "Pick up " + host.GetDisplayName(world.Item);
+                }
+                else
+                {
+                    continue; // Incompatible holding state for this world item
+                }
+                Consider(world.Item.InstanceId, new Vector2(world.X, world.Y), label, host.WorldItemPromptAnchor(world.Item.InstanceId));
+            }
+
+            // Squared distances give the same ordering as distances without calculating square roots.
+            // Stable IDs make exact ties deterministic, regardless of scene object search order.
+            nearbyTargets.Sort(CompareTargets);
+            if (nearbyTargets.Count > 0)
+                focusedId = nearbyTargets[0].Id;
+        }
+
+        private static int CompareTargets(TargetPreview left, TargetPreview right)
+        {
+            int distanceOrder = left.SquaredDistance.CompareTo(right.SquaredDistance);
+            return distanceOrder != 0 ? distanceOrder : string.CompareOrdinal(left.Id, right.Id);
+        }
+
+        private void Consider(string id, Vector2 position, string label, InteractionPromptAnchor promptAnchor)
+        {
+            if (!host.Round.PreviewInteraction(id))
+                return;
+            float distance = ((Vector2)transform.position - position).sqrMagnitude;
+            if (distance <= interactionRange * interactionRange)
+                nearbyTargets.Add(new TargetPreview(id, position, label, distance, promptAnchor));
+        }
+
+        /// <summary>Collects from the nearest currently valid target. Rejected attempts leave items unchanged.</summary>
+        public bool TryInteract()
+        {
+            if (!Available)
+                return false;
+            FindFocus(); // Revalidate proximity and eligibility at execution, not just when drawing the prompt.
+            if (focusedId == null)
+            {
+                RejectAction(host.Round.Snapshot.HeldItem != null ? "Hands full — drop the held item first." : "No ingredient in reach.");
+                return false;
+            }
+            bool accepted = host.Round.Interact(focusedId);
+            FindFocus(); // Prompts reflect the committed ownership change in the same frame.
+            return accepted;
+        }
+
+        /// <summary>Checks a placement and requests a drop. Blocked placement leaves the item held.</summary>
+        public bool TryDrop()
+        {
+            if (!Available || host.Round.Snapshot.HeldItem == null)
+                return false;
+            var held = host.Round.Snapshot.HeldItem;
+            float radius = host.GetWorldSize(held) * 0.5f;
+            Vector2 direction = movement.IsFacingRight ? Vector2.right : Vector2.left;
+            bool clear = KitchenDropPlacement.TryFind(transform, radius, direction, dropDistance, dropObstacles, out Vector2 placement);
+            // World items have no colliders, so compare their sizes separately to prevent overlapping drops.
+            foreach (var world in host.Round.Snapshot.WorldItems)
+            {
+                float separation = radius + host.GetWorldSize(world.Item) * 0.5f;
+                if (Vector2.Distance(placement, new Vector2(world.X, world.Y)) < separation)
+                    clear = false;
+            }
+            bool accepted = host.Round.Drop(placement.x, placement.y, clear);
+            if (!accepted)
+                RejectAction("Drop blocked — move to a clear space.");
+            FindFocus();
+            return accepted;
+        }
+
+        /// <summary>An available command was rejected; independent of prompt visibility.</summary>
+        public event Action ActionRejected;
+
+        private void RejectAction(string message)
+        {
+            feedback = message;
+            feedbackUntil = Time.unscaledTime + 2f;
+            ActionRejected?.Invoke();
+        }
+
+        private void OnGUI()
+        {
+            if (!showPrompts || host == null || host.Round == null || interact == null || drop == null)
+                return;
+            string dropKey = drop.GetBindingDisplayString();
+            var held = host.Round.Snapshot.HeldItem;
+            string message = held != null
+                ? "Holding: " + host.GetDisplayName(held) + "  |  [" + dropKey + "] Drop"
+                : "Approach an ingredient box or dropped item.";
+            GUI.Box(new Rect(15, 15, 540, 36), message);
+            if (Time.unscaledTime < feedbackUntil)
+                GUI.Box(new Rect(15, 55, 540, 30), feedback);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(transform.position, interactionRange);
+        }
+    }
+}

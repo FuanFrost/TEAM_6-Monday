@@ -1,0 +1,19 @@
+{
+  "name": "CupOHappiness.DeviceKeybindDisplay.InputSystem",
+  "rootNamespace": "CupOHappiness.DeviceKeybindDisplay.Integrations.InputSystem",
+  "references": [
+    "CupOHappiness.DeviceKeybindDisplay.Runtime",
+    "Unity.InputSystem",
+    "Unity.TextMeshPro",
+    "Unity.ugui"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

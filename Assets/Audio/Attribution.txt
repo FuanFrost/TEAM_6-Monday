@@ -1,0 +1,8 @@
+--- Audio sources used ---
+
+Kitchen Noises by qubodup -- https://freesound.org/s/211613/ -- License: Attribution 4.0
+kitchen utensils 06.wav by volivieri -- https://freesound.org/s/80109/ -- License: Attribution 4.0
+Opening-Closing Kitchen Drawer.wav by _tyler7687 -- https://freesound.org/s/506462/ -- License: Attribution 4.0
+Kitchen Exhaust Fan Mid Power Setting.wav by Joao_Janz -- https://freesound.org/s/473709/ -- License: Creative Commons 0
+Oven 1.mp3 by artur_mb -- https://freesound.org/s/671467/ -- License: Creative Commons 0
+Microwave (open, close, hum, ding, open again with sizzle) by SpooksJH -- https://freesound.org/s/740301/ -- License: Creative Commons 0

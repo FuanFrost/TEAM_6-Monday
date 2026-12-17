@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 109e4356a1710bd459ae0fe3b55841ca, type: 3}
+  m_Name: Level Sandwich
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.SandwichTemplate
+  ingredientPool:
+  - {fileID: 11400000, guid: b0435a843aba05d4a86a712f57d485b1, type: 2}
+  - {fileID: 11400000, guid: 9f30b3d6eae443a4dad6cadb8a4bd76d, type: 2}
+  - {fileID: 11400000, guid: e9df819ee9cd77d4ca0333a62e13b25a, type: 2}
+  - {fileID: 11400000, guid: 14f9d927b142f4c4f8834451c656395b, type: 2}
+  - {fileID: 11400000, guid: 185f1cfa714adbe4d9c37ed2cd29183f, type: 2}
+  - {fileID: 11400000, guid: f2c83132fc6de24428b1d5d4a6f653c0, type: 2}
+  - {fileID: 11400000, guid: 42793dee49453174ba0c2b070932dfeb, type: 2}
