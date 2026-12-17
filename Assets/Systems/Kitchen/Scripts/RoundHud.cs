@@ -18,6 +18,9 @@ namespace CookingGame
         public TMP_Text statusText;
         [Tooltip("Obsolete: EndScreenPresenter now owns the end panel texts. Kept so existing scenes keep their reference.")]
         public TMP_Text endScoreText;
+        [Tooltip("Optional: the HUD background. It grows by Two Player Extra Height while two people play, to fit the second score.")]
+        public RectTransform panel;
+        [Min(0)] public float twoPlayerExtraHeight = 40f;
         [Min(0)] public float warningSeconds = 15f;
         public Color normalTimerColor = Color.white;
         public Color warningTimerColor = new Color(1f, 0.3f, 0.3f);
@@ -28,6 +31,7 @@ namespace CookingGame
 
         private long lastScore = long.MinValue;
         private long lastScoreP2 = long.MinValue;
+        private float baseHeight = -1f;
 
         private void LateUpdate()
         {
@@ -45,6 +49,12 @@ namespace CookingGame
             }
             bool twoPlayers = CoopSession.Active;
             if (scoreTextP2 != null) scoreTextP2.gameObject.SetActive(twoPlayers);
+            if (panel != null)
+            {
+                if (baseHeight < 0f) baseHeight = panel.sizeDelta.y;
+                float height = baseHeight + (twoPlayers && scoreTextP2 != null ? twoPlayerExtraHeight : 0f);
+                if (!Mathf.Approximately(panel.sizeDelta.y, height)) panel.sizeDelta = new Vector2(panel.sizeDelta.x, height);
+            }
             if (scoreText != null)
             {
                 var p1 = snapshot.ScoreFor(0);
