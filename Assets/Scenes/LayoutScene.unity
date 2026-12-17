@@ -693,6 +693,7 @@ GameObject:
   - component: {fileID: 133015510}
   - component: {fileID: 133015509}
   - component: {fileID: 133015508}
+  - component: {fileID: 133015512}
   m_Layer: 0
   m_Name: Settings
   m_TagString: Untagged
@@ -814,6 +815,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -10}
   m_SizeDelta: {x: 480, y: 105}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &133015512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 133015507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &135646741
 GameObject:
   m_ObjectHideFlags: 0
@@ -2602,6 +2617,7 @@ GameObject:
   - component: {fileID: 292970965}
   - component: {fileID: 292970964}
   - component: {fileID: 292970963}
+  - component: {fileID: 292970967}
   m_Layer: 0
   m_Name: Back
   m_TagString: Untagged
@@ -2743,6 +2759,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 292970961}
   m_CullTransparentMesh: 1
+--- !u!114 &292970967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 292970961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &308362448
 GameObject:
   m_ObjectHideFlags: 0
@@ -3120,6 +3150,7 @@ GameObject:
   - component: {fileID: 406024445}
   - component: {fileID: 406024444}
   - component: {fileID: 406024443}
+  - component: {fileID: 406024446}
   m_Layer: 0
   m_Name: Retry
   m_TagString: Untagged
@@ -3241,6 +3272,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 406024441}
   m_CullTransparentMesh: 1
+--- !u!114 &406024446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406024441}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &411522667
 GameObject:
   m_ObjectHideFlags: 0
@@ -4657,6 +4702,7 @@ GameObject:
   - component: {fileID: 524008011}
   - component: {fileID: 524008010}
   - component: {fileID: 524008009}
+  - component: {fileID: 524008013}
   m_Layer: 0
   m_Name: Controls
   m_TagString: Untagged
@@ -4778,6 +4824,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -140}
   m_SizeDelta: {x: 480, y: 105}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &524008013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 524008008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &527959999
 GameObject:
   m_ObjectHideFlags: 0
@@ -7509,6 +7569,8 @@ GameObject:
   - component: {fileID: 965916941}
   - component: {fileID: 965916944}
   - component: {fileID: 965916945}
+  - component: {fileID: 965916947}
+  - component: {fileID: 965916946}
   m_Layer: 0
   m_Name: EndPanel
   m_TagString: Untagged
@@ -7620,6 +7682,33 @@ MonoBehaviour:
   streakText: {fileID: 2046149022}
   bestScoreText: {fileID: 411522668}
   newBestBadge: {fileID: 1670226611}
+--- !u!114 &965916946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965916940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 883f4ccdd12415a4aa3761b641dc6fe7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIPopIn
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  startDelay: 0.1
+  slide: 0
+--- !u!225 &965916947
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 965916940}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &988445376
 GameObject:
   m_ObjectHideFlags: 0
@@ -8353,6 +8442,7 @@ GameObject:
   - component: {fileID: 1183372102}
   - component: {fileID: 1183372101}
   - component: {fileID: 1183372100}
+  - component: {fileID: 1183372103}
   m_Layer: 0
   m_Name: BackToMainMenu
   m_TagString: Untagged
@@ -8474,6 +8564,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1183372098}
   m_CullTransparentMesh: 1
+--- !u!114 &1183372103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1183372098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &1188771092
 GameObject:
   m_ObjectHideFlags: 0
@@ -9992,6 +10096,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2117162205}
     - target: {fileID: 4548331996587074971, guid: 4c4813e33b748d64faddc6662953b458, type: 3}
+      propertyPath: scorePunch
+      value: 
+      objectReference: {fileID: 1445545567}
+    - target: {fileID: 4548331996587074971, guid: 4c4813e33b748d64faddc6662953b458, type: 3}
+      propertyPath: timerPulse
+      value: 
+      objectReference: {fileID: 1445545568}
+    - target: {fileID: 4548331996587074971, guid: 4c4813e33b748d64faddc6662953b458, type: 3}
       propertyPath: endScoreText
       value: 
       objectReference: {fileID: 153236283}
@@ -10058,13 +10170,57 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8238877794827626566, guid: 4c4813e33b748d64faddc6662953b458, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1445545568}
+    - targetCorrespondingSourceObject: {fileID: 2451552712879406835, guid: 4c4813e33b748d64faddc6662953b458, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1445545567}
   m_SourcePrefab: {fileID: 100100000, guid: 4c4813e33b748d64faddc6662953b458, type: 3}
 --- !u!224 &1445545564 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 815592604108892380, guid: 4c4813e33b748d64faddc6662953b458, type: 3}
   m_PrefabInstance: {fileID: 1445545563}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1445545565 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2451552712879406835, guid: 4c4813e33b748d64faddc6662953b458, type: 3}
+  m_PrefabInstance: {fileID: 1445545563}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1445545566 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8238877794827626566, guid: 4c4813e33b748d64faddc6662953b458, type: 3}
+  m_PrefabInstance: {fileID: 1445545563}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1445545567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1445545565}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3127c83cae9248e47b0a2bac4ba0f3aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIPunch
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+--- !u!114 &1445545568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1445545566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a9c1e8d3196a404d986d179e5f67fda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIPulse
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  tintTarget: {fileID: 0}
+  pulseColor: {r: 1, g: 0.3, b: 0.3, a: 1}
 --- !u!1 &1455852730
 GameObject:
   m_ObjectHideFlags: 0

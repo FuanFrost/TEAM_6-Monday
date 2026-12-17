@@ -426,6 +426,7 @@ GameObject:
   - component: {fileID: 68833854}
   - component: {fileID: 68833853}
   - component: {fileID: 68833852}
+  - component: {fileID: 68833856}
   m_Layer: 5
   m_Name: ControlsButton
   m_TagString: Untagged
@@ -547,6 +548,20 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -214}
   m_SizeDelta: {x: 400, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &68833856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 68833851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &68980746
 GameObject:
   m_ObjectHideFlags: 0
@@ -2297,6 +2312,7 @@ GameObject:
   - component: {fileID: 416834547}
   - component: {fileID: 416834546}
   - component: {fileID: 416834545}
+  - component: {fileID: 416834548}
   m_Layer: 5
   m_Name: QuitButton
   m_TagString: Untagged
@@ -2418,6 +2434,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 416834543}
   m_CullTransparentMesh: 1
+--- !u!114 &416834548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 416834543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &455375882
 GameObject:
   m_ObjectHideFlags: 0
@@ -4952,6 +4982,7 @@ GameObject:
   - component: {fileID: 1056640449}
   - component: {fileID: 1056640448}
   - component: {fileID: 1056640447}
+  - component: {fileID: 1056640451}
   m_Layer: 5
   m_Name: CreditsButton
   m_TagString: Untagged
@@ -5073,6 +5104,20 @@ RectTransform:
   m_AnchoredPosition: {x: 360, y: -214}
   m_SizeDelta: {x: 400, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1056640451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1056640446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &1071687780
 GameObject:
   m_ObjectHideFlags: 0
@@ -5085,6 +5130,7 @@ GameObject:
   - component: {fileID: 1071687783}
   - component: {fileID: 1071687782}
   - component: {fileID: 1071687781}
+  - component: {fileID: 1071687785}
   m_Layer: 5
   m_Name: SettingsButton
   m_TagString: Untagged
@@ -5206,6 +5252,20 @@ RectTransform:
   m_AnchoredPosition: {x: -360, y: -214}
   m_SizeDelta: {x: 400, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1071687785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1071687780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &1093411567
 GameObject:
   m_ObjectHideFlags: 0
@@ -5807,6 +5867,7 @@ GameObject:
   - component: {fileID: 1222213819}
   - component: {fileID: 1222213818}
   - component: {fileID: 1222213817}
+  - component: {fileID: 1222213820}
   m_Layer: 5
   m_Name: StartButton
   m_TagString: Untagged
@@ -5928,6 +5989,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1222213815}
   m_CullTransparentMesh: 1
+--- !u!114 &1222213820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222213815}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &1253327155
 GameObject:
   m_ObjectHideFlags: 0

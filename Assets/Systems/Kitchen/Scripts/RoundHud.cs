@@ -18,6 +18,12 @@ namespace CookingGame
         [Min(0)] public float warningSeconds = 15f;
         public Color normalTimerColor = Color.white;
         public Color warningTimerColor = new Color(1f, 0.3f, 0.3f);
+        [Tooltip("Optional: breathes while the time is low.")]
+        public UIPulse timerPulse;
+        [Tooltip("Optional: punches when the score changes.")]
+        public UIPunch scorePunch;
+
+        private long lastScore = long.MinValue;
 
         private void LateUpdate()
         {
@@ -29,11 +35,15 @@ namespace CookingGame
             if (timerText != null)
             {
                 timerText.text = "Time " + FormatTime(snapshot.RemainingSeconds);
+                bool low = snapshot.RemainingSeconds <= warningSeconds && snapshot.Phase == RoundPhase.Playing;
                 timerText.color = snapshot.RemainingSeconds <= warningSeconds ? warningTimerColor : normalTimerColor;
+                if (timerPulse != null) timerPulse.SetActive(low);
             }
             if (scoreText != null)
             {
                 scoreText.text = $"Score {snapshot.Score}   x{snapshot.Multiplier}";
+                if (scorePunch != null && lastScore != long.MinValue && snapshot.Score != lastScore) scorePunch.Play();
+                lastScore = snapshot.Score;
             }
             if (statusText != null)
             {

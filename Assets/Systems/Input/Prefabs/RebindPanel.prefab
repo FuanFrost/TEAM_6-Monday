@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 7348145706405620510}
   - component: {fileID: 695831808251858609}
   - component: {fileID: 7046823919659157688}
+  - component: {fileID: 8468860708975279823}
   m_Layer: 0
   m_Name: Keyboard + Mouse
   m_TagString: Untagged
@@ -244,6 +245,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &8468860708975279823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 776256391626525907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &1180568109765089631
 GameObject:
   m_ObjectHideFlags: 0
@@ -504,6 +519,7 @@ MonoBehaviour:
   rowsParent: {fileID: 4991147504971440325}
   actionMapName: Player
   bindingGroup: Keyboard&Mouse
+  primaryPlayerBindingsOnly: 1
   statusText: {fileID: 2360863074217626890}
   timeoutSeconds: 10
 --- !u!1 &1823602320538777083
@@ -880,6 +896,7 @@ GameObject:
   - component: {fileID: 6401995351257287934}
   - component: {fileID: 1753972731766191368}
   - component: {fileID: 991053199750894488}
+  - component: {fileID: 5308558805059700839}
   m_Layer: 0
   m_Name: Reset all
   m_TagString: Untagged
@@ -1021,6 +1038,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &5308558805059700839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4868557127968497906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &5095880127096181587
 GameObject:
   m_ObjectHideFlags: 0
@@ -1473,6 +1504,7 @@ GameObject:
   - component: {fileID: 8676920591572336395}
   - component: {fileID: 8195473413594422606}
   - component: {fileID: 4852748460301208260}
+  - component: {fileID: 5495344124168881662}
   m_Layer: 0
   m_Name: Gamepad
   m_TagString: Untagged
@@ -1614,6 +1646,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &5495344124168881662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7026261772516209231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &7858888664719206961
 GameObject:
   m_ObjectHideFlags: 0
@@ -1764,6 +1810,7 @@ GameObject:
   - component: {fileID: 6096301761880235028}
   - component: {fileID: 3909385569547205987}
   - component: {fileID: 8442747690444590535}
+  - component: {fileID: 2548436144312700555}
   m_Layer: 0
   m_Name: Cancel
   m_TagString: Untagged
@@ -1905,3 +1952,17 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &2548436144312700555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8495400060144457729}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}

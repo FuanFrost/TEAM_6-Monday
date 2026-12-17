@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2201117111714468299}
   - component: {fileID: 1125641522354790778}
   - component: {fileID: 7902433710496106976}
+  - component: {fileID: 6407493213249152790}
   m_Layer: 0
   m_Name: Back
   m_TagString: Untagged
@@ -154,6 +155,20 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &6407493213249152790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3327432603621422616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &5256101073234226310
 GameObject:
   m_ObjectHideFlags: 0
@@ -618,13 +633,50 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 6602338233701208514}
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1788655382287223677, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7882192443895310247}
+    - targetCorrespondingSourceObject: {fileID: 1788655382287223677, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7325252508513154637}
     - targetCorrespondingSourceObject: {fileID: 7858888664719206961, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7438699220774959892}
+    - targetCorrespondingSourceObject: {fileID: 776256391626525907, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5215877528795999745}
+    - targetCorrespondingSourceObject: {fileID: 7026261772516209231, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5178099530480875759}
+    - targetCorrespondingSourceObject: {fileID: 4868557127968497906, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5293132525734442805}
+    - targetCorrespondingSourceObject: {fileID: 8495400060144457729, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5512116719573687059}
     - targetCorrespondingSourceObject: {fileID: 1823602320538777083, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4451474777120125435}
   m_SourcePrefab: {fileID: 100100000, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+--- !u!1 &971039221819241627 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4868557127968497906, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+  m_PrefabInstance: {fileID: 5686152896304108649}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5293132525734442805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 971039221819241627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!1 &2592143145310191192 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7858888664719206961, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
@@ -650,11 +702,100 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!1 &3416840359789979174 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7026261772516209231, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+  m_PrefabInstance: {fileID: 5686152896304108649}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5178099530480875759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3416840359789979174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
+--- !u!1 &4255053610254978152 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8495400060144457729, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+  m_PrefabInstance: {fileID: 5686152896304108649}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5512116719573687059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4255053610254978152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
+--- !u!1 &4912465110305691834 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 776256391626525907, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+  m_PrefabInstance: {fileID: 5686152896304108649}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5215877528795999745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4912465110305691834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f58364cefc0645b409f678b3e3750481, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIButtonJuice
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  target: {fileID: 0}
 --- !u!224 &5462695270186588580 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 371020891958431181, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
   m_PrefabInstance: {fileID: 5686152896304108649}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6213790429248347924 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1788655382287223677, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
+  m_PrefabInstance: {fileID: 5686152896304108649}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &7882192443895310247
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6213790429248347924}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &7325252508513154637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6213790429248347924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 883f4ccdd12415a4aa3761b641dc6fe7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UIPopIn
+  settings: {fileID: 11400000, guid: 4f09cff6746e7334ab4d8744e01e0364, type: 2}
+  startDelay: 0
+  slide: 0
 --- !u!1 &6316291093491704210 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1823602320538777083, guid: 4d75d7691228a3f4aa22b16dad3b1728, type: 3}
