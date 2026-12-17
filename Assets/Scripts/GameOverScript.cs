@@ -18,7 +18,7 @@ public class GameOverScript : MonoBehaviour
 
     public void RetryButtonPressed()
     {
-        Debug.Log("GameRestarted!");
+        CookingGame.GameplayPause.ResetAll(); // The results screen froze time; run it again before reloading.
 
         //SceneManager.LoadScene("GameScene");
 
@@ -35,6 +35,7 @@ public class GameOverScript : MonoBehaviour
 
         //gameOverParent.SetActive(false);
         //gameParent.SetActive(true);
+        CookingGame.GameplayPause.ResetAll();
         SceneManager.LoadScene("MainMenu");
     }
 

@@ -154,6 +154,12 @@ namespace Platformer
 			if (!_waitForBindingRelease) OnDashInput();
 		}
 
+		// When the game unfreezes (pause closed), drop buffered jump/dash presses so they do not fire on resume.
+		private void OnPauseChanged()
+		{
+			if (!CookingGame.GameplayPause.IsFrozen) OnBindingsChanged();
+		}
+
 		private void OnBindingsChanged()
 		{
 			_moveInput = Vector2.zero;
@@ -179,6 +185,7 @@ namespace Platformer
 		void OnEnable()
 		{
 			CookingGame.Input.GameInput.BindingStateChanged += OnBindingsChanged;
+			CookingGame.GameplayPause.Changed += OnPauseChanged;
 			_enabledMove = !_move.enabled;
 			_enabledJump = !_jump.enabled;
 			_enabledDash = !_dash.enabled;
@@ -198,6 +205,7 @@ namespace Platformer
 		{
 			RestorePlatformCollisions();
 			CookingGame.Input.GameInput.BindingStateChanged -= OnBindingsChanged;
+			CookingGame.GameplayPause.Changed -= OnPauseChanged;
 			if (_enabledMove) _move.Disable();
 			if (_enabledJump) _jump.Disable();
 			if (_enabledDash) _dash.Disable();
@@ -533,11 +541,14 @@ namespace Platformer
 		}
 		// This pauses all systems using scaled time, including other players.
 		// Realtime waiting still advances during the pause. The existing behavior resumes at 1, not the previous time scale.
+		// The pause menu and the results screen also stop time (see GameplayPause), so a dash hit-stop
+		// must never start while they are active and must not restart time when it ends.
 		private IEnumerator PerformSleep(float duration)
 		{
+			if (CookingGame.GameplayPause.IsFrozen) yield break;
 			Time.timeScale = 0;
 			yield return new WaitForSecondsRealtime(duration); //Must be Realtime since timeScale with be 0 
-			Time.timeScale = 1;
+			Time.timeScale = CookingGame.GameplayPause.IsFrozen ? 0 : 1;
 		}
 
 		#endregion

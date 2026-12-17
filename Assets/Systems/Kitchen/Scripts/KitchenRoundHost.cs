@@ -41,7 +41,10 @@ namespace CookingGame
         [Tooltip("Designer-owned round duration, countdown, rewards, time-bonus bands and streak thresholds. Read at startup/restart; does not edit player bindings.")]
         public KitchenRoundSettings roundSettings;
         public GameObject endPanel;
-        private float internalClock = 0;
+
+        /// <summary>Raised once when the round reaches the results phase (the end panel opens).</summary>
+        public event Action<KitchenSnapshot> RoundEnded;
+        private bool resultsShown;
 
         public KitchenRound Round { get; private set; }
 
@@ -126,6 +129,9 @@ namespace CookingGame
             var next = BuildRound(); // Validate before disturbing the current session.
             Round.SnapshotChanged -= SyncInputPenalty;
             Input.GameInput.RestorePenalty();
+            GameplayPause.ResetAll();
+            resultsShown = false;
+            if (endPanel != null) endPanel.SetActive(false);
             foreach (var view in worldViews.Values)
                 if (view != null) { view.gameObject.SetActive(false); Destroy(view.gameObject); }
             worldViews.Clear();
@@ -152,6 +158,7 @@ namespace CookingGame
         {
             if (Round != null) Round.SnapshotChanged -= SyncInputPenalty;
             Input.GameInput.RestorePenalty();
+            GameplayPause.ResetAll();
         }
 
         // Subscribe to committed changes, not LateUpdate polling: customer commands may publish
@@ -247,10 +254,13 @@ namespace CookingGame
             if (Round != null)
             {
                 Round.Tick(Time.deltaTime);
-                internalClock += Time.deltaTime;
-                if (!Round.IsPlaying && !endPanel.activeInHierarchy && internalClock >= roundSettings.countdownSeconds)
+                // The end panel opens once, only when the round has really ended (not while paused or counting down).
+                if (!resultsShown && Round.Snapshot.Phase == RoundPhase.Results)
                 {
-                    endPanel.SetActive(true);
+                    resultsShown = true;
+                    if (endPanel != null) endPanel.SetActive(true);
+                    GameplayPause.SetResults(true); // Stops the player and everything else behind the panel.
+                    RoundEnded?.Invoke(Round.Snapshot);
                 }
             }
         }

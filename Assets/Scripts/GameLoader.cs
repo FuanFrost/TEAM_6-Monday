@@ -7,6 +7,7 @@ public class GameLoader : MonoBehaviour
 {
     public void StartButtonPressed()
     {
+        CookingGame.GameplayPause.ResetAll();
         SceneManager.LoadScene("LayoutScene");
 
     }
