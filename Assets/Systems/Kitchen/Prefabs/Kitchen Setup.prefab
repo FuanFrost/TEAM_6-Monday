@@ -100,7 +100,7 @@ MonoBehaviour:
   worldItemPrefab: {fileID: 9174224849330887656, guid: 1a32b388218f83c49a82121427ca8e85, type: 3}
   platePrefab: {fileID: 1000000001, guid: b5b27cb04474485cbf0de7f24efcca25, type: 3}
   plateSpawn: {fileID: 117063845440086169}
-  plateSprite: {fileID: 21300000, guid: 251a5d5c44fe99d4fa96d0adc2cdc5da, type: 3}
+  plateSprite: {fileID: 21300000, guid: 305c1ba1fd601764bbc5b9ee82b9f092, type: 3}
   plateSize: 1.5
   sandwichTemplate: {fileID: 11400000, guid: a868fe5a7064d474a9e5a1461ae5c33c, type: 2}
   seed: 42
@@ -109,6 +109,7 @@ MonoBehaviour:
   customerLine: {fileID: 5067280068300490904}
   scoreboard: {fileID: 9128559700354373269}
   roundSettings: {fileID: 11400000, guid: 43e90791fe00d714895a141133366c8a, type: 2}
+  endPanel: {fileID: 0}
 --- !u!1001 &382277781739478113
 PrefabInstance:
   m_ObjectHideFlags: 0

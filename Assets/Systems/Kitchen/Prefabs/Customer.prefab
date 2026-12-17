@@ -55,9 +55,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 1c9f852cfd67d4b4cac33b8456058a92, type: 3}
   - {fileID: 21300000, guid: b0bc9cbf19548e74291a25294755a665, type: 3}
   emoji: {fileID: 5667295346446386449}
-  happyEmoji: {fileID: 7985626363670038235, guid: 3d188360f7098b64196ab924102b3686, type: 3}
-  neutralEmoji: {fileID: 3622792381989719942, guid: 16d623a27c082cf47af05a96cad7fff0, type: 3}
-  angryEmoji: {fileID: 621222158458474870, guid: 32af8a0c051b7324d98337e48d9a31d7, type: 3}
+  happyEmoji: {fileID: 21300000, guid: 647ec0ec5bf36f9489ff7dc79101d984, type: 3}
+  neutralEmoji: {fileID: 21300000, guid: e18d0fe504cbbb24aa380472d0a9c873, type: 3}
+  angryEmoji: {fileID: 21300000, guid: 14d42cc54d8e1b24fa5d3c53fdb0e026, type: 3}
   orderCard: {fileID: 3818954346271096312}
   movementSpeed: 4
   wiggleAmplitude: 0.07
@@ -144,7 +144,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 45
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7985626363670038235, guid: 3d188360f7098b64196ab924102b3686, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 647ec0ec5bf36f9489ff7dc79101d984, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -341,6 +341,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Order Card
       objectReference: {fileID: 0}
+    - target: {fileID: 4298608732328469585, guid: 706d5db957620cf4c8fec2f6fd8c190d, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 305c1ba1fd601764bbc5b9ee82b9f092, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
