@@ -205,6 +205,36 @@ namespace CookingGame
             return 0.55f;
         }
 
+        private SpriteRenderer measureRenderer;
+
+        /// <summary>
+        /// Distance from an item's centre to the lowest drawn pixel when it lies in the world, measured from the
+        /// sprite's physics outline (which follows the opaque pixels). Falls back to <paramref name="fallback"/>.
+        /// </summary>
+        public float GetVisibleHalfHeight(IItem item, float fallback)
+        {
+            if (measureRenderer == null)
+            {
+                // A hidden helper renderer lets us ask the same presentation code the world view uses.
+                var helper = new GameObject("Item Measure (hidden)") { hideFlags = HideFlags.HideAndDontSave };
+                helper.transform.SetParent(transform, false);
+                measureRenderer = helper.AddComponent<SpriteRenderer>();
+                measureRenderer.enabled = false;
+            }
+            measureRenderer.sprite = null;
+            PresentItem(item, measureRenderer, false);
+            Sprite sprite = measureRenderer.sprite;
+            if (sprite == null || sprite.GetPhysicsShapeCount() == 0) return fallback;
+            float minY = float.PositiveInfinity;
+            var points = new System.Collections.Generic.List<Vector2>();
+            for (int i = 0; i < sprite.GetPhysicsShapeCount(); i++)
+            {
+                sprite.GetPhysicsShape(i, points);
+                foreach (var p in points) minY = Mathf.Min(minY, p.y);
+            }
+            return float.IsPositiveInfinity(minY) ? fallback : -minY * Mathf.Abs(measureRenderer.transform.lossyScale.y);
+        }
+
         public void PresentItem(IItem item, SpriteRenderer renderer, bool held)
         {
             if (item is IngredientItem ingredient)

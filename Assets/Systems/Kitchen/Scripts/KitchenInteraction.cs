@@ -236,6 +236,9 @@ namespace CookingGame
                 if (Vector2.Distance(placement, new Vector2(world.X, world.Y)) < separation)
                     clear = false;
             }
+            // Rest the drawn artwork on the floor instead of hovering above it.
+            if (clear)
+                placement.y = KitchenDropPlacement.SnapToGround(transform, placement, host.GetVisibleHalfHeight(held, radius), dropObstacles);
             bool accepted = host.Round.Drop(placement.x, placement.y, clear);
             if (!accepted)
                 RejectAction("Drop blocked — move to a clear space.");

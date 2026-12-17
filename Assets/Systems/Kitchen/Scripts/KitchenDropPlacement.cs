@@ -27,6 +27,23 @@ namespace CookingGame
             return true;
         }
 
+        /// <summary>
+        /// Lowers a drop so the item's visible bottom rests on the floor below it. The item size used for
+        /// clearance is larger than the drawn artwork (sprites have transparent padding), which left
+        /// dropped items hovering. Returns the corrected centre height, or the original one when nothing is below.
+        /// </summary>
+        public static float SnapToGround(Transform player, Vector2 placement, float visibleHalfHeight,
+            LayerMask obstacles, float maxDrop = 3f)
+        {
+            Vector2 start = placement + Vector2.up * 0.3f;
+            foreach (var hit in Physics2D.RaycastAll(start, Vector2.down, maxDrop + 0.3f, obstacles))
+            {
+                if (!IsObstacle(hit.collider, player)) continue;
+                return hit.point.y + visibleHalfHeight + 0.01f;
+            }
+            return placement.y;
+        }
+
         private static bool IsObstacle(Collider2D collider, Transform player)
         {
             return collider != null && !collider.isTrigger && !collider.transform.IsChildOf(player);
