@@ -16,6 +16,18 @@ namespace CookingGame
         public string player2WinsTitle = "PLAYER 2 WINS!";
         [Tooltip("Two-player title when both scored the same.")]
         public string drawTitle = "DRAW!";
+        [Tooltip("Short winning lines. One is picked at random and shown under the title of the winner (and after a scoring one-player round).")]
+        public string[] winningLines =
+        {
+            "That's how ya serve.",
+            "Watch out I'm coming hot.",
+            "Let me COOK.",
+            "Just a flash in the pan.",
+            "Bon appetit.",
+            "Are you hungry for more?",
+            "That was eggcellent.",
+            "When I cook it's well done."
+        };
         [Tooltip("Label shown on the best-score badge when a new record is set.")]
         public string newBestLabel = "NEW BEST!";
         [Tooltip("PlayerPrefs key that stores the best score on this machine.")]

@@ -18,6 +18,8 @@ namespace CookingGame
         [Tooltip("Titles and the best-score key.")]
         public EndScreenSettings settings;
         public TMP_Text titleText;
+        [Tooltip("Small line between the title and the score: a random winning line from the settings.")]
+        public TMP_Text winningLineText;
         public TMP_Text scoreText;
         public TMP_Text servedText;
         public TMP_Text failedText;
@@ -54,13 +56,26 @@ namespace CookingGame
             }
             int best = isNewBest ? (int)snapshot.Score : previousBest;
 
-            if (titleText != null) titleText.text = settings != null ? settings.timeUpTitle : "TIME'S UP!";
+            string timeUp = settings != null ? settings.timeUpTitle : "TIME'S UP!";
+            if (titleText != null) titleText.text = timeUp;
+            ShowWinningLine(snapshot.Score > 0);
             if (scoreText != null) scoreText.text = snapshot.Score.ToString();
             if (servedText != null) servedText.text = "Orders served: " + snapshot.CompletedOrders;
             if (failedText != null) failedText.text = "Orders failed: " + snapshot.FailedOrders;
             if (streakText != null) streakText.text = "Best streak: " + snapshot.BestStreak;
             if (bestScoreText != null) bestScoreText.text = "Best score: " + best;
             if (newBestBadge != null) newBestBadge.SetActive(isNewBest && snapshot.Score > 0);
+        }
+
+        /// <summary>Shows a random winning line under the title, or hides the label when there is nothing to celebrate.</summary>
+        private void ShowWinningLine(bool show)
+        {
+            if (winningLineText == null) return;
+            var lines = settings != null ? settings.winningLines : null;
+            string line = show && lines != null && lines.Length > 0 ? lines[Random.Range(0, lines.Length)] : null;
+            bool has = !string.IsNullOrWhiteSpace(line);
+            winningLineText.gameObject.SetActive(has);
+            if (has) winningLineText.text = line;
         }
 
         /// <summary>Two players: both scores side by side and the winner as the title. The saved best score only counts in one-player rounds.</summary>
@@ -73,6 +88,7 @@ namespace CookingGame
                 : (settings != null ? settings.drawTitle : "DRAW!");
 
             if (titleText != null) titleText.text = title;
+            ShowWinningLine(p1.Score != p2.Score);
             if (scoreText != null) scoreText.text = $"P1  {p1.Score}   -   P2  {p2.Score}";
             if (servedText != null) servedText.text = $"Orders served: {p1.CompletedOrders} - {p2.CompletedOrders}";
             if (failedText != null) failedText.text = $"Orders failed: {p1.FailedOrders} - {p2.FailedOrders}";
