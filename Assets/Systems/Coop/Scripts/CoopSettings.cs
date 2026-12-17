@@ -7,7 +7,7 @@ namespace CookingGame
     public sealed class CoopSettings : ScriptableObject
     {
         [Header("Player 2 controls (Input System paths)")]
-        [Tooltip("Keyboard control for jump. Player 1 keeps Space.")]
+        [Tooltip("Keyboard control for jump on the arrows side of the keyboard. The WASD side keeps Space.")]
         public string jumpPath = "<Keyboard>/rightShift";
         [Tooltip("Keyboard control for dash. Player 1 keeps Left Shift.")]
         public string dashPath = "<Keyboard>/rightCtrl";
@@ -15,7 +15,7 @@ namespace CookingGame
         public string interactPath = "<Keyboard>/slash";
         [Tooltip("Keyboard control for dropping the held item. Player 1 keeps Q.")]
         public string dropPath = "<Keyboard>/period";
-        [Tooltip("Player 2 uses the arrow keys and any gamepad; Player 1 uses WASD only.")]
+        [Tooltip("Legacy: only used when the join screen was skipped (the startInCoop test flag). Then Player 2 uses the arrow keys and any gamepad, and Player 1 uses WASD only. After the join screen, each player's control comes from PlayerJoin. Kept so scene references keep working.")]
         public bool player2OwnsGamepad = true;
 
         [Header("Look")]

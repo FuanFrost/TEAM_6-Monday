@@ -27,6 +27,8 @@ namespace CookingGame
 
         private readonly List<(InputAction action, int index, string previous)> savedOverrides = new List<(InputAction, int, string)>();
 
+        private readonly List<InputActionAsset> privateCopies = new List<InputActionAsset>();
+
         private static readonly string[] ActionNames = { "Player/Move", "Player/Jump", "Player/Dash", "Player/Interact", "Player/DropItem" };
 
         private void Awake()
@@ -39,58 +41,54 @@ namespace CookingGame
                 return;
             }
 
-            // Player 1 keeps the shared asset (and its key-scramble penalty) but loses the arrows and the gamepad.
+            // Who plays with what. Without a finished join screen (the startInCoop test flag) the old setup stays:
+            // P1 on WASD, P2 on the arrows plus every gamepad.
+            bool joined = PlayerJoin.Ready;
+            var schemes = new ControlScheme[2];
+            var pads = new Gamepad[2];
+            for (int slot = 0; slot < 2; slot++)
+            {
+                schemes[slot] = joined ? PlayerJoin.SchemeOf(slot) : (slot == 0 ? ControlScheme.KeyboardWasd : ControlScheme.KeyboardArrows);
+                pads[slot] = joined ? PlayerJoin.GamepadOf(slot) : null;
+            }
+
+            // The first keyboard player stays on the shared asset, so the key-scramble penalty still reaches them.
+            // Everybody else gets a private copy (a gamepad copy is tied to its own pad).
+            int sharedPlayer = -1;
+            for (int slot = 0; slot < 2 && sharedPlayer < 0; slot++)
+                if (schemes[slot] != ControlScheme.Gamepad) sharedPlayer = slot;
+
             var shared = Input.GameInput.Actions;
-            foreach (string name in ActionNames)
+            for (int slot = 0; slot < 2; slot++)
             {
-                var action = shared.FindAction(name);
-                if (action == null) continue;
-                for (int i = 0; i < action.bindings.Count; i++)
+                bool useShared = slot == sharedPlayer;
+                InputActionAsset asset = shared;
+                if (!useShared)
                 {
-                    string path = action.bindings[i].path ?? "";
-                    bool arrow = path.StartsWith("<Keyboard>/") && path.EndsWith("Arrow");
-                    bool pad = settings.player2OwnsGamepad && path.StartsWith("<Gamepad>");
-                    if (!arrow && !pad) continue;
-                    savedOverrides.Add((action, i, action.bindings[i].overridePath));
-                    action.ApplyBindingOverride(i, "");
+                    asset = InputActionAsset.FromJson(shared.ToJson());
+                    privateCopies.Add(asset);
+                    if (pads[slot] != null) asset.devices = new InputDevice[] { pads[slot] };
+                }
+
+                // In the old setup P2 also owns every gamepad (unless the setting says otherwise); once players have joined,
+                // gamepads belong only to the player whose slot is a Gamepad.
+                bool keepGamepads = joined ? schemes[slot] == ControlScheme.Gamepad
+                    : (slot == 1 || !settings.player2OwnsGamepad);
+                ApplyScheme(asset, schemes[slot], keepGamepads, useShared);
+
+                var player = slot == 0 ? playerOne : playerTwo;
+                if (player == null || useShared) continue;
+                var movement = player.GetComponent<PlayerMovement>();
+                if (movement != null) movement.UseActions(asset);
+                var interaction = player.GetComponent<KitchenInteraction>();
+                if (interaction != null)
+                {
+                    interaction.playerIndex = slot;
+                    interaction.UseActions(asset.FindAction("Player/Interact"), asset.FindAction("Player/DropItem"));
                 }
             }
-
-            // Player 2 gets a private copy of the controls: arrows to move, and the keys from the settings.
-            var copy = InputActionAsset.FromJson(shared.ToJson());
-            foreach (string name in ActionNames)
-            {
-                var action = copy.FindAction(name);
-                if (action == null) continue;
-                string replacement = name switch
-                {
-                    "Player/Jump" => settings.jumpPath,
-                    "Player/Dash" => settings.dashPath,
-                    "Player/Interact" => settings.interactPath,
-                    "Player/DropItem" => settings.dropPath,
-                    _ => null
-                };
-                for (int i = 0; i < action.bindings.Count; i++)
-                {
-                    string path = action.bindings[i].path ?? "";
-                    if (name == "Player/Move")
-                    {
-                        // Keep the arrows and the gamepad; drop the letters.
-                        if (path.StartsWith("<Keyboard>/") && !path.EndsWith("Arrow")) action.ApplyBindingOverride(i, "");
-                    }
-                    else if (replacement != null && path.StartsWith("<Keyboard>/") && !action.bindings[i].isComposite)
-                        action.ApplyBindingOverride(i, replacement);
-                }
-            }
-
-            var movement = playerTwo.GetComponent<PlayerMovement>();
-            if (movement != null) movement.UseActions(copy);
-            var interaction = playerTwo.GetComponent<KitchenInteraction>();
-            if (interaction != null)
-            {
-                interaction.playerIndex = 1;
-                interaction.UseActions(copy.FindAction("Player/Interact"), copy.FindAction("Player/DropItem"));
-            }
+            var interactionTwo = playerTwo.GetComponent<KitchenInteraction>();
+            if (interactionTwo != null) interactionTwo.playerIndex = 1;
             foreach (var renderer in playerTwo.GetComponentsInChildren<SpriteRenderer>(true))
                 renderer.color *= settings.player2Tint;
             playerTwo.SetActive(true);
@@ -109,9 +107,61 @@ namespace CookingGame
             }
         }
 
+        /// <summary>
+        /// Turns an action asset into one player's controls. KeyboardWasd drops the arrow keys, KeyboardArrows drops the
+        /// letters and uses the keys from <see cref="CoopSettings"/>, KeyboardAll keeps the whole keyboard, and Gamepad drops
+        /// every keyboard key. Gamepad bindings are dropped unless <paramref name="keepGamepads"/> (or the scheme is Gamepad).
+        /// Only changes on the shared asset are recorded, so <see cref="OnDestroy"/> can give them back.
+        /// </summary>
+        private void ApplyScheme(InputActionAsset asset, ControlScheme scheme, bool keepGamepads, bool isShared)
+        {
+            foreach (string name in ActionNames)
+            {
+                var action = asset.FindAction(name);
+                if (action == null) continue;
+                string replacement = scheme == ControlScheme.KeyboardArrows ? name switch
+                {
+                    "Player/Jump" => settings.jumpPath,
+                    "Player/Dash" => settings.dashPath,
+                    "Player/Interact" => settings.interactPath,
+                    "Player/DropItem" => settings.dropPath,
+                    _ => null
+                } : null;
+
+                for (int i = 0; i < action.bindings.Count; i++)
+                {
+                    var binding = action.bindings[i];
+                    string path = binding.path ?? "";
+                    bool keyboard = path.StartsWith("<Keyboard>/");
+                    bool arrow = keyboard && path.EndsWith("Arrow");
+                    bool pad = path.StartsWith("<Gamepad>");
+
+                    string newPath = null; // null means leave the binding alone
+                    switch (scheme)
+                    {
+                        case ControlScheme.KeyboardWasd:
+                            if (arrow) newPath = "";
+                            break;
+                        case ControlScheme.KeyboardArrows:
+                            if (name == "Player/Move") { if (keyboard && !arrow) newPath = ""; }
+                            else if (replacement != null && keyboard && !binding.isComposite) newPath = replacement;
+                            break;
+                        case ControlScheme.Gamepad:
+                            if (keyboard) newPath = "";
+                            break;
+                    }
+                    if (pad && !keepGamepads && scheme != ControlScheme.Gamepad) newPath = "";
+                    if (newPath == null) continue;
+
+                    if (isShared) savedOverrides.Add((action, i, binding.overridePath));
+                    action.ApplyBindingOverride(i, newPath);
+                }
+            }
+        }
+
         private void OnDestroy()
         {
-            // Give Player 1's arrows and gamepad back to the shared asset.
+            // Give the shared asset its keys and gamepad back.
             foreach (var saved in savedOverrides)
             {
                 if (saved.action == null) continue;
@@ -119,6 +169,11 @@ namespace CookingGame
                 else saved.action.ApplyBindingOverride(saved.index, saved.previous);
             }
             savedOverrides.Clear();
+
+            // Private copies belong to this scene: destroy them so no stale, device-bound actions leak into the next one.
+            foreach (var copy in privateCopies)
+                if (copy != null) Destroy(copy);
+            privateCopies.Clear();
         }
     }
 }
