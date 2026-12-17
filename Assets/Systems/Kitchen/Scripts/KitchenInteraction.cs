@@ -30,6 +30,18 @@ namespace CookingGame
         public bool showPrompts = true;
         [Tooltip("Draws the plain debug text box (held item and blocked-action message) in the top-left corner. Off by default: it overlaps the HUD and is only meant for development.")]
         public bool showDebugOverlay = false;
+        [Tooltip("0 for the first cook, 1 for the second. Decides whose hands this component moves items in.")]
+        [Range(0, 1)] public int playerIndex;
+
+        private InputAction interactOverride;
+        private InputAction dropOverride;
+
+        /// <summary>Uses private copies of the actions (the second player's keys). Call before this component is enabled.</summary>
+        public void UseActions(InputAction interactCopy, InputAction dropCopy)
+        {
+            interactOverride = interactCopy;
+            dropOverride = dropCopy;
+        }
 
         /// <summary>One eligible target with its distance and presentation data for the current frame.</summary>
         public readonly struct TargetPreview
@@ -76,8 +88,8 @@ namespace CookingGame
         private void OnEnable()
         {
             movement = GetComponent<PlayerMovement>();
-            interact = interactAction != null ? interactAction.action : null;
-            drop = dropAction != null ? dropAction.action : null;
+            interact = interactOverride ?? (interactAction != null ? interactAction.action : null);
+            drop = dropOverride ?? (dropAction != null ? dropAction.action : null);
             if (interact == null || drop == null)
             {
                 Debug.LogError("Assign shared Player/Interact and Player/DropItem actions on Kitchen Interaction.", this);
@@ -152,7 +164,7 @@ namespace CookingGame
             focusedId = null;
             nearbyTargets.Clear();
 
-            var held = host.Round.Snapshot.HeldItem;
+            var held = host.Round.Snapshot.HeldItemFor(playerIndex);
 
             foreach (var dispenser in host.dispensers)
             {
@@ -178,7 +190,7 @@ namespace CookingGame
             foreach (var world in host.Round.Snapshot.WorldItems)
             {
                 string label;
-                if (held is IngredientItem && world.Item is PlateItem plate && host.Round.PreviewInteraction(world.Item.InstanceId))
+                if (held is IngredientItem && world.Item is PlateItem plate && host.Round.PreviewInteraction(world.Item.InstanceId, playerIndex))
                 {
                     label = "Deposit " + host.GetDisplayName(held) + " onto Plate";
                 }
@@ -208,7 +220,7 @@ namespace CookingGame
 
         private void Consider(string id, Vector2 position, string label, InteractionPromptAnchor promptAnchor)
         {
-            if (!host.Round.PreviewInteraction(id))
+            if (!host.Round.PreviewInteraction(id, playerIndex))
                 return;
             float distance = ((Vector2)transform.position - position).sqrMagnitude;
             if (distance <= interactionRange * interactionRange)
@@ -223,10 +235,10 @@ namespace CookingGame
             FindFocus(); // Revalidate proximity and eligibility at execution, not just when drawing the prompt.
             if (focusedId == null)
             {
-                RejectAction(host.Round.Snapshot.HeldItem != null ? "Hands full — drop the held item first." : "No ingredient in reach.", RejectReason.HandsFull);
+                RejectAction(host.Round.Snapshot.HeldItemFor(playerIndex) != null ? "Hands full — drop the held item first." : "No ingredient in reach.", RejectReason.HandsFull);
                 return false;
             }
-            bool accepted = host.Round.Interact(focusedId);
+            bool accepted = host.Round.Interact(focusedId, playerIndex);
             FindFocus(); // Prompts reflect the committed ownership change in the same frame.
             return accepted;
         }
@@ -234,15 +246,15 @@ namespace CookingGame
         /// <summary>Checks a placement and requests a drop. Blocked placement leaves the item held.</summary>
         public bool TryDrop()
         {
-            if (!Available || host.Round.Snapshot.HeldItem == null)
+            if (!Available || host.Round.Snapshot.HeldItemFor(playerIndex) == null)
                 return false;
-            var held = host.Round.Snapshot.HeldItem;
+            var held = host.Round.Snapshot.HeldItemFor(playerIndex);
             // Plates rest on counters: put it on the nearest free one, never on the floor.
             if (held is PlateItem && host.Round.HasCounters)
             {
                 float reach = host.carrySettings != null ? host.carrySettings.counterReach : interactionRange;
                 if (host.Round.TryFindFreeCounter(transform.position.x, transform.position.y, reach, out float cx, out float cy)
-                    && host.Round.Drop(cx, cy, true))
+                    && host.Round.Drop(cx, cy, true, playerIndex))
                 {
                     FindFocus();
                     return true;
@@ -266,7 +278,7 @@ namespace CookingGame
             // Rest the drawn artwork on the floor instead of hovering above it.
             if (clear)
                 placement.y = KitchenDropPlacement.SnapToGround(transform, placement, host.GetVisibleHalfHeight(held, radius), dropObstacles);
-            bool accepted = host.Round.Drop(placement.x, placement.y, clear);
+            bool accepted = host.Round.Drop(placement.x, placement.y, clear, playerIndex);
             if (!accepted)
                 RejectAction("Drop blocked — move to a clear space.", RejectReason.NoTarget);
             FindFocus();
@@ -294,7 +306,7 @@ namespace CookingGame
             if (!showDebugOverlay || !showPrompts || host == null || host.Round == null || interact == null || drop == null)
                 return;
             string dropKey = drop.GetBindingDisplayString();
-            var held = host.Round.Snapshot.HeldItem;
+            var held = host.Round.Snapshot.HeldItemFor(playerIndex);
             string message = held != null
                 ? "Holding: " + host.GetDisplayName(held) + "  |  [" + dropKey + "] Drop"
                 : "Approach an ingredient box or dropped item.";

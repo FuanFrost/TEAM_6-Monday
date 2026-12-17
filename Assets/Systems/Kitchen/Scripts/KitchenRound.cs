@@ -79,6 +79,10 @@ namespace CookingGame
     public sealed class KitchenSnapshot
     {
         public IItem HeldItem { get; }
+        /// <summary>What Player 2 holds (always null outside two-player mode).</summary>
+        public IItem HeldItem2 { get; internal set; }
+        /// <summary>Held item of player 0 or 1.</summary>
+        public IItem HeldItemFor(int player) => player == 1 ? HeldItem2 : HeldItem;
         public ReadOnlyCollection<WorldItem> WorldItems { get; }
         public KitchenOrder ActiveOrder { get; }
         public ReadOnlyCollection<KitchenOutcome> Outcomes { get; }
@@ -133,7 +137,10 @@ namespace CookingGame
     {
         private readonly Dictionary<string, string> dispensers;
         private readonly List<WorldItem> worldItems = new List<WorldItem>();
-        private IItem heldItem;
+        private readonly IItem[] heldItems = new IItem[2];
+        private int actor;
+        private int plateTarget = 1;
+        private IItem heldItem { get => heldItems[actor]; set => heldItems[actor] = value; }
         private readonly int plateCapacity;
         private int nextItemId;
         private KitchenOrder activeOrder;
@@ -321,7 +328,18 @@ namespace CookingGame
         }
 
         /// <summary>Checks eligibility without creating or moving anything. Scene code also checks distance.</summary>
-        public bool PreviewInteraction(string targetId)
+        public bool PreviewInteraction(string targetId) => PreviewInteraction(targetId, 0);
+
+        /// <summary>Same check for player 0 or 1.</summary>
+        public bool PreviewInteraction(string targetId, int player)
+        {
+            int previous = actor;
+            actor = player == 1 ? 1 : 0;
+            try { return PreviewCore(targetId); }
+            finally { actor = previous; }
+        }
+
+        private bool PreviewCore(string targetId)
         {
             if (!IsPlaying || targetId == null)
                 return false;
@@ -366,9 +384,20 @@ namespace CookingGame
         /// Creates an ingredient from a dispenser, picks up an existing world item,
         /// or deposits a held ingredient onto a placed plate.
         /// </summary>
-        public bool Interact(string targetId)
+        public bool Interact(string targetId) => Interact(targetId, 0);
+
+        /// <summary>Same command for player 0 or 1.</summary>
+        public bool Interact(string targetId, int player)
         {
-            if (!PreviewInteraction(targetId))
+            int previous = actor;
+            actor = player == 1 ? 1 : 0;
+            try { return InteractCore(targetId); }
+            finally { actor = previous; }
+        }
+
+        private bool InteractCore(string targetId)
+        {
+            if (!PreviewCore(targetId))
                 return false;
             if (targetId == submissionId)
             {
@@ -422,7 +451,7 @@ namespace CookingGame
             // Empty hands: collect or pick up
             if (heldItem == null)
             {
-                if (!PreviewInteraction(targetId))
+                if (!PreviewCore(targetId))
                     return false;
                 if (dispensers.TryGetValue(targetId, out var ingredientId))
                     heldItem = new IngredientItem("item-" + (++nextItemId), ingredientId);
@@ -470,7 +499,18 @@ namespace CookingGame
         }
 
         /// <summary>The scene validates clearance; rejected placement never changes ownership.</summary>
-        public bool Drop(float x, float y, bool placementIsClear)
+        public bool Drop(float x, float y, bool placementIsClear) => Drop(x, y, placementIsClear, 0);
+
+        /// <summary>Same command for player 0 or 1.</summary>
+        public bool Drop(float x, float y, bool placementIsClear, int player)
+        {
+            int previous = actor;
+            actor = player == 1 ? 1 : 0;
+            try { return DropCore(x, y, placementIsClear); }
+            finally { actor = previous; }
+        }
+
+        private bool DropCore(float x, float y, bool placementIsClear)
         {
             if (!IsPlaying || heldItem == null || !placementIsClear
                 || float.IsNaN(x) || float.IsInfinity(x) || float.IsNaN(y) || float.IsInfinity(y))
@@ -551,14 +591,15 @@ namespace CookingGame
 
         private void PublishSnapshot(List<KitchenOutcome> outcomes = null)
         {
-            int plateCount = heldItem is PlateItem ? 1 : 0;
+            int plateCount = (heldItems[0] is PlateItem ? 1 : 0) + (heldItems[1] is PlateItem ? 1 : 0);
             foreach (var world in worldItems)
                 if (world.Item is PlateItem) plateCount++;
-            if (plateCount != 1)
-                throw new InvalidOperationException("A kitchen round must contain exactly one live plate.");
-            Snapshot = new KitchenSnapshot(heldItem, worldItems, activeOrder, outcomes ?? new List<KitchenOutcome>(),
+            if (plateCount != plateTarget)
+                throw new InvalidOperationException("A kitchen round must contain exactly " + plateTarget + " live plate(s).");
+            Snapshot = new KitchenSnapshot(heldItems[0], worldItems, activeOrder, outcomes ?? new List<KitchenOutcome>(),
                 customers, arrivalTimes.Count, score, streak, Multiplier, completedOrders, failedOrders, penaltyActive,
                 phase, (float)Math.Max(0, rules.DurationSeconds - clock), (float)countdownRemaining, lastReward, bestStreak);
+            Snapshot.HeldItem2 = heldItems[1];
             Snapshot.Stations = BuildStationInfos().AsReadOnly();
             SnapshotChanged?.Invoke(Snapshot);
         }

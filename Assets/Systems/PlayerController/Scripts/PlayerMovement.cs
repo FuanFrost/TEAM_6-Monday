@@ -135,6 +135,10 @@ namespace Platformer
 		private InputAction _jump;
 		private InputAction _dash;
 		private bool _waitForBindingRelease;
+		private InputActionAsset _actionsOverride;
+
+		/// <summary>Reads a private copy of the controls (the second player's keys). Call before this component wakes up.</summary>
+		public void UseActions(InputActionAsset actions) { _actionsOverride = actions; }
 
 		//==================================================================================
 		void OnMove(InputAction.CallbackContext context)
@@ -176,7 +180,7 @@ namespace Platformer
 			_playerCollider = GetComponent<Collider2D>();
 			AnimHandler = GetComponent<PlayerAnimator>();
 			// Gameplay and binding-display prefabs must read the same asset for overrides to take effect.
-			var actions = CookingGame.Input.GameInput.Actions;
+			var actions = _actionsOverride != null ? _actionsOverride : CookingGame.Input.GameInput.Actions;
 			_move = actions.FindAction("Player/Move", true);
 			_jump = actions.FindAction("Player/Jump", true);
 			_dash = actions.FindAction("Player/Dash", true);

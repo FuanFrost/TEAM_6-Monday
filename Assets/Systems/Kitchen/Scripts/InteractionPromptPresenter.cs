@@ -70,6 +70,9 @@ namespace CookingGame
             if (canvasRect == null)
                 return;
             var camera = outputCamera != null ? outputCamera : Camera.main;
+            var coop = CoopSplitCamera.Instance;
+            bool coopActive = coop != null && coop.Active;
+            if (coopActive) camera = coop.CameraFor(transform);
             if (!interaction.isActiveAndEnabled || !interaction.PromptsAvailable || camera == null)
             {
                 HidePrompt();
@@ -99,8 +102,11 @@ namespace CookingGame
             }
 
             Vector2 offset = anchor != null ? anchor.worldOffset : worldOffset;
-            Vector3 screen = camera.WorldToScreenPoint(target.Position + offset);
-            bool visible = screen.z > 0f && camera.pixelRect.Contains(new Vector2(screen.x, screen.y));
+            Vector3 viewport = camera.WorldToViewportPoint(target.Position + offset);
+            Vector3 screen = new Vector3(viewport.x * Screen.width, viewport.y * Screen.height, viewport.z);
+            bool visible = screen.z > 0f && viewport.x >= 0f && viewport.x <= 1f && viewport.y >= 0f && viewport.y <= 1f;
+            // In split screen, hide a prompt that falls on the other cook's half.
+            if (visible && coopActive && !coop.IsOnPlayerSide(transform, new Vector2(screen.x, screen.y))) visible = false;
             view.gameObject.SetActive(visible);
             if (!visible)
                 return;

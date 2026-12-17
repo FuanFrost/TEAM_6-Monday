@@ -5,6 +5,14 @@ namespace CookingGame
     /// <summary>Carry rules: plates rest on counters, a held plate is a tray, the trash empties hands.</summary>
     public sealed partial class KitchenRound
     {
+        /// <summary>Two-player mode: a second plate rests at this spot and each cook holds their own items.</summary>
+        public void ConfigureCoop(float plateX, float plateY)
+        {
+            plateTarget = 2;
+            worldItems.Add(new WorldItem(new PlateItem("plate-" + (++nextPlateId)), plateX, plateY));
+            PublishSnapshot();
+        }
+
         private readonly List<(float x, float y)> counters = new List<(float x, float y)>();
         private bool heldPlateCollects;
         private string trashId;

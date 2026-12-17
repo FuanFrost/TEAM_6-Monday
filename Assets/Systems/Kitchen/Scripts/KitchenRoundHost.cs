@@ -15,6 +15,14 @@ namespace CookingGame
     {
         [Tooltip("Player position used by the held-item follower. Assign the same player that has KitchenInteraction. Reassigning this does not move the player or change which object reads input.")]
         public Transform player;
+        [Header("Two players")]
+        [Tooltip("Second cook. Leave empty for one-player scenes. The round runs in two-player mode when this object is active at startup.")]
+        public Transform player2;
+        [Tooltip("Held-item visual that follows Player 2. A copy of the first follower.")]
+        public FollowerPresentation follower2;
+        [Tooltip("Where Player 2's plate rests at round start. Leave empty to place it beside the first plate.")]
+        public Transform plateSpawn2;
+        public bool CoopActive { get; private set; }
         [Tooltip("Boxes registered for this session. Add each usable box once. Boxes omitted from this list cannot supply ingredients. The list is read at startup; restart Play Mode after editing it.")]
         public IngredientDispenser[] dispensers = Array.Empty<IngredientDispenser>();
         [Tooltip("Visual that displays the one held item. Replacing it changes the follower presentation, not carrying capacity. Required for session startup.")]
@@ -67,6 +75,8 @@ namespace CookingGame
         // Follower content change detection
         private string lastFollowerItemId;
         private int lastFollowerIngredientCount = -1;
+        private string lastFollower2ItemId;
+        private int lastFollower2Count = -1;
 
         private void Awake()
         {
@@ -118,11 +128,13 @@ namespace CookingGame
                     }
                     station.Host = this;
                 }
+                CoopActive = player2 != null && follower2 != null && player2.gameObject.activeInHierarchy;
                 dispenserAssignments = assignments;
                 Round = BuildRound();
                 worldRoot = new GameObject("World Items").transform;
                 worldRoot.SetParent(transform, false);
                 follower.ResetHistory(player.position);
+                if (CoopActive) follower2.ResetHistory(player2.position);
 
                 if (follower.GetComponent<PlatePresentation>() == null)
                     throw new InvalidOperationException("Follower prefab needs PlatePresentation and authored Contents references.");
@@ -155,6 +167,12 @@ namespace CookingGame
             string trashId = trashBin != null && trashBin.gameObject.activeInHierarchy ? trashBin.targetId : null;
             if (carrySettings != null || positions.Count > 0 || trashId != null)
                 round.ConfigureCarry(collects, positions, trashId);
+            if (CoopActive)
+            {
+                Vector2 second = plateSpawn2 != null ? (Vector2)plateSpawn2.position
+                    : (plateSpawn != null ? (Vector2)plateSpawn.position : Vector2.zero) + Vector2.right * 1.5f;
+                round.ConfigureCoop(second.x, second.y);
+            }
             return round;
         }
 
@@ -188,6 +206,13 @@ namespace CookingGame
             lastFollowerIngredientCount = -1;
             follower.GetComponent<PlatePresentation>().ClearContents();
             follower.ResetHistory(player.position);
+            if (CoopActive)
+            {
+                follower2.GetComponent<PlatePresentation>()?.ClearContents();
+                follower2.ResetHistory(player2.position);
+                lastFollower2ItemId = null;
+                lastFollower2Count = -1;
+            }
             if (customerLine != null) customerLine.ResetPresentation();
             Round = next;
             if (isActiveAndEnabled) Round.SnapshotChanged += SyncInputPenalty;
@@ -407,12 +432,18 @@ namespace CookingGame
                 renderer => PresentItem(snapshot.HeldItem, renderer, true),
                 player.position,
                 gameplayDelta);
-            RefreshFollowerContents(snapshot.HeldItem);
+            RefreshFollowerContents(follower, snapshot.HeldItem, ref lastFollowerItemId, ref lastFollowerIngredientCount);
+            if (CoopActive)
+            {
+                var second = snapshot.HeldItem2;
+                follower2.Present(second, renderer => PresentItem(second, renderer, true), player2.position, gameplayDelta);
+                RefreshFollowerContents(follower2, second, ref lastFollower2ItemId, ref lastFollower2Count);
+            }
         }
 
-        private void RefreshFollowerContents(IItem heldItem)
+        private void RefreshFollowerContents(FollowerPresentation owner, IItem heldItem, ref string lastFollowerItemId, ref int lastFollowerIngredientCount)
         {
-            var followerPlatePresentation = follower != null ? follower.GetComponent<PlatePresentation>() : null;
+            var followerPlatePresentation = owner != null ? owner.GetComponent<PlatePresentation>() : null;
             if (followerPlatePresentation == null)
                 return;
 
