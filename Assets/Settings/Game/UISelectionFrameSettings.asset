@@ -12,8 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c66b2b0bdbf9ffb489b8f14f7736afe5, type: 3}
   m_Name: UISelectionFrameSettings
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.UISelectionFrameSettings
-  paddingMin: {x: 6, y: 5}
-  paddingMax: {x: -12, y: -15}
-  cornerLength: 16
-  thickness: 6
+  padding: {x: 10, y: 10}
+  cornerLength: 26
+  thickness: 5
   color: {r: 1, g: 0.55, b: 0.1, a: 1}

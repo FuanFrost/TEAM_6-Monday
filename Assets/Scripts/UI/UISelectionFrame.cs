@@ -47,14 +47,13 @@ namespace CookingGame
             target.GetWorldCorners(corners);
             Vector3 worldMin = corners[0], worldMax = corners[2];
             Vector3 scale = frame.parent.lossyScale;
-            Vector2 padMin = settings != null ? settings.paddingMin : Vector2.zero;
-            Vector2 padMax = settings != null ? settings.paddingMax : Vector2.zero;
+            Vector2 pad = settings != null ? settings.padding : Vector2.zero;
 
             frame.gameObject.SetActive(true);
             frame.position = (worldMin + worldMax) * 0.5f;
             frame.sizeDelta = new Vector2(
-                (worldMax.x - worldMin.x) / scale.x - padMin.x + padMax.x,
-                (worldMax.y - worldMin.y) / scale.y - padMin.y + padMax.y);
+                (worldMax.x - worldMin.x) / scale.x + pad.x * 2f,
+                (worldMax.y - worldMin.y) / scale.y + pad.y * 2f);
         }
 
         private void Hide()

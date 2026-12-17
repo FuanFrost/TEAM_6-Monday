@@ -69,19 +69,20 @@ namespace CookingGame
         {
             // Esc is bound to both Pause and Cancel and the two callbacks can arrive in either order,
             // so only the first one in a frame counts (otherwise Esc would close and re-open the menu).
-            if (lastToggleFrame == Time.frameCount) return;
-            if (IsOpen) HandleBack();
+            if (lastToggleFrame == Time.frameCount || SubPanel.LastCloseFrame == Time.frameCount) return;
+            if (IsOpen) { if (!SubPanel.AnyOpen) HandleBack(); }
             else if (CanOpen()) Open();
         }
 
         private void OnCancel(InputAction.CallbackContext context)
         {
-            if (lastToggleFrame == Time.frameCount) return;
-            if (IsOpen) HandleBack();
+            if (lastToggleFrame == Time.frameCount || SubPanel.LastCloseFrame == Time.frameCount) return;
+            if (IsOpen && !SubPanel.AnyOpen) HandleBack();
         }
 
         private bool CanOpen()
         {
+            if (SubPanel.AnyOpen) return false;
             if (Input.GameInput.IsRebinding || GameplayPause.ResultsShown) return false;
             return host == null || host.Round == null || host.Round.Snapshot.Phase != RoundPhase.Results;
         }
