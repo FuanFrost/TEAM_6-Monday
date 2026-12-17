@@ -74,6 +74,18 @@ public class QuestionPickup : MonoBehaviour
     private static readonly Dictionary<GameObject, (Vector3 scale, Vector2 position)> panelBases =
         new Dictionary<GameObject, (Vector3 scale, Vector2 position)>();
 
+    // The static state above survives between Play sessions when Unity is set to skip the domain
+    // reload, so panels from the last run would look "in use" and no question would open.
+    // This clears everything every time the game starts.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        openPickups.Clear();
+        panelsInUse.Clear();
+        panelBases.Clear();
+        normalLookSaved = false;
+    }
+
     // True while THIS pickup has its question open (the static list covers all pickups).
     private bool isOpen;
 
