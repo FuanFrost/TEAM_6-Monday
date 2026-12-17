@@ -86,6 +86,8 @@ namespace CookingGame
         public int PendingArrivals { get; }
         public long Score { get; }
         public int Streak { get; }
+        /// <summary>Longest run of correct orders in a row during this round.</summary>
+        public int BestStreak { get; }
         public int Multiplier { get; }
         public int CompletedOrders { get; }
         public int FailedOrders { get; }
@@ -97,7 +99,7 @@ namespace CookingGame
 
         internal KitchenSnapshot(IItem heldItem, List<WorldItem> worldItems, KitchenOrder activeOrder, List<KitchenOutcome> outcomes,
             List<KitchenCustomer> customers, int pendingArrivals, long score, int streak, int multiplier, int completedOrders, int failedOrders, bool penaltyActive,
-            RoundPhase phase, float remainingSeconds, float countdownSeconds, long lastReward)
+            RoundPhase phase, float remainingSeconds, float countdownSeconds, long lastReward, int bestStreak)
         {
             HeldItem = heldItem;
             ActiveOrder = activeOrder;
@@ -106,6 +108,7 @@ namespace CookingGame
             PendingArrivals = pendingArrivals;
             Score = score;
             Streak = streak;
+            BestStreak = bestStreak;
             Multiplier = multiplier;
             CompletedOrders = completedOrders;
             FailedOrders = failedOrders;
@@ -148,6 +151,7 @@ namespace CookingGame
         private int nextOrderId;
         private long score;
         private int streak;
+        private int bestStreak;
         private int completedOrders;
         private int failedOrders;
         private bool penaltyActive;
@@ -466,6 +470,7 @@ namespace CookingGame
             if (success)
             {
                 streak++;
+                if (streak > bestStreak) bestStreak = streak;
                 completedOrders++;
                 float patienceFraction = (float)Math.Max(0, (orderDeadline - clock) / serviceConfig.Patience);
                 lastReward = rules.Scoring.Reward(streak, patienceFraction);
@@ -515,7 +520,7 @@ namespace CookingGame
                 throw new InvalidOperationException("A kitchen round must contain exactly one live plate.");
             Snapshot = new KitchenSnapshot(heldItem, worldItems, activeOrder, outcomes ?? new List<KitchenOutcome>(),
                 customers, arrivalTimes.Count, score, streak, Multiplier, completedOrders, failedOrders, penaltyActive,
-                phase, (float)Math.Max(0, rules.DurationSeconds - clock), (float)countdownRemaining, lastReward);
+                phase, (float)Math.Max(0, rules.DurationSeconds - clock), (float)countdownRemaining, lastReward, bestStreak);
             SnapshotChanged?.Invoke(Snapshot);
         }
     }

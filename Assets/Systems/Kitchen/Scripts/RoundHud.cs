@@ -13,6 +13,7 @@ namespace CookingGame
         public TMP_Text timerText;
         public TMP_Text scoreText;
         public TMP_Text statusText;
+        [Tooltip("Obsolete: EndScreenPresenter now owns the end panel texts. Kept so existing scenes keep their reference.")]
         public TMP_Text endScoreText;
         [Min(0)] public float warningSeconds = 15f;
         public Color normalTimerColor = Color.white;
@@ -33,7 +34,6 @@ namespace CookingGame
             if (scoreText != null)
             {
                 scoreText.text = $"Score {snapshot.Score}   x{snapshot.Multiplier}";
-                endScoreText.text = $"Score: {snapshot.Score}";
             }
             if (statusText != null)
             {
