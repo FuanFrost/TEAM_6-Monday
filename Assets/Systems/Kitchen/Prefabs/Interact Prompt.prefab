@@ -34,8 +34,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -16, y: -8}
+  m_AnchoredPosition: {x: 0, y: 4}
+  m_SizeDelta: {x: -8, y: -16}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5382508850600854818
 CanvasRenderer:
@@ -67,11 +67,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 20
-    m_FontStyle: 0
+    m_FontSize: 28
+    m_FontStyle: 1
     m_BestFit: 1
     m_MinSize: 14
-    m_MaxSize: 20
+    m_MaxSize: 28
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 0
@@ -116,7 +116,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -6.8721, y: 0}
-  m_SizeDelta: {x: 42.2559, y: 36}
+  m_SizeDelta: {x: 56, y: 52}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &7539076086507765403
 CanvasRenderer:
@@ -139,14 +139,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: -6299888790207815776, guid: 6c382eded637ee54297e910db38b382b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -155,7 +155,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 0.34
 --- !u!114 &4185472855812072348
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -170,7 +170,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.InteractPrompt
   background: {fileID: 3261310935745308897}
   label: {fileID: 737799636110740230}
-  focusedBackground: {r: 0, g: 0, b: 0, a: 1}
-  nearbyBackground: {r: 0, g: 0, b: 0, a: 1}
-  focusedText: {r: 1, g: 1, b: 1, a: 1}
-  nearbyText: {r: 1, g: 1, b: 1, a: 0.6}
+  focusedBackground: {r: 1, g: 1, b: 1, a: 1}
+  nearbyBackground: {r: 1, g: 1, b: 1, a: 0.6}
+  focusedText: {r: 0.17, g: 0.08, b: 0.09, a: 1}
+  nearbyText: {r: 0.17, g: 0.08, b: 0.09, a: 0.7}
+  showBrackets: 0
+  bobAmplitude: 5
+  bobSpeed: 4

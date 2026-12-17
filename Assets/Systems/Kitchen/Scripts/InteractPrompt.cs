@@ -24,11 +24,19 @@ namespace CookingGame
         [Tooltip("Text color for other nearby targets. Choose sufficient contrast against Nearby Background. Lower alpha makes the text more transparent.")]
         public Color nearbyText = new Color(1f, 1f, 1f, 0.6f);
 
+        [Tooltip("Wrap the key name in square brackets, e.g. [E]. Turn off when the background is a keycap sprite.")]
+        public bool showBrackets = true;
+        [Tooltip("Gentle up-and-down float of the prompt, in canvas pixels. 0 disables it. Uses real time so it also moves while paused.")]
+        [Min(0f)] public float bobAmplitude = 0f;
+        [Tooltip("Bob speed in radians per second.")]
+        [Min(0f)] public float bobSpeed = 4f;
+
         /// <summary>Updates text, focus colors and position inside the overlay canvas.</summary>
         public void Present(string binding, bool focused, Vector2 canvasPosition)
         {
-            ((RectTransform)transform).anchoredPosition = canvasPosition;
-            string text = "[" + binding + "]";
+            float bob = bobAmplitude > 0f ? Mathf.Sin(Time.unscaledTime * bobSpeed) * bobAmplitude : 0f;
+            ((RectTransform)transform).anchoredPosition = canvasPosition + new Vector2(0f, bob);
+            string text = showBrackets ? "[" + binding + "]" : binding;
             if (label != null)
             {
                 if (label.text != text) label.text = text;
