@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 195f4db5df9d76c409e8d8efc3a75a2e
+guid: 2d44781cb05ef144cafb46d4d437151d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6120914730915384989
-    second: portrait_0
+      213: -7080057830974563910
+    second: px_white_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,12 +46,12 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 32
+  spritePixelsToUnits: 4
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -75,7 +75,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -152,13 +152,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: portrait_0
+      name: px_white_0
       rect:
         serializedVersion: 2
-        x: 8
-        y: 5
-        width: 32
-        height: 38
+        x: 0
+        y: 0
+        width: 4
+        height: 4
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -167,8 +167,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d9ecaac848bd1f450800000000000000
-      internalID: 6120914730915384989
+      spriteID: ab9d98b1ae49ebd90800000000000000
+      internalID: -7080057830974563910
       vertices: []
       indices: 
       edges: []
@@ -177,7 +177,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -187,7 +187,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      portrait_0: 6120914730915384989
+      px_white_0: -7080057830974563910
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

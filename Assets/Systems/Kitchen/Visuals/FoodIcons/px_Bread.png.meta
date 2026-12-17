@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 9be9f0d0d6c89b442abdc2b83ac763b6
+guid: a5edeca8af1d26747abcc820d128e0eb
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8305864763435986463
-    second: garlic_string_0
+      213: 6676676887980436617
+    second: px_Bread_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -152,13 +152,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: garlic_string_0
+      name: px_Bread_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1
-        width: 32
-        height: 45
+        x: 2
+        y: 4
+        width: 28
+        height: 22
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -167,8 +167,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1e1d6f60104abbc80800000000000000
-      internalID: -8305864763435986463
+      spriteID: 98c622c414258ac50800000000000000
+      internalID: 6676676887980436617
       vertices: []
       indices: 
       edges: []
@@ -187,7 +187,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      garlic_string_0: -8305864763435986463
+      px_Bread_0: 6676676887980436617
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -37,6 +37,8 @@ namespace CookingGame
         [Header("Carry")]
         [Tooltip("Optional. Surfaces where plates rest; with at least one, plates never lie on the floor.")]
         public KitchenCounter[] counters = Array.Empty<KitchenCounter>();
+        [Tooltip("Optional cooking stations, e.g. the oven. Their ingredients are added to the order pool.")]
+        public CookingStation[] stations = Array.Empty<CookingStation>();
         [Tooltip("Optional bin that empties the held plate or destroys the held ingredient.")]
         public TrashBin trashBin;
         [Tooltip("Optional carry rules. Empty keeps the original behaviour (plate on the floor, hands hold one thing).")]
@@ -103,6 +105,19 @@ namespace CookingGame
                         throw new InvalidOperationException("Dispenser " + dispenser.name + " needs a unique Target ID.");
                     assignments.Add(dispenser.targetId, definition.ingredientId);
                 }
+                foreach (var station in stations)
+                {
+                    if (station == null) continue;
+                    if (station.input == null || station.output == null || string.IsNullOrWhiteSpace(station.targetId))
+                        throw new InvalidOperationException("Station " + station.name + " needs a target ID, input and output ingredient.");
+                    foreach (var definition in new[] { station.input, station.output })
+                    {
+                        if (ingredients.TryGetValue(definition.ingredientId, out var known) && known != definition)
+                            throw new InvalidOperationException("Duplicate ingredient ID: " + definition.ingredientId);
+                        ingredients[definition.ingredientId] = definition;
+                    }
+                    station.Host = this;
+                }
                 dispenserAssignments = assignments;
                 Round = BuildRound();
                 worldRoot = new GameObject("World Items").transform;
@@ -126,7 +141,13 @@ namespace CookingGame
                 sandwich: sandwichTemplate != null ? sandwichTemplate.Build() : null, seed: seed,
                 submissionTargetId: submissionStation != null ? submissionStation.targetId : "submission",
                 service: serviceSettings != null ? serviceSettings.Build() : null,
-                rules: roundSettings != null ? roundSettings.Build() : null);
+                rules: roundSettings != null ? roundSettings.Build() : null,
+                extraRecipeIngredients: ActiveStationOutputs());
+            var stationConfigs = new List<StationConfig>();
+            foreach (var station in stations)
+                if (station != null && station.gameObject.activeInHierarchy)
+                    stationConfigs.Add(new StationConfig(station.targetId, station.input.ingredientId, station.output.ingredientId, station.cookSeconds));
+            if (stationConfigs.Count > 0) round.ConfigureStations(stationConfigs);
             var positions = new List<(float x, float y)>();
             foreach (var counter in counters)
                 if (counter != null && counter.gameObject.activeInHierarchy) positions.Add((counter.Position.x, counter.Position.y));
@@ -135,6 +156,14 @@ namespace CookingGame
             if (carrySettings != null || positions.Count > 0 || trashId != null)
                 round.ConfigureCarry(collects, positions, trashId);
             return round;
+        }
+
+        private List<string> ActiveStationOutputs()
+        {
+            var outputs = new List<string>();
+            foreach (var station in stations)
+                if (station != null && station.output != null && station.gameObject.activeInHierarchy) outputs.Add(station.output.ingredientId);
+            return outputs;
         }
 
         public void PauseRound() => Round?.Pause();

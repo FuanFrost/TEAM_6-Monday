@@ -160,6 +160,13 @@ namespace CookingGame
                     Consider(dispenser.targetId, dispenser.Position, (held is PlateItem ? "Add " : "Collect ") + dispenser.ingredient.displayName, dispenser.GetComponent<InteractionPromptAnchor>());
             }
 
+            foreach (var station in host.stations)
+            {
+                if (station == null || !station.isActiveAndEnabled) continue;
+                string verb = station.input != null && held is IngredientItem ? "Cook " + station.input.displayName : "Take " + (station.output != null ? station.output.displayName : "food");
+                Consider(station.targetId, station.Position, verb, station.GetComponent<InteractionPromptAnchor>());
+            }
+
             var trash = host.trashBin;
             if (trash != null && trash.isActiveAndEnabled)
                 Consider(trash.targetId, trash.Position, held is PlateItem ? "Empty plate" : "Throw away", trash.GetComponent<InteractionPromptAnchor>());

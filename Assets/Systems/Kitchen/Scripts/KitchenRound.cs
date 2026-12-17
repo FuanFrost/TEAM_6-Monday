@@ -84,6 +84,8 @@ namespace CookingGame
         public ReadOnlyCollection<KitchenOutcome> Outcomes { get; }
         public ReadOnlyCollection<KitchenCustomer> Customers { get; }
         public int PendingArrivals { get; }
+        /// <summary>Cooking stations (empty when the scene has none).</summary>
+        public ReadOnlyCollection<StationInfo> Stations { get; internal set; } = new List<StationInfo>().AsReadOnly();
         public long Score { get; }
         public int Streak { get; }
         /// <summary>Longest run of correct orders in a row during this round.</summary>
@@ -241,6 +243,7 @@ namespace CookingGame
                 }
                 TryActivateOrder();
             }
+            AdvanceStations(playableDelta);
             clock = end;
             RefreshPatience();
             PublishSnapshot(outcomes);
@@ -265,7 +268,7 @@ namespace CookingGame
         }
 
         /// <summary>Starts with empty hands, one empty plate in the world, and copies the scene's dispenser assignments.</summary>
-        public KitchenRound(IDictionary<string, string> dispenserIngredients, float plateSpawnX = 0f, float plateSpawnY = 0f, int maxPlateIngredients = 8, SandwichRecipeConfig sandwich = null, int seed = 0, string submissionTargetId = "submission", CustomerServiceConfig service = null, RoundRules rules = null)
+        public KitchenRound(IDictionary<string, string> dispenserIngredients, float plateSpawnX = 0f, float plateSpawnY = 0f, int maxPlateIngredients = 8, SandwichRecipeConfig sandwich = null, int seed = 0, string submissionTargetId = "submission", CustomerServiceConfig service = null, RoundRules rules = null, IEnumerable<string> extraRecipeIngredients = null)
         {
             if (dispenserIngredients == null)
                 throw new ArgumentNullException(nameof(dispenserIngredients));
@@ -299,7 +302,11 @@ namespace CookingGame
 
             if (sandwich != null)
             {
-                recipes = new SandwichRecipeGenerator(sandwich, dispensers.Values, plateCapacity, seed);
+                var recipePool = new List<string>(dispensers.Values);
+                if (extraRecipeIngredients != null)
+                    foreach (var extra in extraRecipeIngredients)
+                        if (!recipePool.Contains(extra)) recipePool.Add(extra);
+                recipes = new SandwichRecipeGenerator(sandwich, recipePool, plateCapacity, seed);
                 customers.Add(new KitchenCustomer("customer-" + (++nextCustomerId), 0, true));
                 // Reserve the remaining slots now so initial arrivals and replacements cannot overfill the line.
                 for (int i = 1; i < 5; i++)
@@ -321,6 +328,9 @@ namespace CookingGame
 
             if (targetId == submissionId)
                 return heldItem is PlateItem && activeOrder != null;
+
+            if (IsStation(targetId))
+                return PreviewStation(targetId);
 
             if (IsTrash(targetId))
                 return heldItem is IngredientItem || (heldItem is PlateItem trashPlate && !(trashPlate.Contents is EmptyPlateContents));
@@ -388,6 +398,9 @@ namespace CookingGame
                 PublishSnapshot(outcomes);
                 return true;
             }
+
+            if (IsStation(targetId))
+                return InteractStation(targetId);
 
             if (IsTrash(targetId))
             {
@@ -546,6 +559,7 @@ namespace CookingGame
             Snapshot = new KitchenSnapshot(heldItem, worldItems, activeOrder, outcomes ?? new List<KitchenOutcome>(),
                 customers, arrivalTimes.Count, score, streak, Multiplier, completedOrders, failedOrders, penaltyActive,
                 phase, (float)Math.Max(0, rules.DurationSeconds - clock), (float)countdownRemaining, lastReward, bestStreak);
+            Snapshot.Stations = BuildStationInfos().AsReadOnly();
             SnapshotChanged?.Invoke(Snapshot);
         }
     }
