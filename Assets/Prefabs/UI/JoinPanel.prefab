@@ -1542,6 +1542,8 @@ MonoBehaviour:
   slotPulses:
   - {fileID: 3811365566614595921}
   - {fileID: 445967044431364612}
+  titleText: {fileID: 8142921390487623090}
+  startButtonText: {fileID: 3300706918969607613}
   modeLabel: {fileID: 6292799469985499557}
   modeIcon: {fileID: 655480854540126434}
   needSecondControllerBadge: {fileID: 4233098924821893062}

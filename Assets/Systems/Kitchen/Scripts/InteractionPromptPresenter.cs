@@ -112,7 +112,7 @@ namespace CookingGame
                 return;
             // Overlay canvases use a null camera when converting screen coordinates to canvas coordinates.
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out var local);
-            view.Present(interaction.InteractBindingDisplay, true, local);
+            view.Present(interaction.InteractBindingDisplay, true, local, interaction.InteractBindingControl);
         }
 
         private void HidePrompt()

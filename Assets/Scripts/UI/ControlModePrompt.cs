@@ -33,6 +33,10 @@ namespace CookingGame
         [Tooltip("Optional: name text of each option, filled from the Join Settings asset.")]
         public TMP_Text[] optionNames = new TMP_Text[2];
 
+        private int pendingChoice = -1;
+        private int pendingChoiceFrame;
+        private Gamepad pendingPad;
+
         private void Awake()
         {
             // Already chosen in this run (for example coming back from a match): stay out of the way.
@@ -63,6 +67,14 @@ namespace CookingGame
 
             // Start on the mode that fits the connected controls: Detect when a gamepad is already plugged in,
             // otherwise the mode the player used last time. Enter on the keyboard keeps it.
+            pendingChoice = -1;
+            pendingPad = null;
+            SelectPreferredCard();
+        }
+
+        // The card that fits the connected controls: Detect when a gamepad is plugged in, otherwise the last used mode.
+        private void SelectPreferredCard()
+        {
             int saved = Gamepad.all.Count > 0 ? (int)KeyboardMode.DetectControllers : (int)ControlSettings.KeyboardMode;
             var first = saved >= 0 && saved < options.Length && options[saved] != null ? options[saved] : (options.Length > 0 ? options[0] : null);
             if (first != null && EventSystem.current != null) EventSystem.current.SetSelectedGameObject(first.gameObject);
@@ -78,11 +90,33 @@ namespace CookingGame
 
         private void Update()
         {
-            // Runs before the EventSystem: the press that detects a pad is used up here and never also clicks a card.
+            // The frame after a pad was detected, with the press already used up: now it is safe to show the menu.
+            if (pendingChoice >= 0 && Time.frameCount > pendingChoiceFrame)
+            {
+                Choose(pendingChoice);
+                return;
+            }
+
+            // Closing the Confirm controls screen with Back shows the title menu for a frame: keep it hidden while this is open.
+            if (hideWhileOpen != null && hideWhileOpen.activeSelf) hideWhileOpen.SetActive(false);
+
+            var events = EventSystem.current;
+            // The EventSystem's own first selection (the hidden Start button) must not win while the prompt is open.
+            if (pendingChoice < 0 && events != null
+                && (events.currentSelectedGameObject == null || !events.currentSelectedGameObject.transform.IsChildOf(transform)))
+                SelectPreferredCard();
+
+            // Runs before the EventSystem. The detecting press is used up in this frame: nothing is selected, so it cannot
+            // click a card, and the title menu (with Start) only appears next frame, so it cannot press Start either.
+            // (Nintendo's A is buttonEast and PlayStation's Cross is buttonSouth, so every face button counts.)
+            if (pendingChoice >= 0) return;
             foreach (var pad in Gamepad.all)
             {
                 if (!PressedThisFrame(pad)) continue;
-                Choose((int)KeyboardMode.DetectControllers);
+                pendingChoice = (int)KeyboardMode.DetectControllers;
+                pendingChoiceFrame = Time.frameCount;
+                pendingPad = pad;
+                if (events != null) events.SetSelectedGameObject(null);
                 return;
             }
         }
@@ -92,22 +126,19 @@ namespace CookingGame
             || pad.buttonNorth.wasPressedThisFrame || pad.startButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame
             || pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame;
 
-        /// <summary>Saves the picked mode (0 = Keyboard 2, 1 = Detect controllers) and shows the title menu.</summary>
+        /// <summary>
+        /// Saves the picked mode (0 = Keyboard 2, 1 = Detect controllers) and opens the Confirm controls screen. The title
+        /// menu appears once the controls are confirmed; Back there returns here.
+        /// </summary>
         public void Choose(int mode)
         {
             if (!System.Enum.IsDefined(typeof(KeyboardMode), mode)) return;
             ControlSettings.ConfirmChoice((KeyboardMode)mode);
-            if (hideWhileOpen != null) hideWhileOpen.SetActive(true);
+            var pad = pendingPad;
+            pendingChoice = -1;
+            pendingPad = null;
             gameObject.SetActive(false);
-            // Selecting Start in this very frame would let the same press also press Start: wait one frame.
-            if (selectAfter != null) selectAfter.StartCoroutine(SelectAfterNextFrame()); // run on the menu button: this panel is switched off just above
-        }
-
-        private System.Collections.IEnumerator SelectAfterNextFrame()
-        {
-            yield return null;
-            if (selectAfter != null && EventSystem.current != null && selectAfter.gameObject.activeInHierarchy)
-                EventSystem.current.SetSelectedGameObject(selectAfter.gameObject);
+            PlayerJoinMenu.BeginConfirm(gameObject, selectAfter, pad);
         }
     }
 }

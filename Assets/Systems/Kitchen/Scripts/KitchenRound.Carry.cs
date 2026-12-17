@@ -9,6 +9,8 @@ namespace CookingGame
         public void ConfigureCoop(float plateX, float plateY)
         {
             plateTarget = 2;
+            secondPlateSpawnX = plateX;
+            secondPlateSpawnY = plateY;
             worldItems.Add(new WorldItem(new PlateItem("plate-" + (++nextPlateId)), plateX, plateY));
             PublishSnapshot();
         }
@@ -16,6 +18,7 @@ namespace CookingGame
         private readonly List<(float x, float y)> counters = new List<(float x, float y)>();
         private bool heldPlateCollects;
         private string trashId;
+        private float secondPlateSpawnX, secondPlateSpawnY;
 
         /// <summary>Counter distance below which a plate counts as occupying the counter, in world units.</summary>
         private const float CounterOccupiedRadius = 0.45f;
@@ -67,6 +70,12 @@ namespace CookingGame
         /// <summary>Where a new plate appears: the first free counter, otherwise the configured spawn point.</summary>
         private (float x, float y) FreeCounterOrSpawn()
         {
+            if (secondaryService != null)
+            {
+                float originX = actor == 1 ? secondPlateSpawnX : plateSpawnX;
+                float originY = actor == 1 ? secondPlateSpawnY : plateSpawnY;
+                if (TryFindFreeCounter(originX, originY, float.MaxValue, out float x, out float y)) return (x, y);
+            }
             foreach (var counter in counters)
                 if (!IsCounterOccupied(counter)) return counter;
             return (plateSpawnX, plateSpawnY);

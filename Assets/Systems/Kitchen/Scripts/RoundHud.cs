@@ -16,6 +16,8 @@ namespace CookingGame
         [Tooltip("Optional: player 2's score label. Only shown in two-player rounds.")]
         public TMP_Text scoreTextP2;
         public TMP_Text statusText;
+        [Tooltip("Optional authored row showing each cook's push binding in two-player rounds.")]
+        public TMP_Text pushHintText;
         [Tooltip("Obsolete: EndScreenPresenter now owns the end panel texts. Kept so existing scenes keep their reference.")]
         public TMP_Text endScoreText;
         [Tooltip("Optional: the HUD background. It grows by Two Player Extra Height while two people play, to fit the second score.")]
@@ -32,6 +34,7 @@ namespace CookingGame
         private long lastScore = long.MinValue;
         private long lastScoreP2 = long.MinValue;
         private float baseHeight = -1f;
+        private CoopPush pushOne, pushTwo;
 
         private void LateUpdate()
         {
@@ -48,6 +51,16 @@ namespace CookingGame
                 if (timerPulse != null) timerPulse.SetActive(low);
             }
             bool twoPlayers = CoopSession.Active;
+            if (pushHintText != null)
+            {
+                pushHintText.gameObject.SetActive(twoPlayers);
+                if (twoPlayers && host != null)
+                {
+                    if (pushOne == null && host.player != null) pushOne = host.player.GetComponent<CoopPush>();
+                    if (pushTwo == null && host.player2 != null) pushTwo = host.player2.GetComponent<CoopPush>();
+                    pushHintText.text = $"Push: P1 {pushOne?.BindingDisplay} / P2 {pushTwo?.BindingDisplay}";
+                }
+            }
             if (scoreTextP2 != null) scoreTextP2.gameObject.SetActive(twoPlayers);
             if (panel != null)
             {
@@ -80,8 +93,9 @@ namespace CookingGame
                 {
                     // The big 3-2-1 in CountdownPresenter replaces the "Get ready" text.
                     RoundPhase.Paused => "Paused",
-                    RoundPhase.Results => "Round complete",
-                    _ => string.Empty
+                    RoundPhase.Results => snapshot.TeamFailed ? "BOTH COOKS LOSE" : "Round complete",
+                    _ => snapshot.LostCustomerLimit > 0
+                        ? $"Lost customers {snapshot.LostCustomers}/{snapshot.LostCustomerLimit}" : string.Empty
                 };
             }
         }

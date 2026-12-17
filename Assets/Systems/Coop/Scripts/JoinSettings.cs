@@ -32,7 +32,7 @@ namespace CookingGame
 
         [Header("Join buttons")]
         [Tooltip("Gamepad buttons that join a player. East is Cancel and Start is Pause, so they are left out on purpose.")]
-        public GamepadButton[] gamepadButtons = { GamepadButton.South, GamepadButton.West, GamepadButton.North };
+        public GamepadButton[] gamepadButtons = { GamepadButton.South, GamepadButton.East, GamepadButton.West, GamepadButton.North };
 
         [Header("Colours")]
         public Color waitingColor = new Color(0.6f, 0.6f, 0.6f, 1f);
@@ -47,6 +47,12 @@ namespace CookingGame
         public Sprite pressToJoinIcon;
         [Tooltip("Shown when a second control is needed (Detect controllers with no gamepad).")]
         public Sprite needSecondControllerIcon;
+
+        [Header("Confirm controls screen")]
+        [Tooltip("Title of the join screen when it opens right after Choose controls.")]
+        public string confirmTitle = "CONFIRM CONTROLS";
+        [Tooltip("Text of its Start button there. One or two controls can confirm.")]
+        public string confirmButtonText = "CONFIRM";
 
         [Header("Mode cards")]
         public string keyboard2Name = "Keyboard 2";

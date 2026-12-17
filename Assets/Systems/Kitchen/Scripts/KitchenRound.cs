@@ -123,6 +123,13 @@ namespace CookingGame
         /// <summary>Scoring split by player: [0] is player 1, [1] is player 2. The plain Score/Streak/... above are player 1's.</summary>
         public ReadOnlyCollection<PlayerScore> Players { get; internal set; } = new List<PlayerScore>(new PlayerScore[2]).AsReadOnly();
         public PlayerScore ScoreFor(int player) => Players[player == 1 ? 1 : 0];
+        public ReadOnlyCollection<KitchenCustomer> SecondaryCustomers { get; internal set; } = new List<KitchenCustomer>().AsReadOnly();
+        public KitchenOrder SecondaryActiveOrder { get; internal set; }
+        public int LostCustomers { get; internal set; }
+        public int LostCustomerLimit { get; internal set; }
+        public bool TeamFailed { get; internal set; }
+        public IReadOnlyList<KitchenCustomer> CustomersAt(int lane) => lane == 1 ? SecondaryCustomers : Customers;
+        public KitchenOrder OrderAt(int lane) => lane == 1 ? SecondaryActiveOrder : ActiveOrder;
 
         internal KitchenSnapshot(IItem heldItem, List<WorldItem> worldItems, KitchenOrder activeOrder, List<KitchenOutcome> outcomes,
             List<KitchenCustomer> customers, int pendingArrivals, long score, int streak, int multiplier, int completedOrders, int failedOrders, bool penaltyActive,
@@ -164,19 +171,19 @@ namespace CookingGame
         private IItem heldItem { get => heldItems[actor]; set => heldItems[actor] = value; }
         private readonly int plateCapacity;
         private int nextItemId;
-        private KitchenOrder activeOrder;
-        private readonly string submissionId;
+        private KitchenOrder activeOrder { get => Service.Order; set => Service.Order = value; }
+        private string submissionId { get => Service.SubmissionId; set => Service.SubmissionId = value; }
         private readonly float plateSpawnX;
         private readonly float plateSpawnY;
         private int nextPlateId = 1;
         private long nextOutcomeSequence;
         private readonly CustomerServiceConfig serviceConfig;
         private readonly SandwichRecipeGenerator recipes;
-        private readonly List<KitchenCustomer> customers = new List<KitchenCustomer>();
-        private readonly List<double> arrivalTimes = new List<double>();
+        private List<KitchenCustomer> customers => Service.Customers;
+        private List<double> arrivalTimes => Service.Arrivals;
         private double clock;
-        private double orderDeadline;
-        private double activationTime;
+        private double orderDeadline { get => Service.Deadline; set => Service.Deadline = value; }
+        private double activationTime { get => Service.Activation; set => Service.Activation = value; }
         private int nextCustomerId;
         private int nextOrderId;
         // Per-player scoring (index 0 = player 1, index 1 = player 2). In one-player rounds only index 0 is used.
@@ -199,6 +206,14 @@ namespace CookingGame
 
         public bool CustomerArrived(string customerId)
         {
+            var previous = selectedService;
+            selectedService = LaneForCustomer(customerId);
+            try { return CustomerArrivedCore(customerId); }
+            finally { selectedService = previous; }
+        }
+
+        private bool CustomerArrivedCore(string customerId)
+        {
             if (!IsPlaying) return false;
             int index = customers.FindIndex(c => c.CustomerId == customerId && !c.IsDeparting && !c.Arrived);
             if (index < 0) return false;
@@ -210,6 +225,14 @@ namespace CookingGame
         }
 
         public bool CustomerDeparted(string customerId)
+        {
+            var previous = selectedService;
+            selectedService = LaneForCustomer(customerId);
+            try { return CustomerDepartedCore(customerId); }
+            finally { selectedService = previous; }
+        }
+
+        private bool CustomerDepartedCore(string customerId)
         {
             if (!IsPlaying) return false;
             int index = customers.FindIndex(c => c.CustomerId == customerId && c.IsDeparting);
@@ -231,51 +254,29 @@ namespace CookingGame
                 playableDelta -= consumed;
                 if (countdownRemaining > 0) { PublishSnapshot(); return true; }
                 phase = RoundPhase.Playing;
-                TryActivateOrder();
+                TryActivateAllOrders();
             }
             var outcomes = new List<KitchenOutcome>();
+            double startClock = clock;
             double end = Math.Min(rules.DurationSeconds, clock + playableDelta);
             // Process deadlines chronologically so one large tick agrees with several small ticks.
             while (true)
             {
-                double next = Math.Min(rules.DurationSeconds, activeOrder != null ? orderDeadline : double.PositiveInfinity);
-                foreach (double time in arrivalTimes) next = Math.Min(next, time);
-                if (activeOrder == null && customers.Exists(c => c.QueuePosition == 0 && c.Arrived))
-                    next = Math.Min(next, Math.Max(clock, activationTime));
+                double next = Math.Min(rules.DurationSeconds, NextServiceEvent());
                 if (next > end) break;
                 clock = next;
                 // Round deadline wins ties: cancel outstanding orders, never fail them at round end.
                 if (clock >= rules.DurationSeconds)
                 {
-                    phase = RoundPhase.Results;
-                    activeOrder = null;
-                    arrivalTimes.Clear();
-                    if (penaltyActive)
-                    {
-                        penaltyActive = false;
-                        outcomes.Add(new KitchenOutcome(++nextOutcomeSequence, KitchenOutcomeKind.PenaltyRestored, null));
-                    }
-                    outcomes.Add(new KitchenOutcome(++nextOutcomeSequence, KitchenOutcomeKind.RoundEnded, null));
+                    EndServiceRound(outcomes, false);
                     break;
                 }
-                if (activeOrder != null && orderDeadline <= clock)
-                {
-                    string orderId = activeOrder.OrderId;
-                    FinishOrder(false, -1);
-                    AddOrderOutcomes(outcomes, false, orderId, OrderFailureReason.Expiration);
-                }
-                for (int i = arrivalTimes.Count - 1; i >= 0; i--)
-                {
-                    if (arrivalTimes[i] > clock) continue;
-                    arrivalTimes.RemoveAt(i);
-                    int position = customers.FindAll(c => !c.IsDeparting).Count;
-                    customers.Add(new KitchenCustomer("customer-" + (++nextCustomerId), position, false));
-                }
-                TryActivateOrder();
+                ProcessServiceEvents(outcomes);
+                if (phase == RoundPhase.Results) break;
             }
-            AdvanceStations(playableDelta);
-            clock = end;
-            RefreshPatience();
+            AdvanceStations(Math.Max(0, (phase == RoundPhase.Results ? clock : end) - startClock));
+            if (phase != RoundPhase.Results) clock = end;
+            RefreshAllPatience();
             PublishSnapshot(outcomes);
             return true;
         }
@@ -357,9 +358,11 @@ namespace CookingGame
         public bool PreviewInteraction(string targetId, int player)
         {
             int previous = actor;
+            var previousService = selectedService;
+            selectedService = LaneForTarget(targetId);
             actor = player == 1 ? 1 : 0;
             try { return PreviewCore(targetId); }
-            finally { actor = previous; }
+            finally { actor = previous; selectedService = previousService; }
         }
 
         private bool PreviewCore(string targetId)
@@ -413,9 +416,11 @@ namespace CookingGame
         public bool Interact(string targetId, int player)
         {
             int previous = actor;
+            var previousService = selectedService;
+            selectedService = LaneForTarget(targetId);
             actor = player == 1 ? 1 : 0;
             try { return InteractCore(targetId); }
-            finally { actor = previous; }
+            finally { actor = previous; selectedService = previousService; }
         }
 
         private bool InteractCore(string targetId)
@@ -551,19 +556,19 @@ namespace CookingGame
             var front = customers.Find(c => c.QueuePosition == 0 && c.Arrived);
             if (front == null) return;
             activeOrder = new KitchenOrder("order-" + (++nextOrderId), recipes.Generate(), front.CustomerId,
-                serviceConfig.Patience, serviceConfig.Patience);
-            orderDeadline = clock + serviceConfig.Patience;
+                OrderPatience, OrderPatience);
+            orderDeadline = clock + OrderPatience;
         }
 
         private void RefreshPatience()
         {
             if (activeOrder == null) return;
             float remaining = (float)Math.Max(0, orderDeadline - clock);
-            float ratio = remaining / serviceConfig.Patience;
+            float ratio = remaining / OrderPatience;
             var mood = ratio <= serviceConfig.AngryThreshold ? CustomerMood.Angry
                 : ratio <= serviceConfig.NeutralThreshold ? CustomerMood.Neutral : CustomerMood.Happy;
             activeOrder = new KitchenOrder(activeOrder.OrderId, activeOrder.Recipe, activeOrder.CustomerId,
-                remaining, serviceConfig.Patience, mood);
+                remaining, OrderPatience, mood);
         }
 
         /// <summary>
@@ -577,13 +582,14 @@ namespace CookingGame
                 streaks[player]++;
                 if (streaks[player] > bestStreaks[player]) bestStreaks[player] = streaks[player];
                 completedOrders[player]++;
-                float patienceFraction = (float)Math.Max(0, (orderDeadline - clock) / serviceConfig.Patience);
+                float patienceFraction = (float)Math.Max(0, (orderDeadline - clock) / OrderPatience);
                 lastReward = rules.Scoring.Reward(streaks[player], patienceFraction);
                 scores[player] += lastReward;
                 lastRewards[player] = lastReward;
             }
             else
             {
+                lostCustomers++;
                 lastReward = 0;
                 for (int p = 0; p < 2; p++)
                 {
@@ -620,6 +626,8 @@ namespace CookingGame
                 penaltyActive = false;
                 outcomes.Add(new KitchenOutcome(++nextOutcomeSequence, KitchenOutcomeKind.PenaltyRestored, orderId));
             }
+            if (lostCustomerLimit > 0 && lostCustomers >= lostCustomerLimit)
+                EndServiceRound(outcomes, true);
         }
 
         private void PublishSnapshot(List<KitchenOutcome> outcomes = null)
@@ -629,9 +637,14 @@ namespace CookingGame
                 if (world.Item is PlateItem) plateCount++;
             if (plateCount != plateTarget)
                 throw new InvalidOperationException("A kitchen round must contain exactly " + plateTarget + " live plate(s).");
-            Snapshot = new KitchenSnapshot(heldItems[0], worldItems, activeOrder, outcomes ?? new List<KitchenOutcome>(),
-                customers, arrivalTimes.Count, scores[0], streaks[0], MultiplierFor(0), completedOrders[0], failedOrders[0], penaltyActive,
+            Snapshot = new KitchenSnapshot(heldItems[0], worldItems, primaryService.Order, outcomes ?? new List<KitchenOutcome>(),
+                primaryService.Customers, primaryService.Arrivals.Count, scores[0], streaks[0], MultiplierFor(0), completedOrders[0], failedOrders[0], penaltyActive,
                 phase, (float)Math.Max(0, rules.DurationSeconds - clock), (float)countdownRemaining, lastReward, bestStreaks[0]);
+            Snapshot.SecondaryActiveOrder = secondaryService?.Order;
+            Snapshot.SecondaryCustomers = new List<KitchenCustomer>(secondaryService?.Customers ?? new List<KitchenCustomer>()).AsReadOnly();
+            Snapshot.LostCustomers = lostCustomers;
+            Snapshot.LostCustomerLimit = lostCustomerLimit;
+            Snapshot.TeamFailed = teamFailed;
             Snapshot.HeldItem2 = heldItems[1];
             Snapshot.Players = new List<PlayerScore>
             {

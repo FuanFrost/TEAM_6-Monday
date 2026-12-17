@@ -170,6 +170,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.InteractPrompt
   background: {fileID: 3261310935745308897}
   label: {fileID: 737799636110740230}
+  bindingIcons: {fileID: 11400000, guid: 2ca577707f8e39e4895664ddfb5996bf, type: 2}
   focusedBackground: {r: 1, g: 1, b: 1, a: 1}
   nearbyBackground: {r: 1, g: 1, b: 1, a: 0.6}
   focusedText: {r: 0.17, g: 0.08, b: 0.09, a: 1}

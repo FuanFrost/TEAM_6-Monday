@@ -136,6 +136,17 @@ namespace Platformer
 		private InputAction _dash;
 		private bool _waitForBindingRelease;
 		private InputActionAsset _actionsOverride;
+		private float _pushedUntil;
+
+		/// <summary>Temporarily yields movement to a shove without dropping held items or changing controls.</summary>
+		public void ReceivePush(Vector2 velocity, float stunSeconds)
+		{
+			if (RB == null || IsDashing || CookingGame.GameplayPause.IsFrozen) return;
+			_pushedUntil = Time.time + Mathf.Max(0f, stunSeconds);
+			LastPressedJumpTime = LastPressedDashTime = 0f;
+			SetGravityScale(Data.gravityScale);
+			RB.linearVelocity = velocity;
+		}
 
 		/// <summary>Reads a private copy of the controls (the second player's keys). Call before this component wakes up.</summary>
 		public void UseActions(InputActionAsset actions) { _actionsOverride = actions; }
@@ -275,6 +286,7 @@ namespace Platformer
 		private void Update()
 		{
 			RestorePlatformCollisions(false);
+			if (Time.time < _pushedUntil) return;
 			if (_waitForBindingRelease && !_move.IsPressed() && !_jump.IsPressed() && !_dash.IsPressed())
 				_waitForBindingRelease = false;
 			//==================================================================================
@@ -488,6 +500,7 @@ namespace Platformer
 		// Jump impulses and the dash coroutine also change velocity; review both paths when tuning movement.
 		private void FixedUpdate()
 		{
+			if (Time.time < _pushedUntil) return;
 			if (!IsDashing)
 			{
 				if (IsWallJumping)

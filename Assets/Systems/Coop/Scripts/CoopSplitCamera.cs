@@ -96,9 +96,10 @@ namespace CookingGame
             float halfHeight = baseOrtho * atZoom;
             float halfWidth = halfHeight * primaryCamera.aspect;
             float along = float.MaxValue;
-            if (Mathf.Abs(SplitDirection.x) > 0.0001f) along = Mathf.Min(along, halfWidth / Mathf.Abs(SplitDirection.x));
-            if (Mathf.Abs(SplitDirection.y) > 0.0001f) along = Mathf.Min(along, halfHeight / Mathf.Abs(SplitDirection.y));
-            return 2f * along * settings.maxScreenFraction;
+            // The vertical reach is shorter: the HUD covers the top and bottom, so a cook above the other must not hide under it.
+            if (Mathf.Abs(SplitDirection.x) > 0.0001f) along = Mathf.Min(along, halfWidth * settings.maxScreenFraction / Mathf.Abs(SplitDirection.x));
+            if (Mathf.Abs(SplitDirection.y) > 0.0001f) along = Mathf.Min(along, halfHeight * settings.maxScreenFractionVertical / Mathf.Abs(SplitDirection.y));
+            return 2f * along;
         }
 
         private float ZoomToFit(float distance)
@@ -127,7 +128,9 @@ namespace CookingGame
 
             // Each camera sits on the middle point, pushed apart only by the part the current zoom cannot cover.
             float covered = DistanceCovered(zoom);
-            Vector2 targetOffset = canSplit && IsSplit ? SplitDirection * Mathf.Max(0f, distance * 0.5f - covered * 0.5f) : Vector2.zero;
+            // A split camera only contributes half its image. Keep cooks and their nearby order bubbles inside that half.
+            float usableCoverage = IsSplit && !merging ? covered * 0.5f * settings.splitViewSafety : covered;
+            Vector2 targetOffset = canSplit && IsSplit ? SplitDirection * Mathf.Max(0f, distance * 0.5f - usableCoverage * 0.5f) : Vector2.zero;
             Vector2 targetMid = (p1 + p2) * 0.5f + Vector2.up * settings.verticalOffset;
             if (!initialised)
             {
@@ -154,6 +157,7 @@ namespace CookingGame
             if (cameraBounds != null)
             {
                 Bounds b = cameraBounds.bounds;
+                b.min = new Vector3(b.min.x - settings.leftCameraMargin, b.min.y, b.min.z);
                 float halfW = ortho * aspect;
                 center.x = b.size.x <= halfW * 2f ? b.center.x : Mathf.Clamp(center.x, b.min.x + halfW, b.max.x - halfW);
                 center.y = b.size.y <= ortho * 2f ? b.center.y : Mathf.Clamp(center.y, b.min.y + ortho, b.max.y - ortho);

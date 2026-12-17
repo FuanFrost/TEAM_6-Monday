@@ -12,6 +12,8 @@ namespace CookingGame
         public Transform[] queueAnchors = Array.Empty<Transform>();
         public Transform spawnAnchor;
         public Transform exitAnchor;
+        [Tooltip("0 for the original window, 1 for the opposite-side window.")]
+        [Range(0, 1)] public int serviceLane;
         private readonly Dictionary<string, CustomerPresentation> views = new Dictionary<string, CustomerPresentation>();
         private readonly Dictionary<CustomerPresentation, CustomerPresentation.AppearancePool> appearancePools = new Dictionary<CustomerPresentation, CustomerPresentation.AppearancePool>();
         private bool initialized;
@@ -68,11 +70,11 @@ namespace CookingGame
         public void Present(KitchenRoundHost host, float deltaTime)
         {
             var snapshot = host.Round.Snapshot;
-            if (appearanceRandom == null) appearanceRandom = new System.Random(host.seed);
+            if (appearanceRandom == null) appearanceRandom = new System.Random(host.seed + serviceLane);
             var live = new HashSet<string>();
             var arrivals = new List<string>();
             var departures = new List<string>();
-            foreach (var customer in snapshot.Customers)
+            foreach (var customer in snapshot.CustomersAt(serviceLane))
             {
                 live.Add(customer.CustomerId);
                 if (!views.TryGetValue(customer.CustomerId, out var view))
@@ -91,7 +93,7 @@ namespace CookingGame
                     views.Add(customer.CustomerId, view);
                 }
                 Vector3 destination = customer.IsDeparting ? exitAnchor.position : queueAnchors[customer.QueuePosition].position;
-                bool arrived = view.Present(customer, snapshot.ActiveOrder, destination, host, deltaTime);
+                bool arrived = view.Present(customer, snapshot.OrderAt(serviceLane), destination, host, deltaTime);
                 if (deltaTime > 0f && arrived)
                 {
                     if (customer.IsDeparting) departures.Add(customer.CustomerId);

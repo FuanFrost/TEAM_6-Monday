@@ -37,6 +37,9 @@ namespace CookingGame
         public void PresentRecipe(IReadOnlyList<string> ingredientIds, KitchenRoundHost host)
         {
             host.PresentPlate(GetComponent<SpriteRenderer>());
+            // Recipe plates sit above the order bubble; world and carried plates stay behind the cooks.
+            var group = GetComponent<UnityEngine.Rendering.SortingGroup>();
+            if (group != null) group.sortingOrder = 40;
             PresentContents(ingredientIds, host, 40);
         }
 

@@ -65,8 +65,31 @@ namespace CookingGame
         private readonly List<TargetPreview> nearbyTargets = new List<TargetPreview>();
         public IReadOnlyList<TargetPreview> NearbyTargets => nearbyTargets;
         public string FocusedTargetId => focusedId;
-        // Show the current keyboard binding, including overrides, rather than combining keyboard and gamepad names.
-        public string InteractBindingDisplay => interact != null ? interact.GetBindingDisplayString(group: "Keyboard&Mouse") : "";
+        private InputDevice lastInputDevice;
+
+        /// <summary>The resolved interaction control for this cook, including current binding overrides.</summary>
+        public InputControl InteractBindingControl
+        {
+            get
+            {
+                if (interact == null) return null;
+                bool assigned = CoopSession.Active && PlayerJoin.IsFilled(playerIndex);
+                var preferred = assigned ? PlayerJoin.DeviceOf(playerIndex) : lastInputDevice ?? Keyboard.current;
+                foreach (var control in interact.controls)
+                    if (control.device == preferred) return control;
+                return !assigned && interact.controls.Count > 0 ? interact.controls[0] : null;
+            }
+        }
+
+        public string InteractBindingDisplay
+        {
+            get
+            {
+                var control = InteractBindingControl;
+                int index = control != null ? interact.GetBindingIndexForControl(control) : -1;
+                return index >= 0 ? interact.GetBindingDisplayString(index) : "";
+            }
+        }
         public bool PromptsAvailable => showPrompts && Available && !suppressUntilReleased;
 
         private PlayerMovement movement;
@@ -109,6 +132,7 @@ namespace CookingGame
         private void OnDisable()
         {
             InputSystem.onActionChange -= OnActionChange;
+            lastInputDevice = null;
             if (enabledInteract) interact?.Disable();
             if (enabledDrop) drop?.Disable();
             enabledInteract = enabledDrop = false;
@@ -122,6 +146,9 @@ namespace CookingGame
         {
             if (change == InputActionChange.BoundControlsChanged)
                 suppressUntilReleased = true;
+            if (change == InputActionChange.ActionPerformed && changed is InputAction action
+                && action.actionMap == interact?.actionMap)
+                lastInputDevice = action.activeControl?.device;
         }
 
         private void OnApplicationFocus(bool focused)
@@ -186,6 +213,9 @@ namespace CookingGame
             var submission = host.submissionStation;
             if (submission != null && submission.isActiveAndEnabled)
                 Consider(submission.targetId, submission.Position, "Serve plate", submission.GetComponent<InteractionPromptAnchor>());
+            var secondSubmission = host.submissionStation2;
+            if (secondSubmission != null && secondSubmission.isActiveAndEnabled)
+                Consider(secondSubmission.targetId, secondSubmission.Position, "Serve plate", secondSubmission.GetComponent<InteractionPromptAnchor>());
 
             foreach (var world in host.Round.Snapshot.WorldItems)
             {

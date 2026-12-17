@@ -36,6 +36,12 @@ namespace CookingGame
         [Tooltip("Optional: the empty slot's icon breathes while it waits for a control.")]
         public UIPulse[] slotPulses = new UIPulse[2];
 
+        [Header("Confirm controls screen (optional)")]
+        [Tooltip("Title text; it reads JoinSettings.confirmTitle on the Confirm controls screen.")]
+        public TMP_Text titleText;
+        [Tooltip("Start button text; it reads JoinSettings.confirmButtonText on the Confirm controls screen.")]
+        public TMP_Text startButtonText;
+
         [Header("Mode strip")]
         public TMP_Text modeLabel;
         public Image modeIcon;
@@ -50,15 +56,83 @@ namespace CookingGame
         /// <summary>True in the frame a control joined, so the same press does not also click a button.</summary>
         public static bool JoinedThisFrame => lastJoinFrame == Time.frameCount;
 
+        /// <summary>
+        /// True while the join screen works as the Confirm controls screen opened from Choose controls: one or two
+        /// controls may confirm, and confirming goes to the title menu instead of starting a match.
+        /// </summary>
+        public static bool ConfirmFlow { get; private set; }
+        /// <summary>True once the controls were confirmed in this run; 2 Players then starts with them straight away.</summary>
+        public static bool ConfirmedThisRun { get; private set; }
+
+        private static GameObject returnOnCancel;
+        private static Selectable selectWhenSolo;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            ConfirmFlow = false;
+            ConfirmedThisRun = false;
+            returnOnCancel = null;
+            selectWhenSolo = null;
+            lastJoinFrame = -1;
+        }
+
+        /// <summary>
+        /// Opens the join screen as the Confirm controls screen. <paramref name="firstPad"/> (the pad that was pressed on
+        /// Choose controls, if any) is already Player 1. Cancelling shows <paramref name="cancelTo"/> again; confirming
+        /// with one control selects <paramref name="soloButton"/> on the title menu.
+        /// </summary>
+        public static void BeginConfirm(GameObject cancelTo, Selectable soloButton, Gamepad firstPad)
+        {
+            var menu = FindFirstObjectByType<PlayerJoinMenu>(FindObjectsInactive.Include);
+            SubPanel panel = null;
+            if (menu != null)
+                foreach (var candidate in FindObjectsByType<SubPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (candidate.panel == menu.gameObject) { panel = candidate; break; }
+            if (menu == null || panel == null)
+            {
+                Debug.LogWarning("No join screen to confirm the controls; going straight to the title menu.");
+                if (soloButton != null) soloButton.transform.root.gameObject.SetActive(true);
+                return;
+            }
+
+            ConfirmFlow = true;
+            returnOnCancel = cancelTo;
+            selectWhenSolo = soloButton;
+            PlayerJoin.Clear();
+            if (firstPad != null) PlayerJoin.Join(ControlScheme.Gamepad, firstPad);
+            lastJoinFrame = Time.frameCount; // the press that chose the mode must not also press a button here
+            panel.Open();
+        }
+
         private bool dirty = true;
+        private string normalTitle, normalStartText;
         private int selectStartFrame = -1;
         private int restoreSelectionFrame = -1;
         private GameObject selectionToRestore;
 
+        private void Awake()
+        {
+            if (titleText != null) normalTitle = titleText.text;
+            if (startButtonText != null) normalStartText = startButtonText.text;
+            if (startButton != null) startButton.onClick.AddListener(OnStartClicked);
+        }
+
         private void OnEnable()
         {
             if (settings != null) settings.ApplyDefaults();
-            PlayerJoin.Clear();
+            // A confirmed control may have been unplugged while the title menu was open.
+            PlayerJoin.ReleaseUnplugged();
+            if (!ConfirmFlow && ConfirmedThisRun && PlayerJoin.Ready)
+            {
+                // 2 Players after the controls were confirmed for two: no need to join again.
+                StartConfirmedMatch();
+                return;
+            }
+            // Keep confirmed controls (one player confirmed: they wait here for the second); otherwise start over.
+            if (!ConfirmFlow && !ConfirmedThisRun) PlayerJoin.Clear();
+            ApplyScreenTexts();
+            if (ConfirmFlow && PlayerJoin.AnyJoined) selectStartFrame = Time.frameCount + 1;
             PlayerJoin.Changed += MarkDirty;
             ControlSettings.Changed += OnModeChanged;
             InputSystem.onDeviceChange += OnDeviceChange;
@@ -71,17 +145,70 @@ namespace CookingGame
             PlayerJoin.Changed -= MarkDirty;
             ControlSettings.Changed -= OnModeChanged;
             InputSystem.onDeviceChange -= OnDeviceChange;
+            if (ConfirmFlow)
+            {
+                // Closed without confirming (Back or Cancel): forget the controls and go back to Choose controls.
+                ConfirmFlow = false;
+                PlayerJoin.Clear();
+                if (returnOnCancel != null && returnOnCancel.scene.isLoaded) returnOnCancel.SetActive(true);
+            }
             // The slots are kept on purpose: Start loads the game and needs them. Back clears them (see Back).
         }
 
         /// <summary>Wired to the join screen's Back button: forget the controls and close.</summary>
         public void Back() => PlayerJoin.Clear();
 
-        /// <summary>Wired to the mode stepper's left/right buttons.</summary>
-        public void NextMode() => ControlSettings.KeyboardMode = ControlSettings.KeyboardMode == KeyboardMode.Keyboard2
-            ? KeyboardMode.DetectControllers : KeyboardMode.Keyboard2;
+        /// <summary>
+        /// Wired to the mode stepper's left/right buttons. Ignored once a control has joined: changing the mode clears the
+        /// slots, and a joined pad pressing its confirm button on the selected stepper would throw everyone out. Back first.
+        /// </summary>
+        public void NextMode()
+        {
+            if (PlayerJoin.AnyJoined) return;
+            ControlSettings.KeyboardMode = ControlSettings.KeyboardMode == KeyboardMode.Keyboard2
+                ? KeyboardMode.DetectControllers : KeyboardMode.Keyboard2;
+        }
 
         private void MarkDirty() => dirty = true;
+
+        private void ApplyScreenTexts()
+        {
+            if (settings == null) return;
+            if (titleText != null) titleText.text = ConfirmFlow ? settings.confirmTitle : normalTitle;
+            if (startButtonText != null) startButtonText.text = ConfirmFlow ? settings.confirmButtonText : normalStartText;
+        }
+
+        // The persistent GameLoader call on the same button ignores the press while ConfirmFlow is on.
+        private void OnStartClicked()
+        {
+            if (ConfirmFlow && PlayerJoin.AnyJoined) Confirm();
+        }
+
+        private void Confirm()
+        {
+            ConfirmFlow = false; // cleared first, so closing the panel is not taken as a cancel
+            ConfirmedThisRun = true;
+            bool two = PlayerJoin.Ready;
+            foreach (var panel in FindObjectsByType<SubPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (panel.panel == gameObject) { panel.Close(); break; } // gives focus to 2 Players
+            ApplyScreenTexts();
+            // One control: 1 Player is the likely next step, so it gets the focus (a frame later, so this press cannot click it).
+            if (!two && selectWhenSolo != null) selectWhenSolo.StartCoroutine(SelectNextFrame(selectWhenSolo));
+        }
+
+        private static System.Collections.IEnumerator SelectNextFrame(Selectable target)
+        {
+            yield return null;
+            if (target != null && target.gameObject.activeInHierarchy && EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(target.gameObject);
+        }
+
+        private static void StartConfirmedMatch()
+        {
+            CoopSession.Choose(true);
+            GameplayPause.ResetAll();
+            UnityEngine.SceneManagement.SceneManager.LoadScene("LayoutScene");
+        }
 
         private void OnModeChanged()
         {
@@ -104,6 +231,11 @@ namespace CookingGame
             PlayerJoin.ReleaseUnplugged();
 
             if (!PlayerJoin.Ready) PollJoin();
+
+            // On the Confirm controls screen + / Options on a joined pad confirms at once.
+            if (ConfirmFlow && PlayerJoin.AnyJoined && !JoinedThisFrame)
+                foreach (var pad in Gamepad.all)
+                    if (pad.startButton.wasPressedThisFrame && PlayerJoin.Contains(ControlScheme.Gamepad, pad)) { Confirm(); return; }
 
             if (dirty) Refresh();
         }
@@ -159,7 +291,7 @@ namespace CookingGame
             SwallowJoinPress();
             // Jump to Start once both are in (a later frame, so this press cannot also press Start). Keyboard players
             // get it too, so Enter starts the match without having to find the button.
-            if (PlayerJoin.Ready) selectStartFrame = Time.frameCount + 1;
+            if (PlayerJoin.Ready || ConfirmFlow) selectStartFrame = Time.frameCount + 1;
         }
 
         // The press that joins a control must not also press the selected button. The selection is cleared for this
@@ -236,7 +368,7 @@ namespace CookingGame
             if (startButton != null)
             {
                 // Detect controllers with no gamepad can never have two controls, so Start is locked by the slots as well.
-                startButton.interactable = PlayerJoin.Ready;
+                startButton.interactable = ConfirmFlow ? PlayerJoin.AnyJoined : PlayerJoin.Ready;
             }
         }
 

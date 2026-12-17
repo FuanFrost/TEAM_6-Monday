@@ -86,14 +86,16 @@ namespace CookingGame
             string title = p1.Score > p2.Score ? (settings != null ? settings.player1WinsTitle : "PLAYER 1 WINS!")
                 : p2.Score > p1.Score ? (settings != null ? settings.player2WinsTitle : "PLAYER 2 WINS!")
                 : (settings != null ? settings.drawTitle : "DRAW!");
+            if (snapshot.TeamFailed) title = settings != null ? settings.failTitle : "BOTH COOKS LOSE!";
 
             if (titleText != null) titleText.text = title;
-            ShowWinningLine(p1.Score != p2.Score);
+            ShowWinningLine(!snapshot.TeamFailed && p1.Score != p2.Score);
             if (scoreText != null) scoreText.text = $"P1  {p1.Score}   -   P2  {p2.Score}";
             if (servedText != null) servedText.text = $"Orders served: {p1.CompletedOrders} - {p2.CompletedOrders}";
             if (failedText != null) failedText.text = $"Orders failed: {p1.FailedOrders} - {p2.FailedOrders}";
             if (streakText != null) streakText.text = $"Best streak: {p1.BestStreak} - {p2.BestStreak}";
-            if (bestScoreText != null) bestScoreText.text = string.Empty;
+            if (bestScoreText != null) bestScoreText.text = snapshot.LostCustomerLimit > 0
+                ? $"Customers lost: {snapshot.LostCustomers}/{snapshot.LostCustomerLimit}" : string.Empty;
             if (newBestBadge != null) newBestBadge.SetActive(false);
         }
     }

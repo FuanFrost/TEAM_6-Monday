@@ -13,6 +13,18 @@ MonoBehaviour:
   m_Name: EndScreenSettings
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.EndScreenSettings
   timeUpTitle: TIME'S UP!
-  failTitle: GAME OVER
+  failTitle: BOTH COOKS LOSE!
+  player1WinsTitle: PLAYER 1 WINS!
+  player2WinsTitle: PLAYER 2 WINS!
+  drawTitle: DRAW!
+  winningLines:
+  - That's how ya serve.
+  - Watch out I'm coming hot.
+  - Let me COOK.
+  - Just a flash in the pan.
+  - Bon appetit.
+  - Are you hungry for more?
+  - That was eggcellent.
+  - When I cook it's well done.
   newBestLabel: NEW BEST!
   bestScoreKey: HeartyHarvey.BestScore

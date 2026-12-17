@@ -18,6 +18,9 @@ public class GameLoader : MonoBehaviour
     /// <summary>Join screen Start button: two cooks, each with the control they joined with.</summary>
     public void StartJoinedCoopPressed()
     {
+        // On the Confirm controls screen the same button only confirms (PlayerJoinMenu handles it).
+        if (CookingGame.PlayerJoinMenu.ConfirmFlow) return;
+        CookingGame.PlayerJoin.ReleaseUnplugged();
         if (!CookingGame.PlayerJoin.Ready) return;
         CookingGame.CoopSession.Choose(true);
         CookingGame.GameplayPause.ResetAll();

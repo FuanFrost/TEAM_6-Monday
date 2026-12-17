@@ -22,6 +22,8 @@ namespace CookingGame
         public FollowerPresentation follower2;
         [Tooltip("Where Player 2's plate rests at round start. Leave empty to place it beside the first plate.")]
         public Transform plateSpawn2;
+        [Tooltip("Optional first cook plate position for two-window rounds. Solo keeps Plate Spawn.")]
+        public Transform plateSpawnCoop;
         public bool CoopActive { get; private set; }
         [Tooltip("Boxes registered for this session. Add each usable box once. Boxes omitted from this list cannot supply ingredients. The list is read at startup; restart Play Mode after editing it.")]
         public IngredientDispenser[] dispensers = Array.Empty<IngredientDispenser>();
@@ -42,6 +44,10 @@ namespace CookingGame
         public SandwichTemplate sandwichTemplate;
         public int seed = 42;
         public SubmissionStation submissionStation;
+        [Tooltip("Optional opposite-side serving window, active only in two-player rounds.")]
+        public SubmissionStation submissionStation2;
+        public CustomerLinePresentation customerLine2;
+        public CoopSettings coopSettings;
         [Header("Carry")]
         [Tooltip("Optional. Surfaces where plates rest; with at least one, plates never lie on the floor.")]
         public KitchenCounter[] counters = Array.Empty<KitchenCounter>();
@@ -129,6 +135,12 @@ namespace CookingGame
                     station.Host = this;
                 }
                 CoopActive = player2 != null && follower2 != null && player2.gameObject.activeInHierarchy;
+                if (submissionStation2 != null) submissionStation2.gameObject.SetActive(CoopActive);
+                if (customerLine2 != null)
+                {
+                    customerLine2.gameObject.SetActive(CoopActive);
+                    if (CoopActive) customerLine2.ValidateConfiguration();
+                }
                 dispenserAssignments = assignments;
                 Round = BuildRound();
                 worldRoot = new GameObject("World Items").transform;
@@ -148,8 +160,9 @@ namespace CookingGame
 
         private KitchenRound BuildRound()
         {
+            var firstPlateSpawn = CoopActive && plateSpawnCoop != null ? plateSpawnCoop : plateSpawn;
             var round = new KitchenRound(dispenserAssignments,
-                plateSpawn != null ? plateSpawn.position.x : 0f, plateSpawn != null ? plateSpawn.position.y : 0f,
+                firstPlateSpawn != null ? firstPlateSpawn.position.x : 0f, firstPlateSpawn != null ? firstPlateSpawn.position.y : 0f,
                 sandwich: sandwichTemplate != null ? sandwichTemplate.Build() : null, seed: seed,
                 submissionTargetId: submissionStation != null ? submissionStation.targetId : "submission",
                 service: serviceSettings != null ? serviceSettings.Build() : null,
@@ -172,6 +185,8 @@ namespace CookingGame
                 Vector2 second = plateSpawn2 != null ? (Vector2)plateSpawn2.position
                     : (plateSpawn != null ? (Vector2)plateSpawn.position : Vector2.zero) + Vector2.right * 1.5f;
                 round.ConfigureCoop(second.x, second.y);
+                if (submissionStation2 != null && customerLine2 != null && coopSettings != null)
+                    round.ConfigureSecondService(submissionStation2.targetId, coopSettings.lostCustomerLimit, coopSettings.twoWindowPatienceMultiplier);
             }
             return round;
         }
@@ -214,6 +229,7 @@ namespace CookingGame
                 lastFollower2Count = -1;
             }
             if (customerLine != null) customerLine.ResetPresentation();
+            if (customerLine2 != null) customerLine2.ResetPresentation();
             Round = next;
             if (isActiveAndEnabled) Round.SnapshotChanged += SyncInputPenalty;
             SyncInputPenalty(Round.Snapshot);
@@ -375,6 +391,7 @@ namespace CookingGame
             if (scoreboard != null) scoreboard.Present(snapshot);
             float gameplayDelta = Round.IsPlaying ? Time.deltaTime : 0f;
             if (customerLine != null) customerLine.Present(this, gameplayDelta);
+            if (CoopActive && customerLine2 != null) customerLine2.Present(this, gameplayDelta);
             if (presentedSnapshot != snapshot)
             {
                 var removed = new List<string>();
