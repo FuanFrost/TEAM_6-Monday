@@ -28,6 +28,8 @@ namespace CookingGame
         public LayerMask dropObstacles = ~0;
         [Tooltip("Shows target prompts, held-item information and blocked-action feedback. Turn off to hide this UI without disabling collection or dropping.")]
         public bool showPrompts = true;
+        [Tooltip("Draws the plain debug text box (held item and blocked-action message) in the top-left corner. Off by default: it overlaps the HUD and is only meant for development.")]
+        public bool showDebugOverlay = false;
 
         /// <summary>One eligible target with its distance and presentation data for the current frame.</summary>
         public readonly struct TargetPreview
@@ -253,7 +255,7 @@ namespace CookingGame
 
         private void OnGUI()
         {
-            if (!showPrompts || host == null || host.Round == null || interact == null || drop == null)
+            if (!showDebugOverlay || !showPrompts || host == null || host.Round == null || interact == null || drop == null)
                 return;
             string dropKey = drop.GetBindingDisplayString();
             var held = host.Round.Snapshot.HeldItem;

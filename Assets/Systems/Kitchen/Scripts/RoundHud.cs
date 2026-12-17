@@ -39,7 +39,7 @@ namespace CookingGame
             {
                 statusText.text = snapshot.Phase switch
                 {
-                    RoundPhase.Countdown => $"Get ready: {Math.Ceiling(snapshot.CountdownSeconds)}",
+                    // The big 3-2-1 in CountdownPresenter replaces the "Get ready" text.
                     RoundPhase.Paused => "Paused",
                     RoundPhase.Results => "Round complete",
                     _ => string.Empty
