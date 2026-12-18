@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.IngredientDefinition
   ingredientId: orange
   displayName: Orange
-  worldSprite: {fileID: 5037574179212863711, guid: ff73ed99923c3631cac52d20418a8fce, type: 3}
+  worldSprite: {fileID: 4121880872312635667, guid: 4513cd089a906f4ac92a856b0fdfbc03, type: 3}
   followerSprite: {fileID: 0}
   worldSize: 0.55
   tint: {r: 1, g: 1, b: 1, a: 1}

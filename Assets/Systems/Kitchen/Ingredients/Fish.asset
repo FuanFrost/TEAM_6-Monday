@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.IngredientDefinition
   ingredientId: fish
   displayName: Fish
-  worldSprite: {fileID: -3056292025731923916, guid: 30eca241d3836fb349d9a454250a6cbd, type: 3}
+  worldSprite: {fileID: -1915776564401465818, guid: 22bd5acb0c62835e8a341a81bf482321, type: 3}
   followerSprite: {fileID: 0}
   worldSize: 0.55
   tint: {r: 1, g: 1, b: 1, a: 1}

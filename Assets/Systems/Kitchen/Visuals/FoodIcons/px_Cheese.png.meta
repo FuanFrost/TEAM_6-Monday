@@ -3,8 +3,8 @@ guid: 761767a4cb7eec857b8d10078876e2de
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3118425930348388209
-    second: px_cheese_0
+      213: 6797083952328336151
+    second: px_Cheese_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: px_cheese_0
+      name: px_Cheese_0
       rect:
         serializedVersion: 2
-        x: 99
-        y: 149
-        width: 452
-        height: 352
+        x: 0
+        y: 0
+        width: 32
+        height: 32
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f80a733732029b4d0800000000000000
-      internalID: -3118425930348388209
+      spriteID: 713e90797d7145e50800000000000000
+      internalID: 6797083952328336151
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      px_cheese_0: -3118425930348388209
+      px_Cheese_0: 6797083952328336151
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

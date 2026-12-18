@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.IngredientDefinition
   ingredientId: cheese
   displayName: Cheese
-  worldSprite: {fileID: -3118425930348388209, guid: 761767a4cb7eec857b8d10078876e2de, type: 3}
+  worldSprite: {fileID: 6797083952328336151, guid: 761767a4cb7eec857b8d10078876e2de, type: 3}
   followerSprite: {fileID: 0}
   worldSize: 0.55
   tint: {r: 1, g: 1, b: 1, a: 1}

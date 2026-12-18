@@ -1010,7 +1010,6 @@ Transform:
   m_Children:
   - {fileID: 569104089}
   - {fileID: 1960269833}
-  - {fileID: 2047066033}
   m_Father: {fileID: 1727874989}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &124708528
@@ -4133,9 +4132,25 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
+      propertyPath: m_Size.x
+      value: 4.02
+      objectReference: {fileID: 0}
+    - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
+      propertyPath: m_Size.y
+      value: 4.51
+      objectReference: {fileID: 0}
+    - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 5037574179212863711, guid: ff73ed99923c3631cac52d20418a8fce, type: 3}
+      objectReference: {fileID: 4121880872312635667, guid: 4513cd089a906f4ac92a856b0fdfbc03, type: 3}
+    - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13448,9 +13463,25 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
+      propertyPath: m_Size.x
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
+      propertyPath: m_Size.y
+      value: 4.02
+      objectReference: {fileID: 0}
+    - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: -3056292025731923916, guid: 30eca241d3836fb349d9a454250a6cbd, type: 3}
+      objectReference: {fileID: -1915776564401465818, guid: 22bd5acb0c62835e8a341a81bf482321, type: 3}
+    - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8485119361091920429, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14904,7 +14935,7 @@ MonoBehaviour:
   icon: {fileID: 569104090}
   barBackground: {fileID: 1960269834}
   barFill: {fileID: 2047066034}
-  barWidth: 1.4
+  barWidth: 0.9
   readyPulse: 0.12
   readyPulseSpeed: 3
 --- !u!114 &1727874993
@@ -18171,7 +18202,8 @@ Transform:
   m_LocalPosition: {x: -3.5355842, y: 1.4001721, z: 0}
   m_LocalScale: {x: 0.9204254, y: 0.16563301, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2047066033}
   m_Father: {fileID: 122582498}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1960269834
@@ -18694,11 +18726,11 @@ Transform:
   m_GameObject: {fileID: 2047066032}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -3.5355842, y: 1.4001721, z: 0}
-  m_LocalScale: {x: 0.80537224, y: 0.101928, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.875, y: 0.61538464, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 122582498}
+  m_Father: {fileID: 1960269833}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2047066034
 SpriteRenderer:
