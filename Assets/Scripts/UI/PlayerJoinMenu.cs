@@ -322,9 +322,10 @@ namespace CookingGame
             if (keyboard != null)
             {
                 // Two people can always share the keyboard, whatever pads are plugged in. 1 Player widens it to all keys.
-                if (keyboard[settings.confirmKeyboardKey].wasPressedThisFrame)
+                // Any key of a side joins it: players try the keys they are going to play with.
+                if (SideJoinPressed(keyboard, settings.confirmKeyboardKey, settings.wasdKeys))
                     TryJoin(ControlScheme.KeyboardWasd, keyboard);
-                if (keyboard[settings.confirmArrowsKey].wasPressedThisFrame)
+                if (SideJoinPressed(keyboard, settings.confirmArrowsKey, settings.arrowKeys))
                     TryJoin(ControlScheme.KeyboardArrows, keyboard);
             }
 
@@ -335,6 +336,15 @@ namespace CookingGame
                     (pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame))
                     TryJoin(ControlScheme.Gamepad, pad);
             }
+        }
+
+        // Space is skipped: it also presses the selected button.
+        private static bool SideJoinPressed(Keyboard keyboard, Key confirm, Key[] side)
+        {
+            if (keyboard[confirm].wasPressedThisFrame) return true;
+            foreach (var key in side)
+                if (key != Key.Space && keyboard[key].wasPressedThisFrame) return true;
+            return false;
         }
 
         private bool PressedThisFrame(Gamepad pad)
@@ -349,7 +359,12 @@ namespace CookingGame
             if (PlayerJoin.Join(scheme, device) < 0) return;
             dirty = true;
             lastJoinFrame = Time.frameCount;
-            if (UsesDeviceOrder) return;
+            if (UsesDeviceOrder)
+            {
+                // Both in: focus 2 Players (a frame later), so Enter does not start a solo match by mistake.
+                if (PlayerJoin.Ready) selectStartFrame = Time.frameCount + 1;
+                return;
+            }
             SwallowJoinPress();
             // Jump to Start once both are in (a later frame, so this press cannot also press Start). Keyboard players
             // get it too, so Enter starts the match without having to find the button.
@@ -438,14 +453,11 @@ namespace CookingGame
             int pads = Gamepad.all.Count;
             if (joinInstructions != null)
             {
-                var keyboard = Keyboard.current;
-                string keyboardKey = keyboard != null ? keyboard[settings.confirmKeyboardKey].displayName : "E";
-                string arrowsKey = keyboard != null ? keyboard[settings.confirmArrowsKey].displayName : "/";
                 joinInstructions.text = PlayerJoin.Ready
                     ? "Both cooks are ready. Reset to change the order."
                     : pads > 0
-                        ? $"Join with {keyboardKey} (WASD), {arrowsKey} (arrows) or both bumpers on a controller."
-                        : $"Join with {keyboardKey} for WASD or {arrowsKey} for arrow keys.";
+                        ? "Keyboard: press W A S D or the arrow keys. Controller: press both bumpers."
+                        : "Two on one keyboard: one presses W A S D, the other the arrow keys.";
             }
             if (modeLabel != null) modeLabel.text = settings.ModeName(mode);
             if (modeIcon != null)

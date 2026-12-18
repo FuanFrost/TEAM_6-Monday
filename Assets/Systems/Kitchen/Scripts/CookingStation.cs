@@ -20,7 +20,10 @@ namespace CookingGame
         [Tooltip("Where the interaction prompt hovers, in world units from this object.")]
         public Transform promptPoint;
         [Header("Feedback (authored in the scene)")]
+        [Tooltip("Food shown on the card above the station: what it needs, then what it made.")]
         public SpriteRenderer icon;
+        [Tooltip("Opacity of the needed ingredient while the station is empty.")]
+        [Range(0f, 1f)] public float emptyIconAlpha = 0.55f;
         public SpriteRenderer barBackground;
         public SpriteRenderer barFill;
         [Tooltip("Bar fill width in world units when full.")]
@@ -33,9 +36,6 @@ namespace CookingGame
         public Vector2 Position => promptPoint != null ? (Vector2)promptPoint.position : (Vector2)transform.position;
         public KitchenRoundHost Host { get; set; }
 
-        private Vector3 iconBaseScale = Vector3.one;
-        private bool scaleCaptured;
-
         private void Update()
         {
             if (Host == null || Host.Round == null) return;
@@ -44,18 +44,18 @@ namespace CookingGame
                 if (candidate.TargetId == targetId) { info = candidate; break; }
             if (info == null) return;
 
-            var shown = info.Empty ? null : (info.Done ? output : input);
-            if (icon != null)
+            var shown = info.Done ? output : input;
+            if (icon != null && shown != null)
             {
-                icon.enabled = shown != null;
-                if (shown != null)
+                icon.enabled = true;
+                shown.Present(icon, false); // also resets the scale, so the pulse never accumulates
+                if (info.Empty)
                 {
-                    shown.Present(icon, false);
-                    if (!scaleCaptured) { iconBaseScale = icon.transform.localScale; scaleCaptured = true; }
-                    float pulse = info.Done ? 1f + Mathf.Sin(Time.time * readyPulseSpeed * Mathf.PI * 2f) * readyPulse : 1f;
-                    icon.transform.localScale = iconBaseScale * pulse;
+                    var faded = icon.color;
+                    faded.a *= emptyIconAlpha;
+                    icon.color = faded;
                 }
-                else scaleCaptured = false;
+                if (info.Done) icon.transform.localScale *= 1f + Mathf.Sin(Time.time * readyPulseSpeed * Mathf.PI * 2f) * readyPulse;
             }
             bool cooking = !info.Empty && !info.Done;
             if (barBackground != null) barBackground.enabled = cooking;
