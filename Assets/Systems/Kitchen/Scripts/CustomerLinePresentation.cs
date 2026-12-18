@@ -14,12 +14,15 @@ namespace CookingGame
         public Transform exitAnchor;
         [Tooltip("0 for the original window, 1 for the opposite-side window.")]
         [Range(0, 1)] public int serviceLane;
+        public GameObject barkPanel;
+        public TMPro.TMP_Text barkLabel;
         private readonly Dictionary<string, CustomerPresentation> views = new Dictionary<string, CustomerPresentation>();
         private readonly Dictionary<CustomerPresentation, CustomerPresentation.AppearancePool> appearancePools = new Dictionary<CustomerPresentation, CustomerPresentation.AppearancePool>();
         private bool initialized;
         private System.Random appearanceRandom;
         private readonly List<CustomerPresentation> remainingPrefabs = new List<CustomerPresentation>();
         private CustomerPresentation previousPrefab;
+        private string displayedBark;
 
         public void ValidateConfiguration()
         {
@@ -48,6 +51,8 @@ namespace CookingGame
             remainingPrefabs.Clear();
             appearancePools.Clear();
             previousPrefab = null;
+            displayedBark = null;
+            if (barkPanel != null) barkPanel.SetActive(false);
         }
 
         private CustomerPresentation DrawCustomerPrefab()
@@ -74,6 +79,9 @@ namespace CookingGame
             var live = new HashSet<string>();
             var arrivals = new List<string>();
             var departures = new List<string>();
+            bool useBarkPanel = barkPanel != null && barkLabel != null;
+            string newBark = null;
+            bool newBarkIsDeparting = false;
             foreach (var customer in snapshot.CustomersAt(serviceLane))
             {
                 live.Add(customer.CustomerId);
@@ -93,12 +101,25 @@ namespace CookingGame
                     views.Add(customer.CustomerId, view);
                 }
                 Vector3 destination = customer.IsDeparting ? exitAnchor.position : queueAnchors[customer.QueuePosition].position;
-                bool arrived = view.Present(customer, snapshot.OrderAt(serviceLane), destination, host, deltaTime);
+                bool arrived = view.Present(customer, snapshot.OrderAt(serviceLane), destination, host, deltaTime, !useBarkPanel);
+                // If two customers speak in this pass, let the departure reaction take precedence.
+                if (useBarkPanel && !string.IsNullOrEmpty(view.NewBark) && (!newBarkIsDeparting || customer.IsDeparting))
+                {
+                    newBark = view.NewBark;
+                    newBarkIsDeparting = customer.IsDeparting;
+                }
                 if (deltaTime > 0f && arrived)
                 {
                     if (customer.IsDeparting) departures.Add(customer.CustomerId);
                     else if (!customer.Arrived) arrivals.Add(customer.CustomerId);
                 }
+            }
+            if (useBarkPanel)
+            {
+                if (newBark != null) displayedBark = newBark;
+                bool show = displayedBark != null && snapshot.Phase == RoundPhase.Playing;
+                if (show && barkLabel.text != displayedBark) barkLabel.text = displayedBark;
+                if (barkPanel.activeSelf != show) barkPanel.SetActive(show);
             }
             initialized = true;
             var removed = new List<string>();

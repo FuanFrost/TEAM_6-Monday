@@ -122,7 +122,7 @@ namespace CookingGame
             float needed = ZoomToFit(distance);
             UpdateSplitState(canSplit, distance, needed, maxZoom);
 
-            float target = IsSplit && !merging ? 1f : Mathf.Clamp(needed, 1f, maxZoom);
+            float target = IsSplit && !merging ? settings.splitZoomOut : Mathf.Clamp(needed, 1f, maxZoom);
             float smooth = target < zoom ? settings.zoomInSmoothTime : settings.zoomOutSmoothTime;
             zoom = initialised ? Mathf.SmoothDamp(zoom, target, ref zoomVelocity, smooth, float.MaxValue, Time.deltaTime) : target;
 

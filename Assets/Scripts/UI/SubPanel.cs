@@ -72,7 +72,8 @@ namespace CookingGame
         private void OnCancel(InputAction.CallbackContext context)
         {
             // Esc also cancels a key rebind; do not close the panel for that same press.
-            if (panel == null || !panel.activeSelf || Time.frameCount - lastRebindFrame <= 1) return;
+            if (panel == null || !panel.activeInHierarchy || LastCloseFrame == Time.frameCount ||
+                Time.frameCount - lastRebindFrame <= 1) return;
             Close();
         }
 

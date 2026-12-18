@@ -36,6 +36,7 @@ namespace CookingGame
         private int pendingChoice = -1;
         private int pendingChoiceFrame;
         private Gamepad pendingPad;
+        private bool offeredControllerSetup;
 
         private void Awake()
         {
@@ -70,6 +71,7 @@ namespace CookingGame
             pendingChoice = -1;
             pendingPad = null;
             SelectPreferredCard();
+            if (!offeredControllerSetup && Gamepad.all.Count > 0) QueueControllerMode(null);
         }
 
         // The card that fits the connected controls: Detect when a gamepad is plugged in, otherwise the last used mode.
@@ -85,7 +87,16 @@ namespace CookingGame
         private void OnDeviceChange(InputDevice device, InputDeviceChange change)
         {
             // A gamepad plugged in while the prompt is open counts as detected.
-            if (change == InputDeviceChange.Added && device is Gamepad) Choose((int)KeyboardMode.DetectControllers);
+            if ((change == InputDeviceChange.Added || change == InputDeviceChange.Reconnected) && device is Gamepad)
+                QueueControllerMode(null);
+        }
+
+        private void QueueControllerMode(Gamepad pad)
+        {
+            offeredControllerSetup = true;
+            pendingChoice = (int)KeyboardMode.DetectControllers;
+            pendingChoiceFrame = Time.frameCount;
+            pendingPad = pad;
         }
 
         private void Update()
@@ -113,9 +124,7 @@ namespace CookingGame
             foreach (var pad in Gamepad.all)
             {
                 if (!PressedThisFrame(pad)) continue;
-                pendingChoice = (int)KeyboardMode.DetectControllers;
-                pendingChoiceFrame = Time.frameCount;
-                pendingPad = pad;
+                QueueControllerMode(pad);
                 if (events != null) events.SetSelectedGameObject(null);
                 return;
             }

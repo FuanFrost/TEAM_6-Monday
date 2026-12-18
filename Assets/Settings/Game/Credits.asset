@@ -15,14 +15,14 @@ MonoBehaviour:
   header: Team 6
   entries:
   - name: Yunus
-    role: Audio
+    role: Audio & Design
   - name: Michelle
     role: Audio
   - name: Fuan
-    role: Coding & Project Management
+    role: Coding, Technical Art & Project Management
   - name: Matt
     role: Narrative & Design
-  - name: Matthew
+  - name: Matthew Warren
     role: Art
   - name: El
     role: Art
@@ -34,3 +34,18 @@ MonoBehaviour:
   - Kitchen Exhaust Fan by Joao_Janz (freesound.org/s/473709) - CC0
   - Oven 1 by artur_mb (freesound.org/s/671467) - CC0
   - Microwave by SpooksJH (freesound.org/s/740301) - CC0
+  - Egg, orange, fish, cheese, potato and mouse sprites - Matthew Warren (team contribution).
+  assetCreditsHeading: Asset credits
+  headingColor: {r: 0, g: 1, b: 0.698, a: 1}
+  nameColor: {r: 1, g: 1, b: 1, a: 1}
+  roleColor: {r: 0.85, g: 0.78, b: 0.66, a: 1}
+  assetColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+  headerPercent: 150
+  namePercent: 120
+  rolePercent: 85
+  assetPercent: 70
+  entrySpacingPercent: 30
+  scrollSpeed: 45
+  scrollStartWait: 2
+  scrollEndWait: 3
+  scrollUserWait: 3

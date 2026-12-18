@@ -17,26 +17,28 @@ MonoBehaviour:
   interactPath: <Keyboard>/slash
   dropPath: <Keyboard>/period
   player2OwnsGamepad: 1
-  player2Tint: {r: 0.26, g: 0.26, b: 0.29, a: 1}
+  player1Tint: {r: 1, g: 0.3, b: 0.24, a: 1}
+  player2Tint: {r: 0.28, g: 0.51, b: 1, a: 1}
   playersPassThrough: 1
   lostCustomerLimit: 5
   twoWindowPatienceMultiplier: 0.65
   pushWasdKey: 20
   pushArrowsKey: 54
   pushGamepadButton: 11
-  pushReach: 1.6
+  pushReach: 2
   pushCooldownSeconds: 1.25
   pushSpeed: 7
   pushLift: 2
-  pushStunSeconds: 0.25
+  pushStunSeconds: 0.75
   maxZoomOut: 1.25
+  splitZoomOut: 1.65
   maxScreenFraction: 0.8
   maxScreenFractionVertical: 0.5
   splitViewSafety: 0.7
   zoomOutSmoothTime: 0.25
   zoomInSmoothTime: 0.9
   mergeHysteresis: 1.5
-  leftCameraMargin: 10
+  leftCameraMargin: 0
   followSmoothTime: 0.15
   verticalOffset: 0.5
   blendDuration: 0.25

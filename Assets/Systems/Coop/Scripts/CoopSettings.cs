@@ -21,7 +21,8 @@ namespace CookingGame
         public bool player2OwnsGamepad = true;
 
         [Header("Look")]
-        [Tooltip("Colour multiplied onto Player 2's sprites so the two cooks are easy to tell apart (the second cook is black, as the team asked).")]
+        public Color player1Tint = Color.white;
+        [Tooltip("Colour applied to Player 2's animated body.")]
         public Color player2Tint = new Color(0.26f, 0.26f, 0.29f, 1f);
         [Tooltip("Players walk through each other instead of blocking one another.")]
         public bool playersPassThrough = true;
@@ -43,6 +44,8 @@ namespace CookingGame
         [Header("Camera zoom before splitting")]
         [Tooltip("How far the shared camera can pull back (1 = normal). The screen splits once this is not enough; lower splits sooner.")]
         [Min(1f)] public float maxZoomOut = 1.25f;
+        [Tooltip("Orthographic scale of each camera while the views are split.")]
+        [Min(1f)] public float splitZoomOut = 1f;
         [Tooltip("Side to side: never let a cook get further than this fraction of the half screen.")]
         [Range(0.3f, 0.95f)] public float maxScreenFraction = 0.8f;
         [Tooltip("Up and down: the same limit, smaller because the orders and score cover the top and bottom of the screen. " +

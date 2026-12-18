@@ -39,9 +39,13 @@ namespace CookingGame
 
         private bool enabledPause;
         private int lastToggleFrame = -1;
+        private TMPro.TMP_Text resumeLabel;
+        private string resumeText;
 
         private void OnEnable()
         {
+            resumeLabel = resumeButton != null ? resumeButton.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
+            if (resumeLabel != null) resumeText = resumeLabel.text;
             if (pauseAction == null || cancelAction == null)
             {
                 Debug.LogError("Assign the UI/Pause and UI/Cancel actions on Pause Menu Controller.", this);
@@ -82,7 +86,9 @@ namespace CookingGame
 
         private void RefreshResume()
         {
-            if (resumeButton != null) resumeButton.interactable = !PlayerJoin.AnyDeviceLost;
+            bool lost = PlayerJoin.AnyDeviceLost;
+            if (resumeButton != null) resumeButton.interactable = !lost;
+            if (resumeLabel != null) resumeLabel.text = lost ? "Reconnect Controller" : resumeText;
         }
 
         private void OnPause(InputAction.CallbackContext context)
@@ -170,7 +176,10 @@ namespace CookingGame
         private void SelectFirst()
         {
             if (EventSystem.current != null && firstSelected != null)
-                EventSystem.current.SetSelectedGameObject(firstSelected.gameObject);
+            {
+                var target = firstSelected.IsInteractable() ? firstSelected : firstSelected.FindSelectableOnDown();
+                EventSystem.current.SetSelectedGameObject(target != null ? target.gameObject : null);
+            }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

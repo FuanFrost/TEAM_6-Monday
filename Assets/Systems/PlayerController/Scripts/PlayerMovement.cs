@@ -137,6 +137,7 @@ namespace Platformer
 		private bool _waitForBindingRelease;
 		private InputActionAsset _actionsOverride;
 		private float _pushedUntil;
+		public bool IsRecoveringFromPush => Time.time < _pushedUntil;
 
 		/// <summary>Temporarily yields movement to a shove without dropping held items or changing controls.</summary>
 		public void ReceivePush(Vector2 velocity, float stunSeconds)
@@ -146,6 +147,7 @@ namespace Platformer
 			LastPressedJumpTime = LastPressedDashTime = 0f;
 			SetGravityScale(Data.gravityScale);
 			RB.linearVelocity = velocity;
+			AnimHandler?.PlayPushPose(Mathf.Sign(velocity.x), true, Mathf.Max(0.25f, stunSeconds));
 		}
 
 		/// <summary>Reads a private copy of the controls (the second player's keys). Call before this component wakes up.</summary>
@@ -357,7 +359,8 @@ namespace Platformer
 
 			#region JUMP CHECKS
 
-			if (IsJumping && RB.linearVelocity.y < 0)
+			// A low ceiling can cancel the jump before the feet leave the platform.
+			if (IsJumping && RB.linearVelocity.y <= 0)
 			{
 				IsJumping = false;
 

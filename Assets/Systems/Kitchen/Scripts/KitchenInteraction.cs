@@ -67,6 +67,51 @@ namespace CookingGame
         public string FocusedTargetId => focusedId;
         private InputDevice lastInputDevice;
 
+        /// <summary>Resolve a control from the same action map and device as this cook's gameplay input.</summary>
+        public string ControllerBinding(string actionName, Gamepad pad)
+        {
+            var action = interact?.actionMap?.FindAction(actionName);
+            if (action == null || pad == null || !pad.added) return string.Empty;
+            foreach (var control in action.controls)
+                if (control.device == pad)
+                    return string.IsNullOrEmpty(control.shortDisplayName) ? control.displayName : control.shortDisplayName;
+            return string.Empty;
+        }
+
+        public InputDevice ControlsGuideDevice => PlayerJoin.IsFilled(playerIndex)
+            ? PlayerJoin.DeviceOf(playerIndex) : lastInputDevice ?? Keyboard.current;
+
+        /// <summary>Describes a cook's current binding, including any active kitchen scramble.</summary>
+        public string GuideBinding(string actionName)
+        {
+            if (ControlsGuideDevice is Gamepad pad) return ControllerBinding(actionName, pad);
+            var action = interact?.actionMap?.FindAction(actionName);
+            if (action == null) return string.Empty;
+            if (actionName != "Move") return KeyboardGuideKey(action, null);
+
+            var keys = new[] { KeyboardGuideKey(action, "up"), KeyboardGuideKey(action, "left"),
+                KeyboardGuideKey(action, "down"), KeyboardGuideKey(action, "right") };
+            if (KeyboardGuideKey(action, "up", 1) != string.Empty)
+            {
+                var alternate = new[] { KeyboardGuideKey(action, "up", 1), KeyboardGuideKey(action, "left", 1),
+                    KeyboardGuideKey(action, "down", 1), KeyboardGuideKey(action, "right", 1) };
+                return string.Join(" ", keys) + "\n        <size=72%>" + string.Join(" / ", alternate) + "</size>";
+            }
+            return string.Join(" / ", keys);
+        }
+
+        private static string KeyboardGuideKey(InputAction action, string part, int skip = 0)
+        {
+            for (int i = 0; i < action.bindings.Count; i++)
+            {
+                var binding = action.bindings[i];
+                if (part != null && (!binding.isPartOfComposite || binding.name != part)) continue;
+                if (binding.effectivePath?.StartsWith("<Keyboard>/", System.StringComparison.OrdinalIgnoreCase) == true && skip-- == 0)
+                    return action.GetBindingDisplayString(i);
+            }
+            return string.Empty;
+        }
+
         /// <summary>The resolved interaction control for this cook, including current binding overrides.</summary>
         public InputControl InteractBindingControl
         {
@@ -105,7 +150,7 @@ namespace CookingGame
 
         // The current ingredient session uses timeScale == 0 for pauses, including the brief dash pause.
         // Losing focus or pausing requires key release before accepting another press.
-        private bool Available => Application.isFocused && Time.timeScale > 0f
+        private bool Available => Application.isFocused && Time.timeScale > 0f && (movement == null || !movement.IsRecoveringFromPush)
             && host != null && host.Round != null && host.enabled && host.Round.IsPlaying;
 
         private void OnEnable()
@@ -314,6 +359,42 @@ namespace CookingGame
             FindFocus();
             return accepted;
         }
+
+        /// <summary>Knock the held item onto reachable ground, preserving the same plate and contents.</summary>
+        public bool DropFromPush(float direction)
+        {
+            if (host == null || host.Round == null || !host.Round.IsPlaying) return false;
+            var held = host.Round.Snapshot.HeldItemFor(playerIndex);
+            if (held == null) return false;
+
+            float halfHeight = host.GetVisibleHalfHeight(held, host.GetWorldSize(held) * 0.5f);
+            Vector2 origin = transform.position;
+            foreach (float offset in new[] { direction * 0.85f, -direction * 0.85f, 0f })
+            {
+                Vector2 start = origin + new Vector2(offset, 0.1f);
+                bool blocked = false;
+                foreach (var hit in Physics2D.LinecastAll(origin, start, dropObstacles))
+                    if (IsDropSurface(hit.collider)) { blocked = true; break; }
+                if (blocked) continue;
+                foreach (var hit in Physics2D.RaycastAll(start, Vector2.down, 20f, dropObstacles))
+                {
+                    if (!IsDropSurface(hit.collider)) continue;
+                    Vector2 position = hit.point + Vector2.up * (halfHeight + 0.02f);
+                    bool occupied = false;
+                    foreach (var world in host.Round.Snapshot.WorldItems)
+                        if (Vector2.Distance(position, new Vector2(world.X, world.Y)) < 0.35f) { occupied = true; break; }
+                    if (!occupied) return host.Round.Drop(position.x, position.y, true, playerIndex);
+                    break;
+                }
+            }
+
+            if (host.Round.TryFindFreeCounter(origin.x, origin.y, float.MaxValue, out float x, out float y))
+                return host.Round.Drop(x, y, true, playerIndex);
+            return host.Round.Drop(origin.x, origin.y, true, playerIndex);
+        }
+
+        private static bool IsDropSurface(Collider2D collider) => collider != null && !collider.isTrigger
+            && collider.GetComponentInParent<PlayerMovement>() == null;
 
         /// <summary>Why the last command was refused, for icon feedback.</summary>
         public enum RejectReason { HandsFull, PlateFull, NoTarget, NoFloorForPlate }

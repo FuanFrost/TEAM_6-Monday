@@ -44,13 +44,16 @@ namespace CookingGame
         public bool Arrived { get; }
         public bool IsDeparting => QueuePosition < 0;
         public CustomerMood Mood { get; }
+        public OrderFailureReason DepartureReason { get; }
 
-        internal KitchenCustomer(string customerId, int queuePosition, bool arrived, CustomerMood mood = CustomerMood.Happy)
+        internal KitchenCustomer(string customerId, int queuePosition, bool arrived, CustomerMood mood = CustomerMood.Happy,
+            OrderFailureReason departureReason = OrderFailureReason.None)
         {
             CustomerId = customerId;
             QueuePosition = queuePosition;
             Arrived = arrived;
             Mood = mood;
+            DepartureReason = departureReason;
         }
     }
 }

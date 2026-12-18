@@ -16,6 +16,8 @@ MonoBehaviour:
   wasdKeys: 250000000f000000210000001200000001000000130000001f00000033000000
   arrowKeys: 3f000000400000003d0000003e00000034000000380000000900000008000000
   excludedKeys: 3c000000020000004d000000
+  confirmKeyboardKey: 19
+  confirmArrowsKey: 9
   gamepadButtons: 06000000050000000700000004000000
   waitingColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
   joinedColor: {r: 1, g: 1, b: 1, a: 1}
@@ -23,8 +25,16 @@ MonoBehaviour:
   keyboardArrowsIcon: {fileID: 21300000, guid: a095ed4ace37ebc41a433bcd534b356a, type: 3}
   keyboardIcon: {fileID: 21300000, guid: b323b86c77354da4e89538d9071f8925, type: 3}
   gamepadIcon: {fileID: 21300000, guid: 397cb5295394dea4fb04790d6de40646, type: 3}
+  xboxLeftBumper: {fileID: 21300000, guid: 8b22131bcac398b428ce3b21ec8f9bb2, type: 3}
+  xboxRightBumper: {fileID: 21300000, guid: 22aeba1eaebab4f478c9fab531549f53, type: 3}
+  playStationLeftBumper: {fileID: 21300000, guid: c1d4a19b47662e843a6b4aac1dfbd7f0, type: 3}
+  playStationRightBumper: {fileID: 21300000, guid: 844dc6b26ef8d404498a011f84d2352e, type: 3}
+  switchLeftBumper: {fileID: 21300000, guid: 3ebbbbbee6115154a9a689365d4c868c, type: 3}
+  switchRightBumper: {fileID: 21300000, guid: 36f149afe5339614f9bd864c577fdb20, type: 3}
   pressToJoinIcon: {fileID: 21300000, guid: 4c5781ad97144004eaa57f879194802b, type: 3}
   needSecondControllerIcon: {fileID: 21300000, guid: 397cb5295394dea4fb04790d6de40646, type: 3}
+  confirmTitle: CONFIRM CONTROLS
+  confirmButtonText: CONFIRM
   keyboard2Name: Keyboard 2
   keyboard2Icon: {fileID: 21300000, guid: b323b86c77354da4e89538d9071f8925, type: 3}
   detectControllersName: Detect controllers

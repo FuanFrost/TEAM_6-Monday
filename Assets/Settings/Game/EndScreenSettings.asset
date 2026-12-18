@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.EndScreenSettings
   timeUpTitle: TIME'S UP!
   failTitle: BOTH COOKS LOSE!
+  sharedDefeatLead: Chef {0} wins on points. Congratulations, you're both fired.
+  sharedDefeatTie: You tied. The toaster gets Employee of the Month.
   player1WinsTitle: PLAYER 1 WINS!
   player2WinsTitle: PLAYER 2 WINS!
   drawTitle: DRAW!

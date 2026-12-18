@@ -40,6 +40,26 @@ namespace CookingGame
             if (!IsCoop)
             {
                 if (playerTwo != null) playerTwo.SetActive(false);
+                if (PlayerJoin.IsFilled(0))
+                {
+                    var soloActions = Input.GameInput.Actions;
+                    var soloPad = PlayerJoin.GamepadOf(0);
+                    if (soloPad == null)
+                        ApplyScheme(soloActions, PlayerJoin.SchemeOf(0), false, true);
+                    else if (playerOne != null)
+                    {
+                        soloActions = InputActionAsset.FromJson(soloActions.ToJson());
+                        privateCopies.Add(soloActions);
+                        slotCopies[0] = soloActions;
+                        soloActions.devices = new InputDevice[] { soloPad };
+                        ApplyScheme(soloActions, ControlScheme.Gamepad, true, false);
+                        var movement = playerOne.GetComponent<PlayerMovement>();
+                        if (movement != null) movement.UseActions(soloActions);
+                        var interaction = playerOne.GetComponent<KitchenInteraction>();
+                        if (interaction != null)
+                            interaction.UseActions(soloActions.FindAction("Player/Interact"), soloActions.FindAction("Player/DropItem"));
+                    }
+                }
                 return;
             }
 
@@ -92,8 +112,8 @@ namespace CookingGame
             }
             var interactionTwo = playerTwo.GetComponent<KitchenInteraction>();
             if (interactionTwo != null) interactionTwo.playerIndex = 1;
-            foreach (var renderer in playerTwo.GetComponentsInChildren<SpriteRenderer>(true))
-                renderer.color *= settings.player2Tint;
+            TintCook(playerOne, settings.player1Tint);
+            TintCook(playerTwo, settings.player2Tint);
             playerTwo.SetActive(true);
 
             if (settings.playersPassThrough && playerOne != null)
@@ -108,6 +128,13 @@ namespace CookingGame
                 splitCamera.settings = settings;
                 splitCamera.Activate(playerOne.transform, playerTwo.transform);
             }
+        }
+
+        private static void TintCook(GameObject cook, Color tint)
+        {
+            if (cook == null) return;
+            foreach (var renderer in cook.GetComponentsInChildren<SpriteRenderer>(true))
+                if (renderer.GetComponent<Animator>() != null) renderer.color = tint;
         }
 
         /// <summary>

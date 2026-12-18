@@ -90,6 +90,14 @@ namespace CookingGame
 
             if (titleText != null) titleText.text = title;
             ShowWinningLine(!snapshot.TeamFailed && p1.Score != p2.Score);
+            if (snapshot.TeamFailed && winningLineText != null)
+            {
+                winningLineText.text = p1.Score == p2.Score
+                    ? settings?.sharedDefeatTie ?? "You tied. The toaster gets Employee of the Month."
+                    : string.Format(settings?.sharedDefeatLead ?? "Chef {0} scored more. Congratulations, you're both fired.",
+                        p1.Score > p2.Score ? 1 : 2);
+                winningLineText.gameObject.SetActive(true);
+            }
             if (scoreText != null) scoreText.text = $"P1  {p1.Score}   -   P2  {p2.Score}";
             if (servedText != null) servedText.text = $"Orders served: {p1.CompletedOrders} - {p2.CompletedOrders}";
             if (failedText != null) failedText.text = $"Orders failed: {p1.FailedOrders} - {p2.FailedOrders}";

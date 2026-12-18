@@ -52,6 +52,14 @@ namespace CookingGame
         [Tooltip("Shown when the keyboard is ignored (Detect controllers with two or more gamepads).")]
         public GameObject keyboardUnusedBadge;
 
+        [Header("Start menu")]
+        public Button soloButton;
+        public TMP_Text joinInstructions;
+        public Image[] leftBumpers = new Image[2];
+        public Image[] rightBumpers = new Image[2];
+
+        private bool UsesDeviceOrder => soloButton != null;
+
         private static int lastJoinFrame = -1;
         /// <summary>True in the frame a control joined, so the same press does not also click a button.</summary>
         public static bool JoinedThisFrame => lastJoinFrame == Time.frameCount;
@@ -116,6 +124,7 @@ namespace CookingGame
             if (titleText != null) normalTitle = titleText.text;
             if (startButtonText != null) normalStartText = startButtonText.text;
             if (startButton != null) startButton.onClick.AddListener(OnStartClicked);
+            if (soloButton != null) soloButton.onClick.AddListener(PlaySolo);
         }
 
         private void OnEnable()
@@ -123,14 +132,15 @@ namespace CookingGame
             if (settings != null) settings.ApplyDefaults();
             // A confirmed control may have been unplugged while the title menu was open.
             PlayerJoin.ReleaseUnplugged();
-            if (!ConfirmFlow && ConfirmedThisRun && PlayerJoin.Ready)
+            if (UsesDeviceOrder) PlayerJoin.Clear();
+            if (!UsesDeviceOrder && !ConfirmFlow && ConfirmedThisRun && PlayerJoin.Ready)
             {
                 // 2 Players after the controls were confirmed for two: no need to join again.
                 StartConfirmedMatch();
                 return;
             }
             // Keep confirmed controls (one player confirmed: they wait here for the second); otherwise start over.
-            if (!ConfirmFlow && !ConfirmedThisRun) PlayerJoin.Clear();
+            if (!UsesDeviceOrder && !ConfirmFlow && !ConfirmedThisRun) PlayerJoin.Clear();
             ApplyScreenTexts();
             if (ConfirmFlow && PlayerJoin.AnyJoined) selectStartFrame = Time.frameCount + 1;
             PlayerJoin.Changed += MarkDirty;
@@ -158,6 +168,24 @@ namespace CookingGame
         /// <summary>Wired to the join screen's Back button: forget the controls and close.</summary>
         public void Back() => PlayerJoin.Clear();
 
+        private void PlaySolo()
+        {
+            PlayerJoin.ReleaseUnplugged();
+            if (!PlayerJoin.IsFilled(0) && PlayerJoin.IsFilled(1))
+                PlayerJoin.Set(0, PlayerJoin.SchemeOf(1), PlayerJoin.DeviceOf(1));
+            PlayerJoin.Free(1);
+            if (!PlayerJoin.IsFilled(0))
+            {
+                if (Keyboard.current != null) PlayerJoin.Set(0, ControlScheme.KeyboardAll, Keyboard.current);
+                else if (Gamepad.current != null) PlayerJoin.Set(0, ControlScheme.Gamepad, Gamepad.current);
+            }
+            else if (PlayerJoin.SchemeOf(0) != ControlScheme.Gamepad)
+                PlayerJoin.Set(0, ControlScheme.KeyboardAll, PlayerJoin.DeviceOf(0));
+            CoopSession.Choose(false);
+            GameplayPause.ResetAll();
+            UnityEngine.SceneManagement.SceneManager.LoadScene("LayoutScene");
+        }
+
         /// <summary>
         /// Wired to the mode stepper's left/right buttons. Ignored once a control has joined: changing the mode clears the
         /// slots, and a joined pad pressing its confirm button on the selected stepper would throw everyone out. Back first.
@@ -181,6 +209,12 @@ namespace CookingGame
         // The persistent GameLoader call on the same button ignores the press while ConfirmFlow is on.
         private void OnStartClicked()
         {
+            if (UsesDeviceOrder)
+            {
+                PlayerJoin.ReleaseUnplugged();
+                if (PlayerJoin.Ready) StartConfirmedMatch();
+                return;
+            }
             if (ConfirmFlow && PlayerJoin.AnyJoined) Confirm();
         }
 
@@ -242,6 +276,12 @@ namespace CookingGame
 
         private void PollJoin()
         {
+            if (UsesDeviceOrder)
+            {
+                PollDedicatedJoins();
+                return;
+            }
+
             int pads = Gamepad.all.Count;
             var mode = ControlSettings.KeyboardMode;
             var keyboard = Keyboard.current;
@@ -276,6 +316,27 @@ namespace CookingGame
             }
         }
 
+        private void PollDedicatedJoins()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard != null)
+            {
+                // Two people can always share the keyboard, whatever pads are plugged in. 1 Player widens it to all keys.
+                if (keyboard[settings.confirmKeyboardKey].wasPressedThisFrame)
+                    TryJoin(ControlScheme.KeyboardWasd, keyboard);
+                if (keyboard[settings.confirmArrowsKey].wasPressedThisFrame)
+                    TryJoin(ControlScheme.KeyboardArrows, keyboard);
+            }
+
+            foreach (var pad in Gamepad.all)
+            {
+                if (PlayerJoin.Ready) break;
+                if (pad.leftShoulder.isPressed && pad.rightShoulder.isPressed &&
+                    (pad.leftShoulder.wasPressedThisFrame || pad.rightShoulder.wasPressedThisFrame))
+                    TryJoin(ControlScheme.Gamepad, pad);
+            }
+        }
+
         private bool PressedThisFrame(Gamepad pad)
         {
             foreach (var button in settings.gamepadButtons)
@@ -288,6 +349,7 @@ namespace CookingGame
             if (PlayerJoin.Join(scheme, device) < 0) return;
             dirty = true;
             lastJoinFrame = Time.frameCount;
+            if (UsesDeviceOrder) return;
             SwallowJoinPress();
             // Jump to Start once both are in (a later frame, so this press cannot also press Start). Keyboard players
             // get it too, so Enter starts the match without having to find the button.
@@ -330,22 +392,42 @@ namespace CookingGame
         private void Refresh()
         {
             dirty = false;
+            var pendingPad = UsesDeviceOrder ? UnassignedPad() : null;
+            (Sprite left, Sprite right) bumperArt = pendingPad != null ? settings.BumperArt(pendingPad) : (null, null);
             for (int slot = 0; slot < PlayerJoin.SlotCount; slot++)
             {
                 bool joined = PlayerJoin.IsFilled(slot);
                 string player = "P" + (slot + 1);
-                Color color = joined ? settings.joinedColor : settings.waitingColor;
+                Color color = joined && UsesDeviceOrder
+                    ? (slot == 0 ? new Color32(255, 153, 138, 255) : new Color32(146, 203, 255, 255))
+                    : joined ? settings.joinedColor : settings.waitingColor;
 
                 if (Has(slotLabels, slot))
                 {
-                    slotLabels[slot].text = joined ? player + ": " + SchemeName(PlayerJoin.SchemeOf(slot)) : player;
+                    var controller = PlayerJoin.GamepadOf(slot);
+                    string controlName = controller != null ? controller.displayName : SchemeName(PlayerJoin.SchemeOf(slot));
+                    slotLabels[slot].text = UsesDeviceOrder
+                        ? (joined ? controlName : "Waiting for input")
+                        : joined ? player + ": " + controlName : player;
                     slotLabels[slot].color = color;
+                }
+                bool hasBumpers = Has(leftBumpers, slot) && Has(rightBumpers, slot);
+                bool showBumpers = !joined && hasBumpers && bumperArt.left != null && bumperArt.right != null;
+                if (hasBumpers)
+                {
+                    if (showBumpers)
+                    {
+                        leftBumpers[slot].sprite = bumperArt.left;
+                        rightBumpers[slot].sprite = bumperArt.right;
+                    }
+                    leftBumpers[slot].transform.parent.gameObject.SetActive(showBumpers);
                 }
                 if (Has(slotIcons, slot))
                 {
-                    slotIcons[slot].sprite = joined ? IconFor(PlayerJoin.SchemeOf(slot)) : settings.pressToJoinIcon;
+                    slotIcons[slot].sprite = joined ? IconFor(PlayerJoin.SchemeOf(slot))
+                        : UsesDeviceOrder ? settings.keyboardIcon : settings.pressToJoinIcon;
                     slotIcons[slot].color = color;
-                    slotIcons[slot].enabled = slotIcons[slot].sprite != null;
+                    slotIcons[slot].enabled = !showBumpers && slotIcons[slot].sprite != null;
                 }
                 if (Has(slotWaitingHints, slot)) slotWaitingHints[slot].SetActive(!joined);
                 if (Has(slotJoinedMarks, slot)) slotJoinedMarks[slot].SetActive(joined);
@@ -354,6 +436,17 @@ namespace CookingGame
 
             var mode = ControlSettings.KeyboardMode;
             int pads = Gamepad.all.Count;
+            if (joinInstructions != null)
+            {
+                var keyboard = Keyboard.current;
+                string keyboardKey = keyboard != null ? keyboard[settings.confirmKeyboardKey].displayName : "E";
+                string arrowsKey = keyboard != null ? keyboard[settings.confirmArrowsKey].displayName : "/";
+                joinInstructions.text = PlayerJoin.Ready
+                    ? "Both cooks are ready. Reset to change the order."
+                    : pads > 0
+                        ? $"Join with {keyboardKey} (WASD), {arrowsKey} (arrows) or both bumpers on a controller."
+                        : $"Join with {keyboardKey} for WASD or {arrowsKey} for arrow keys.";
+            }
             if (modeLabel != null) modeLabel.text = settings.ModeName(mode);
             if (modeIcon != null)
             {
@@ -361,9 +454,9 @@ namespace CookingGame
                 modeIcon.enabled = modeIcon.sprite != null;
             }
             if (needSecondControllerBadge != null)
-                needSecondControllerBadge.SetActive(mode == KeyboardMode.DetectControllers && pads == 0 && !PlayerJoin.Ready);
+                needSecondControllerBadge.SetActive(!UsesDeviceOrder && mode == KeyboardMode.DetectControllers && pads == 0 && !PlayerJoin.Ready);
             if (keyboardUnusedBadge != null)
-                keyboardUnusedBadge.SetActive(mode == KeyboardMode.DetectControllers && pads >= 2);
+                keyboardUnusedBadge.SetActive(!UsesDeviceOrder && mode == KeyboardMode.DetectControllers && pads >= 2);
 
             if (startButton != null)
             {
@@ -372,7 +465,17 @@ namespace CookingGame
             }
         }
 
-        private static bool Has<T>(T[] array, int index) where T : class => array != null && index < array.Length && array[index] != null;
+        private static Gamepad UnassignedPad()
+        {
+            var current = Gamepad.current;
+            if (current != null && !PlayerJoin.Contains(ControlScheme.Gamepad, current)) return current;
+            foreach (var pad in Gamepad.all)
+                if (!PlayerJoin.Contains(ControlScheme.Gamepad, pad)) return pad;
+            return null;
+        }
+
+        private static bool Has<T>(T[] array, int index) where T : UnityEngine.Object =>
+            array != null && index < array.Length && array[index] != null;
 
         private static string SchemeName(ControlScheme scheme) => scheme switch
         {

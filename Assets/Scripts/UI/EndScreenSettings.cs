@@ -10,6 +10,8 @@ namespace CookingGame
         public string timeUpTitle = "TIME'S UP!";
         [Tooltip("Title reserved for a future fail state.")]
         public string failTitle = "GAME OVER";
+        public string sharedDefeatLead = "Chef {0} scored more. Congratulations, you're both fired.";
+        public string sharedDefeatTie = "You tied. The toaster gets Employee of the Month.";
         [Tooltip("Two-player title when player 1 scored more.")]
         public string player1WinsTitle = "PLAYER 1 WINS!";
         [Tooltip("Two-player title when player 2 scored more.")]

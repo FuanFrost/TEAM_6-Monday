@@ -30,6 +30,11 @@ namespace CookingGame
         [Tooltip("When only one control exists the whole keyboard counts as one. Any key except the excluded ones joins it.")]
         public Key[] excludedKeys = { Key.Escape, Key.Enter, Key.NumpadEnter };
 
+        [Tooltip("Dedicated keyboard claim key in Confirm Controls.")]
+        public Key confirmKeyboardKey = Key.E;
+        [Tooltip("Dedicated arrow-side claim key when sharing a keyboard.")]
+        public Key confirmArrowsKey = Key.Slash;
+
         [Header("Join buttons")]
         [Tooltip("Gamepad buttons that join a player. East is Cancel and Start is Pause, so they are left out on purpose.")]
         public GamepadButton[] gamepadButtons = { GamepadButton.South, GamepadButton.East, GamepadButton.West, GamepadButton.North };
@@ -43,6 +48,12 @@ namespace CookingGame
         public Sprite keyboardArrowsIcon;
         public Sprite keyboardIcon;
         public Sprite gamepadIcon;
+        public Sprite xboxLeftBumper;
+        public Sprite xboxRightBumper;
+        public Sprite playStationLeftBumper;
+        public Sprite playStationRightBumper;
+        public Sprite switchLeftBumper;
+        public Sprite switchRightBumper;
         [Tooltip("Shown on an empty slot, pulsing.")]
         public Sprite pressToJoinIcon;
         [Tooltip("Shown when a second control is needed (Detect controllers with no gamepad).")]
@@ -72,5 +83,15 @@ namespace CookingGame
         public bool IsWasdKey(Key key) => System.Array.IndexOf(wasdKeys, key) >= 0;
         public bool IsArrowKey(Key key) => System.Array.IndexOf(arrowKeys, key) >= 0;
         public bool IsExcluded(Key key) => System.Array.IndexOf(excludedKeys, key) >= 0;
+
+        public (Sprite left, Sprite right) BumperArt(Gamepad pad)
+        {
+            if (pad.layout.IndexOf("Switch", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return (switchLeftBumper, switchRightBumper);
+            if (InputSystem.IsFirstLayoutBasedOnSecond(pad.layout, "DualShockGamepad") ||
+                pad.layout.IndexOf("DualSense", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return (playStationLeftBumper, playStationRightBumper);
+            return (xboxLeftBumper, xboxRightBumper);
+        }
     }
 }

@@ -58,7 +58,7 @@ namespace CookingGame
                 {
                     if (pushOne == null && host.player != null) pushOne = host.player.GetComponent<CoopPush>();
                     if (pushTwo == null && host.player2 != null) pushTwo = host.player2.GetComponent<CoopPush>();
-                    pushHintText.text = $"Push: P1 {pushOne?.BindingDisplay} / P2 {pushTwo?.BindingDisplay}";
+                    pushHintText.text = $"Shove   RED [{pushOne?.BindingDisplay}]   BLUE [{pushTwo?.BindingDisplay}]";
                 }
             }
             if (scoreTextP2 != null) scoreTextP2.gameObject.SetActive(twoPlayers);

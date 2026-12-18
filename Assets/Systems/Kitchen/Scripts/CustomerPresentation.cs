@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Yarn.Unity;
 
 namespace CookingGame
 {
@@ -17,6 +19,9 @@ namespace CookingGame
         public Sprite neutralEmoji;
         public Sprite angryEmoji;
         public OrderCardPresentation orderCard;
+        public TMP_Text barkText;
+        public YarnProject barkProject;
+        [Min(0.5f)] public float barkSeconds = 3.5f;
         [Min(0.1f)] public float movementSpeed = 4f;
         public float wiggleAmplitude = 0.07f;
         public float wiggleFrequency = 10f;
@@ -26,6 +31,11 @@ namespace CookingGame
         private bool bodyInitialized;
         private Vector3 restingBodyPosition;
         private Quaternion restingBodyRotation;
+        private string previousOrder;
+        private bool departing;
+        private bool reminded;
+        private float barkRemaining;
+        public string NewBark { get; private set; }
 
         public void ValidateConfiguration()
         {
@@ -70,7 +80,8 @@ namespace CookingGame
             }
         }
 
-        public bool Present(KitchenCustomer customer, KitchenOrder order, Vector3 destination, KitchenRoundHost host, float deltaTime)
+        public bool Present(KitchenCustomer customer, KitchenOrder order, Vector3 destination, KitchenRoundHost host,
+            float deltaTime, bool showWorldBark = true)
         {
             var body = bodyImage.rectTransform;
             if (!bodyInitialized)
@@ -91,7 +102,62 @@ namespace CookingGame
             emoji.sprite = mood == CustomerMood.Angry ? angryEmoji : mood == CustomerMood.Neutral ? neutralEmoji : happyEmoji;
             emoji.enabled = isActive || customer.IsDeparting;
             orderCard.Present(isActive ? order : null, host);
-            return arrived;
+            PresentBark(customer, isActive ? order : null, deltaTime, showWorldBark);
+            return arrived && (!customer.IsDeparting || barkRemaining <= 0f);
+        }
+
+        private void PresentBark(KitchenCustomer customer, KitchenOrder order, float deltaTime, bool showWorldBark)
+        {
+            NewBark = null;
+            if (barkProject == null || barkProject.baseLocalization == null) return;
+            barkRemaining = Mathf.Max(0f, barkRemaining - deltaTime);
+            string lineId = null;
+            if (customer.IsDeparting && !departing)
+            {
+                departing = true;
+                lineId = customer.DepartureReason switch
+                {
+                    OrderFailureReason.IncorrectDelivery => "wrong",
+                    OrderFailureReason.Expiration => "expired",
+                    _ => "correct"
+                };
+            }
+            else if (order != null && order.OrderId != previousOrder)
+            {
+                previousOrder = order.OrderId;
+                reminded = false;
+                lineId = QuestionFor(order);
+            }
+            else if (order != null && order.Mood == CustomerMood.Angry && !reminded)
+            {
+                reminded = true;
+                lineId = "wait";
+            }
+
+            if (lineId != null)
+            {
+                int variants = order == null || lineId == "wait" ? 3 : 2;
+                int variant = (StringComparer.Ordinal.GetHashCode(customer.CustomerId) & int.MaxValue) % variants;
+                string key = "line:cookery-" + lineId;
+                var localization = barkProject.baseLocalization;
+                string alternate = variant == 0 ? null : localization.GetLocalizedString(key + "-" + (variant + 1));
+                NewBark = string.IsNullOrEmpty(alternate) ? localization.GetLocalizedString(key) : alternate;
+                barkRemaining = string.IsNullOrEmpty(NewBark) ? 0f : barkSeconds;
+                if (barkText != null && showWorldBark) barkText.text = NewBark;
+            }
+            if (barkText != null) barkText.gameObject.SetActive(showWorldBark && barkRemaining > 0f);
+        }
+
+        private static string QuestionFor(KitchenOrder order)
+        {
+            foreach (string ingredient in order.Recipe)
+                switch (ingredient)
+                {
+                    case "cheese": case "fish": case "potato": case "egg": case "orange":
+                    case "pizza": case "apple": return ingredient;
+                }
+            return order.OrderId.EndsWith("1", StringComparison.Ordinal) || order.OrderId.EndsWith("3", StringComparison.Ordinal)
+                ? "order1" : "order2";
         }
     }
 }

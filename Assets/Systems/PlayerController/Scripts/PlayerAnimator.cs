@@ -34,6 +34,17 @@ namespace Platformer
         private PlayerMovement mov;
         private Animator anim;
         private SpriteRenderer spriteRend;
+        private float pushPoseStart, pushPoseDuration, pushPoseDirection;
+        private bool fallingPose;
+
+        /// <summary>Animate a shove or a stagger on the render child without rotating the collider.</summary>
+        public void PlayPushPose(float direction, bool fall, float duration)
+        {
+            pushPoseStart = Time.time;
+            pushPoseDuration = duration;
+            pushPoseDirection = direction;
+            fallingPose = fall;
+        }
         
         [Header("Particle FX")]
         [Tooltip("Effect prefab created when a jump starts. Replacing it changes the jump effect, not movement. Assign a valid prefab; created effects are removed after one second.")]
@@ -72,6 +83,18 @@ namespace Platformer
         // Only the visual child rotates; physics and camera tracking still use the player root.
         private void LateUpdate()
         {
+            float elapsed = Time.time - pushPoseStart;
+            if (elapsed < pushPoseDuration)
+            {
+                float progress = elapsed / pushPoseDuration;
+                float weight = fallingPose
+                    ? Mathf.Clamp01(Mathf.Min(progress * 7f, (1f - progress) * 2.5f))
+                    : Mathf.Sin(progress * Mathf.PI);
+                float angle = fallingPose ? 82f : 27f;
+                spriteRend.transform.localRotation = Quaternion.Euler(0f, 0f, -pushPoseDirection * angle * weight);
+                CheckAnimationState();
+                return;
+            }
             #region Tilt
 
             // Convert horizontal movement into a visual tilt. Facing left reverses only the visual calculation.

@@ -604,7 +604,8 @@ namespace CookingGame
                 var customer = customers[i];
                 if (customer.IsDeparting) continue;
                 customers[i] = customer.QueuePosition == 0
-                    ? new KitchenCustomer(customer.CustomerId, -1, true, success ? CustomerMood.Happy : CustomerMood.Angry)
+                    ? new KitchenCustomer(customer.CustomerId, -1, true, success ? CustomerMood.Happy : CustomerMood.Angry,
+                        success ? OrderFailureReason.None : player < 0 ? OrderFailureReason.Expiration : OrderFailureReason.IncorrectDelivery)
                     : new KitchenCustomer(customer.CustomerId, customer.QueuePosition - 1, false);
             }
             activeOrder = null;
