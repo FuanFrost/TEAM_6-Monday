@@ -601,6 +601,7 @@ GameObject:
   - component: {fileID: 89362311}
   - component: {fileID: 89362313}
   - component: {fileID: 89362312}
+  - component: {fileID: 89362314}
   m_Layer: 0
   m_Name: Stove
   m_TagString: Untagged
@@ -696,6 +697,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &89362314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89362310}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5008029064f9484438c5e024d09af478, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.CookingStation
+  targetId: oven
+  input: {fileID: 11400000, guid: f233423ca0ab1d847ab7f45019c4cf91, type: 2}
+  output: {fileID: 11400000, guid: 42793dee49453174ba0c2b070932dfeb, type: 2}
+  cookSeconds: 4
+  promptPoint: {fileID: 0}
+  icon: {fileID: 1796773878}
+  barBackground: {fileID: 712889158}
+  barFill: {fileID: 506582076}
+  barWidth: 1.4
+  readyPulse: 0.12
+  readyPulseSpeed: 3
 --- !u!1 &93460887
 GameObject:
   m_ObjectHideFlags: 0
@@ -14048,6 +14072,7 @@ GameObject:
   - component: {fileID: 1727874989}
   - component: {fileID: 1727874991}
   - component: {fileID: 1727874990}
+  - component: {fileID: 1727874992}
   m_Layer: 0
   m_Name: CheeseChurner
   m_TagString: Untagged
@@ -14143,6 +14168,29 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1727874992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1727874988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5008029064f9484438c5e024d09af478, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.CookingStation
+  targetId: oven
+  input: {fileID: 11400000, guid: 185f1cfa714adbe4d9c37ed2cd29183f, type: 2}
+  output: {fileID: 11400000, guid: 42793dee49453174ba0c2b070932dfeb, type: 2}
+  cookSeconds: 5
+  promptPoint: {fileID: 0}
+  icon: {fileID: 1796773878}
+  barBackground: {fileID: 712889158}
+  barFill: {fileID: 506582076}
+  barWidth: 1.4
+  readyPulse: 0.12
+  readyPulseSpeed: 3
 --- !u!1 &1786824466
 GameObject:
   m_ObjectHideFlags: 0
