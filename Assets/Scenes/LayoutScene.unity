@@ -4459,7 +4459,7 @@ PrefabInstance:
     - target: {fileID: 4225665468537876128, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
       propertyPath: ingredient
       value: 
-      objectReference: {fileID: 11400000, guid: e218b864a009cb00686a5f2d4e704811, type: 2}
+      objectReference: {fileID: 11400000, guid: 68888848954ae9b4abedbffeab996c1e, type: 2}
     - target: {fileID: 5544924478491949487, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
       propertyPath: m_Name
       value: Orange Box
@@ -14633,7 +14633,7 @@ PrefabInstance:
     - target: {fileID: 4225665468537876128, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
       propertyPath: ingredient
       value: 
-      objectReference: {fileID: 11400000, guid: 92309fd4160ae249ead6c1eaa5999ecb, type: 2}
+      objectReference: {fileID: 11400000, guid: 939cd8f9b67e4b8458a10285e84731a2, type: 2}
     - target: {fileID: 5544924478491949487, guid: d0a781b1a0b30914692d43b5106bee74, type: 3}
       propertyPath: m_Name
       value: Fish Box
@@ -16352,7 +16352,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CookingGame.CookingStation
   targetId: churner
   input: {fileID: 11400000, guid: 185f1cfa714adbe4d9c37ed2cd29183f, type: 2}
-  output: {fileID: 11400000, guid: 27779e3f8eda7549f9c99f87dd54a1c6, type: 2}
+  output: {fileID: 11400000, guid: 146adc6c4346a954099049a8d9ce6fe2, type: 2}
   cookSeconds: 5
   promptPoint: {fileID: 0}
   icon: {fileID: 569104090}

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d92204796a703f94588c9eef3032e6a0, type: 3}
+  m_Name: MusicSettings
+  m_EditorClassIdentifier: Assembly-CSharp::CookingGame.MusicSettings
+  menu: {fileID: 8300000, guid: c06581305e28ef640bb2af476711cff7, type: 3}
+  singlePlayer: {fileID: 8300000, guid: e86fe83e41d3c954bbcb36c589b64ff4, type: 3}
+  multiplayer: {fileID: 8300000, guid: d0309fd93b2cf364a8a9b59e9acc099c, type: 3}
+  matchScene: LayoutScene
+  volume: 0.5
